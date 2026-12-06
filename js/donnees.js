@@ -81,7 +81,7 @@
       { id: 'wraps',       nom: 'Wraps',       photo: 'p:zinger-rolo',       accroche: 'Roulés et croustillants.' },
       { id: 'bowls',       nom: 'Bowls',       photo: 'p:bucket-kebab',      accroche: 'Blé ou frites, viande et sauce au choix.' },
       { id: 'salades',     nom: 'Salades',     photo: 'p:salade-cesar',      accroche: 'Fraîches et complètes.' },
-      { id: 'soupes',      nom: 'Soupes',      photo: 'sans-photo',          accroche: 'Bien chaudes.' },
+      { id: 'soupes',      nom: 'Soupes',      photo: 'p:soupe-lentilles',          accroche: 'Bien chaudes.' },
       { id: 'desserts',    nom: 'Desserts',    photo: 'p:tiramisu',          accroche: 'À composer ou tout prêts.' },
       { id: 'boissons',    nom: 'Boissons',    photo: 'p:coca',              accroche: 'Fraîches, et bubble tea.' },
     ],
@@ -136,7 +136,7 @@
       { id: 'wrap-chevre', cat: 'wraps', nom: 'Wrap chèvre', desc: 'Crousty chèvre, crudités.', prix: 5.00, photo: 'p:zinger-rolo' },
 
       // Bowls
-      { id: 'bowl-ble',    cat: 'bowls', nom: 'Bowl blé',    desc: 'Blé, viande et sauce au choix.', prix: 6.50, choix: ['viande', 'sauce'], photo: 'sans-photo' },
+      { id: 'bowl-ble',    cat: 'bowls', nom: 'Bowl blé',    desc: 'Blé, viande et sauce au choix.', prix: 6.50, choix: ['viande', 'sauce'], photo: 'p:bowl-ble' },
       { id: 'bowl-frites', cat: 'bowls', nom: 'Bowl frites', desc: 'Frites, viande et sauce au choix.', prix: 6.50, choix: ['viande', 'sauce'], photo: 'p:bucket-kebab' },
 
       // Salades
@@ -144,18 +144,18 @@
       { id: 'salade-thon',   cat: 'salades', nom: 'Salade thon',   desc: 'Salade composée au thon.', prix: 5.00, photo: 'p:salade-nicoise' },
 
       // Soupes
-      { id: 'soupe-lentilles', cat: 'soupes', nom: 'Soupe de lentilles', desc: 'Servie bien chaude.', prix: 5.00, photo: 'sans-photo' },
-      { id: 'soupe-poulet',    cat: 'soupes', nom: 'Soupe au poulet',    desc: 'Servie bien chaude.', prix: 5.00, photo: 'sans-photo' },
+      { id: 'soupe-lentilles', cat: 'soupes', nom: 'Soupe de lentilles', desc: 'Servie bien chaude.', prix: 5.00, photo: 'p:soupe-lentilles' },
+      { id: 'soupe-poulet',    cat: 'soupes', nom: 'Soupe au poulet',    desc: 'Servie bien chaude.', prix: 5.00, photo: 'p:soupe-poulet' },
 
       // Desserts
-      { id: 'base-chantilly', cat: 'desserts', nom: 'Base + chantilly', desc: 'Votre base parmi nos 6 choix, avec chantilly. Ajoutez nappage, glace, gourmandise ou fruits.', prix: 3.50, choix: ['base', 'nappage', 'glace', 'gourmandise', 'fruits'], tags: ['maison'], photo: 'sans-photo' },
+      { id: 'base-chantilly', cat: 'desserts', nom: 'Base + chantilly', desc: 'Votre base parmi nos 6 choix, avec chantilly. Ajoutez nappage, glace, gourmandise ou fruits.', prix: 3.50, choix: ['base', 'nappage', 'glace', 'gourmandise', 'fruits'], tags: ['maison'], photo: 'p:base-chantilly' },
       { id: 'tarte-daim',     cat: 'desserts', nom: 'Tarte au Daim',    desc: 'La part.', prix: 2.50, photo: 'p:tarte-daim' },
       { id: 'tiramisu',       cat: 'desserts', nom: 'Tiramisu',         desc: 'Le pot.', prix: 3.00, photo: 'p:tiramisu' },
 
       // Boissons
       { id: 'boisson-33', cat: 'boissons', nom: 'Boisson 33 cl',  desc: 'La canette au choix.', prix: 1.50, choix: ['boisson33'], photo: 'p:coca' },
       { id: 'boisson-15', cat: 'boissons', nom: 'Boisson 1,5 L',  desc: 'La bouteille au choix, pour partager.', prix: 3.50, choix: ['boisson15'], photo: 'boisson' },
-      { id: 'bubble-tea', cat: 'boissons', nom: 'Bubble tea',     desc: 'Thé vert ou noir, sirop et perles au choix.', prix: 5.00, choix: ['the', 'sirop', 'boba'], photo: 'sans-photo' },
+      { id: 'bubble-tea', cat: 'boissons', nom: 'Bubble tea',     desc: 'Thé vert ou noir, sirop et perles au choix.', prix: 5.00, choix: ['the', 'sirop', 'boba'], photo: 'p:bubble-tea' },
     ],
 
     /* Grand bandeau du haut */

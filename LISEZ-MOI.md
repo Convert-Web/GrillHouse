@@ -11,7 +11,7 @@ Tout se fait dans `js/donnees.js` :
 - **Produits** : `prix`, description, `photo` (illustration) et `choix` (listes proposées dans la fiche du plat).
 - **Choix** : viandes (1, 2 ou 3 au choix parmi kebab, steak, tandoori, curry, merguez, kofte), sauce, garniture du Country, sandwich ou burger du menu Jumeaux, suppléments des desserts (nappage + 1 €, glace + 1,50 €, gourmandise + 1 €, fruit frais + 1 €, fruit sec + 0,50 €), boissons et bubble tea.
 
-Après une modification, changer `?v=20261206a` dans les 5 fichiers HTML pour forcer la mise à jour chez les visiteurs.
+Après une modification, changer `?v=20261206b` dans les 5 fichiers HTML pour forcer la mise à jour chez les visiteurs.
 
 ## Comment le client commande
 
@@ -30,7 +30,7 @@ Le client compose son panier, choisit ses viandes et son heure de retrait, et la
 7. **Note Google** : 4,6/5 sur 33 avis (fiche restaurants-de-france.fr, décembre 2026). À mettre à jour.
 8. **Société** (mentions légales) : raison sociale, SIREN, gérant, e-mail à compléter.
 9. **Uber Eats** : un restaurant « Jumeaux Factory » sur Uber Eats propose des plats aux mêmes noms (Big M, Suprême, Spécial Escalope, wrap chèvre, bowl blé, tacos 1 à 3 viandes). C'est peut-être le même restaurant : à demander. Si oui, ajouter le lien dans `uberEats`.
-10. **Photos** : illustrations reprises d'autres sites ConvertWEB (images générées et Unsplash). Les soupes, le bowl blé, le dessert à composer et le bubble tea ont une image « photo à venir ».
+10. **Photos** : illustrations (images générées avec Canva, et quelques images Unsplash). Les soupes, le bowl blé, le dessert à composer et le bubble tea ont leur propre photo générée. De vraies photos des plats du restaurant rendront le site encore plus fort.
 
 ## Mesure d'audience
 
