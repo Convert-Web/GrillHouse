@@ -38,7 +38,7 @@
 <link rel="preload" href="assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/poppins-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/img/plats/double-big-burger-420.webp" imagesrcset="assets/img/plats/double-big-burger-160.webp 160w, assets/img/plats/double-big-burger-420.webp 420w, assets/img/plats/double-big-burger-600.webp 600w, assets/img/plats/double-big-burger-840.webp 840w" imagesizes="(min-width: 768px) 560px, 300px" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/site.css?v=20261206c">
+<link rel="stylesheet" href="assets/css/site.css?v=20261206d">
 
 <script type="application/ld+json">
 {
@@ -269,6 +269,32 @@
     </div>
   </section>
 
+  <!-- DESSERTS : panneau rose, comme sur la carte du restaurant -->
+  <section class="desserts-rose" id="desserts" aria-labelledby="titre-desserts">
+    <svg class="coulures" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h1440v30c-22 0-24 34-46 34s-22-22-44-22-20 44-44 44-22-40-46-40-20 14-42 14-24-28-46-28-20 50-46 50-24-48-48-48-22 24-44 24-22-36-46-36-22 18-44 18-20-30-44-30-24 46-48 46-22-42-46-42-22 22-46 22-22-32-46-32-22 54-48 54-22-50-46-50-22 26-44 26-24-30-48-30-22 38-46 38-22-38-46-38-24 14-46 14-22-24-46-24-22 42-46 42-24-36-48-36-22 22-44 22-24-30-46-30-22 36-46 36-22-36-46-36-22 20-44 20-22-28-46-28-20 40-44 40-24-34-48-34-22 18-44 18-22-26-46-26V0z"/></svg>
+    <div class="wrap dr-grille">
+      <div class="dr-texte">
+        <h2 id="titre-desserts">Desserts <span class="script">à composer</span></h2>
+        <p class="dr-intro">Choisissez votre base parmi nos 6 choix, puis ajoutez vos gourmandises.</p>
+        <ol class="dr-etapes">
+          <li><span class="dr-num" aria-hidden="true">1</span><div><b>Base + chantilly</b> <span class="dr-prix" data-prix-de="base-chantilly">3,50 €</span><small>Waffle cone, waffle cup, 15 mini pancakes, crêpe, milkshake ou croffle</small></div></li>
+          <li><span class="dr-num" aria-hidden="true">2</span><div><b>Nappage</b> <span class="dr-prix">+ 1,00 €</span><small>Nutella, Nella, caramel, spéculoos, pistache, chocolat blanc</small></div></li>
+          <li><span class="dr-num" aria-hidden="true">3</span><div><b>Glace</b> <span class="dr-prix">+ 1,50 €</span><small>Vanille, fraise, pistache, cookies, macadamia, caramel (sauf milkshake)</small></div></li>
+          <li><span class="dr-num" aria-hidden="true">4</span><div><b>Gourmandise</b> <span class="dr-prix">+ 1,00 €</span><small>Kinder Bueno, Kit Kat, M&amp;M’s, Oreo, Daim, Twix, Ferrero Rocher, Lotus…</small></div></li>
+          <li><span class="dr-num" aria-hidden="true">5</span><div><b>Fruit frais</b> <span class="dr-prix">+ 1,00 €</span></div></li>
+          <li><span class="dr-num" aria-hidden="true">6</span><div><b>Fruit sec</b> <span class="dr-prix">+ 0,50 €</span></div></li>
+        </ol>
+        <button class="btn btn-faim dr-cta" type="button" data-plat="base-chantilly">Composer mon dessert</button>
+      </div>
+      <div class="dr-visuel" aria-hidden="true"><img src="assets/img/plats/base-chantilly-420.webp" srcset="assets/img/plats/base-chantilly-160.webp 160w, assets/img/plats/base-chantilly-420.webp 420w, assets/img/plats/base-chantilly-600.webp 600w, assets/img/plats/base-chantilly-840.webp 840w" sizes="(min-width: 900px) 420px, 70vw" alt="" width="420" height="315" loading="lazy" decoding="async"></div>
+      <div class="dr-plus">
+        <button class="dr-carte" type="button" data-plat="bubble-tea"><img src="assets/img/plats/bubble-tea-420.webp" srcset="assets/img/plats/bubble-tea-160.webp 160w, assets/img/plats/bubble-tea-420.webp 420w, assets/img/plats/bubble-tea-600.webp 600w, assets/img/plats/bubble-tea-840.webp 840w" sizes="80px" alt="" width="211" height="420" loading="lazy" decoding="async"><span><b>Bubble tea</b><small>Thé vert ou noir, sirop et perles au choix</small></span><span class="dr-prix" data-prix-de="bubble-tea">5,00 €</span></button>
+        <button class="dr-carte" type="button" data-plat="tarte-daim"><img src="assets/img/plats/tarte-daim-420.webp" srcset="assets/img/plats/tarte-daim-160.webp 160w, assets/img/plats/tarte-daim-420.webp 420w, assets/img/plats/tarte-daim-600.webp 600w, assets/img/plats/tarte-daim-840.webp 840w" sizes="80px" alt="" width="420" height="313" loading="lazy" decoding="async"><span><b>Tarte au Daim</b><small>La part</small></span><span class="dr-prix" data-prix-de="tarte-daim">2,50 €</span></button>
+        <button class="dr-carte" type="button" data-plat="tiramisu"><img src="assets/img/plats/tiramisu-420.webp" srcset="assets/img/plats/tiramisu-160.webp 160w, assets/img/plats/tiramisu-420.webp 420w, assets/img/plats/tiramisu-600.webp 600w, assets/img/plats/tiramisu-840.webp 840w" sizes="80px" alt="" width="420" height="360" loading="lazy" decoding="async"><span><b>Tiramisu</b><small>Le pot</small></span><span class="dr-prix" data-prix-de="tiramisu">3,00 €</span></button>
+      </div>
+    </div>
+  </section>
+
   <!-- BANDEAU JAUNE -->
   <section class="bandeau-jaune" aria-labelledby="titre-whatsapp">
     <div class="bj-deco" aria-hidden="true"><i></i><i></i></div>
@@ -413,8 +439,8 @@
 
 <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-<script src="js/donnees.js?v=20261206c"></script>
-<script src="js/site.js?v=20261206c"></script>
-<script src="js/consentement.js?v=20261206c" defer></script>
+<script src="js/donnees.js?v=20261206d"></script>
+<script src="js/site.js?v=20261206d"></script>
+<script src="js/consentement.js?v=20261206d" defer></script>
 </body>
 </html>

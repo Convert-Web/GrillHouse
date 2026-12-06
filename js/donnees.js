@@ -177,7 +177,7 @@
       // Boissons
       { id: 'boisson-33', cat: 'boissons', nom: 'Boisson 33 cl',  desc: 'La canette au choix : Coca-Cola, Lipton Ice Tea…', prix: 1.50, choix: ['boisson33'], photo: 'p:coca' },
       { id: 'boisson-15', cat: 'boissons', nom: 'Boisson 1,5 L',  desc: 'La bouteille au choix, pour partager.', prix: 3.50, choix: ['boisson15'], photo: 'boisson' },
-      { id: 'bubble-tea', cat: 'boissons', nom: 'Bubble tea',     desc: 'Thé vert ou noir, sirop et perles au choix.', prix: 5.00, choix: ['the', 'sirop', 'boba'], photo: 'p:bubble-tea' },
+      { id: 'bubble-tea', cat: 'boissons', rose: true, nom: 'Bubble tea',     desc: 'Thé vert ou noir, sirop et perles au choix.', prix: 5.00, choix: ['the', 'sirop', 'boba'], photo: 'p:bubble-tea' },
     ],
 
     /* Grand bandeau du haut */

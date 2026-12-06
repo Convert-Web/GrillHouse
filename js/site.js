@@ -257,7 +257,7 @@
     const note = p.avis
       ? `<span class="etoiles">${icone('etoile')}</span><span title="% de clients Uber Eats qui recommandent ce plat">${p.avis[0]} % · ${p.avis[1]} avis</span>`
       : badges({ tags: (p.tags || []).slice(0, 1) });
-    return `<article class="plat" data-plat-ligne="${p.id}" data-cat="${p.cat}">
+    return `<article class="plat" data-plat-ligne="${p.id}" data-cat="${p.cat}"${p.cat === 'desserts' || p.rose ? ' data-rose' : ''}>
       <button class="coeur" type="button" data-favori="${p.id}" aria-pressed="${fav}" aria-label="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${echap(p.nom)}">${icone('coeur')}</button>
       <button class="plat-image" type="button" data-plat="${p.id}" tabindex="-1" aria-hidden="true">${detour(detourPlat(p), { alt: p.nom, sizes: '(min-width: 1100px) 230px, (min-width: 768px) 210px, 150px' })}</button>
       <div class="plat-note">${note}</div>
@@ -371,6 +371,7 @@
   function ouvrirFiche(id, formule) {
     const p = parId[id]; if (!p) return;
     ficheProduit = p;
+    fiche.toggleAttribute('data-rose', p.cat === 'desserts' || !!p.rose);
     const enMenu = !!p.menu && formule === 'menu';
     ficheForm.innerHTML = `
       <div class="fiche-visuel">

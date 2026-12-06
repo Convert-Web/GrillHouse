@@ -1104,8 +1104,8 @@ body {
 /* Fiches de la carte : nom en capitales rouges, prix sur pastille rouge */
 .plat h3 { font-family: var(--f-titre); color: var(--rouge); font-size: 1.42rem; line-height: 1; letter-spacing: .02em; }
 .plat-prix strong { display: inline-block; background: var(--rouge); color: var(--blanc); border-radius: 10px; padding: 3px 11px 2px; font-size: 1.05rem; transform: rotate(-2deg); box-shadow: 0 6px 12px -8px rgba(80, 10, 10, .8); }
-.plat[data-cat="desserts"] h3 { color: var(--rose); }
-.plat[data-cat="desserts"] .plat-prix strong { background: var(--rose); }
+.plat[data-rose] h3 { color: var(--rose); }
+.plat[data-rose] .plat-prix strong { background: var(--rose); }
 .filtre[aria-selected="true"] { box-shadow: 0 8px 16px -8px rgba(163, 38, 42, .8); }
 
 /* Bandeau commande sur ardoise */
@@ -1122,3 +1122,44 @@ body {
 .panier-tete h2 { font-family: var(--f-titre); font-weight: 400; letter-spacing: .04em; font-size: 1.9rem; }
 .offre-rose .offre-lien { color: var(--blanc); }
 .pied-rouge .logo-le { color: #ffe27a; }
+
+/* ---------- Le rose des desserts (panneau rose de la carte) ---------- */
+.fiche[data-rose] .fiche-visuel { background: radial-gradient(120% 120% at 50% 30%, #e0458a, var(--rose) 50%, #8f1747); }
+.fiche[data-rose] .fiche-corps h2 { color: var(--rose); }
+.fiche[data-rose] .fiche-pied .btn { --bg: var(--rose); --bd: var(--rose); }
+.fiche[data-rose] .option input:checked + span { border-color: var(--rose); background: #fdeaf2; }
+.filtre[data-filtre="desserts"][aria-selected="true"] { background: var(--rose); border-color: var(--rose); box-shadow: 0 8px 16px -8px rgba(201, 42, 106, .8); }
+.desserts-rose {
+  position: relative; overflow: hidden; color: var(--blanc); margin-top: 28px; padding: 74px 0 48px;
+  background: radial-gradient(120% 100% at 85% 15%, #d6337a 0%, var(--rose) 45%, #a51a54 100%);
+}
+.coulures { position: absolute; left: 0; top: 0; width: 100%; height: 56px; fill: #e8609d; }
+.dr-grille { position: relative; display: grid; gap: 22px; }
+.dr-texte { display: grid; gap: 14px; justify-items: start; }
+.desserts-rose h2 { margin: 0; font-family: var(--f-titre); font-weight: 400; font-size: 3.4rem; line-height: .9; letter-spacing: .03em; color: var(--blanc); text-shadow: 3px 3px 0 #0b76ab; }
+.desserts-rose h2 .script { display: block; font-family: var(--f-script); font-size: .5em; letter-spacing: 0; text-shadow: none; margin-top: 4px; }
+.dr-intro { margin: 0; font-size: .95rem; color: rgba(255, 255, 255, .95); max-width: 46ch; }
+.dr-etapes { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 12px; width: 100%; }
+.dr-etapes li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; }
+.dr-num { width: 40px; height: 40px; border-radius: 50%; background: var(--blanc); color: #0b76ab; display: grid; place-items: center; font-family: var(--f-titre); font-size: 1.6rem; box-shadow: 0 0 0 3px #0b76ab; }
+.dr-etapes b { font-family: var(--f-titre); font-weight: 400; font-size: 1.55rem; letter-spacing: .03em; line-height: 1; }
+.dr-prix { display: inline-block; background: #0b76ab; color: var(--blanc); font-weight: 800; font-size: .86rem; border-radius: 8px; padding: 2px 8px; margin-left: 6px; vertical-align: 3px; white-space: nowrap; }
+.dr-etapes small { display: block; font-family: var(--f-script); font-size: 1rem; line-height: 1.35; color: rgba(255, 255, 255, .95); margin-top: 3px; }
+.dr-cta { margin-top: 6px; }
+.dr-visuel { display: none; }
+.dr-plus { display: grid; gap: 10px; }
+.dr-carte { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; width: 100%; text-align: left; border: 0; cursor: pointer; color: var(--blanc); background: rgba(255, 255, 255, .12); border-radius: 16px; padding: 10px 14px 10px 10px; min-height: 76px; transition: background .2s ease, transform .2s ease; }
+.dr-carte img { width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 8px 8px rgba(80, 0, 30, .35)); }
+.dr-carte b { display: block; font-family: var(--f-titre); font-weight: 400; font-size: 1.4rem; letter-spacing: .03em; line-height: 1; }
+.dr-carte small { display: block; font-size: .78rem; color: rgba(255, 255, 255, .92); margin-top: 3px; }
+.dr-carte .dr-prix { margin: 0; font-size: .95rem; }
+@media (hover: hover) { .dr-carte:hover { background: rgba(255, 255, 255, .2); transform: translateY(-2px); } }
+@media (min-width: 900px) {
+  .desserts-rose { padding: 96px 0 72px; }
+  .dr-grille { grid-template-columns: 1.2fr .8fr; align-items: center; column-gap: 40px; }
+  .desserts-rose h2 { font-size: 4.6rem; }
+  .dr-etapes { grid-template-columns: 1fr 1fr; column-gap: 26px; row-gap: 16px; }
+  .dr-visuel { display: grid; place-items: center; }
+  .dr-visuel img { width: 100%; max-width: 420px; height: auto; filter: drop-shadow(0 30px 30px rgba(80, 0, 30, .45)); rotate: -4deg; }
+  .dr-plus { grid-column: 1 / -1; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+}

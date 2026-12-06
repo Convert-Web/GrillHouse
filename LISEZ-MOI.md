@@ -18,7 +18,7 @@ Tout se fait dans `js/donnees.js` :
   - dessert à composer : 6 bases (waffle cone, waffle cup, 15 mini pancakes, crêpe, milkshake, croffle), nappage + 1 €, glace + 1,50 €, gourmandise + 1 €, fruit frais + 1 €, fruit sec + 0,50 € ;
   - bubble tea : thé, sirop et perles.
 
-Après une modification, changer `?v=20261206c` dans les 5 fichiers HTML pour forcer la mise à jour chez les visiteurs.
+Après une modification, changer `?v=20261206d` dans les 5 fichiers HTML pour forcer la mise à jour chez les visiteurs.
 
 ## Comment le client commande
 
