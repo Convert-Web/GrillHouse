@@ -16,22 +16,26 @@
 @font-face { font-family: 'Lilita One'; src: url('../fonts/lilita-one.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 
 :root {
-  --rouge: #c2410c;
-  --rouge-vif: #ea580c;
-  --rouge-fonce: #7c2d12;
-  --jaune: #fbbf24;
-  --jaune-fonce: #f59e0b;
-  --creme: #fff7ed;
-  --creme-2: #ffe9d6;
+  --rouge: #a3262a;
+  --rouge-vif: #c2353a;
+  --rouge-fonce: #741a1d;
+  --jaune: #f5c518;
+  --jaune-fonce: #dfa70a;
+  --creme: #f6efe3;
+  --creme-2: #efe3cf;
   --blanc: #ffffff;
-  --noir: #1d1c22;
+  --noir: #24262e;
   --gris: #6c6873;
   --gris-clair: #ece6df;
   --trait: #e2ddd6;
   --vert: #1aa260;
 
   --f: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --f-titre: 'Lilita One', var(--f);
+  --f-titre: 'Bebas Neue', 'Arial Narrow', var(--f);
+  --f-script: 'Kaushan Script', cursive;
+  --ardoise: #2a2c34;
+  --rose: #c92a6a;
+  --papier: #f7f1e6;
   --r: 16px;
   --ombre: 0 14px 34px -14px rgba(90, 30, 10, .28);
   --ombre-forte: 0 22px 50px -18px rgba(90, 30, 10, .45);
@@ -77,7 +81,7 @@ button { cursor: pointer; }
   min-height: 50px; padding: 0 1.5em; border-radius: 999px; border: 2px solid var(--bd);
   background: var(--bg); color: var(--fg); text-decoration: none; white-space: nowrap;
   font-weight: 700; font-size: .92rem; letter-spacing: .02em; text-transform: uppercase;
-  box-shadow: 0 10px 20px -10px rgba(194, 65, 12, .7);
+  box-shadow: 0 10px 20px -10px rgba(163, 38, 42, .7);
   transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease;
 }
 .btn:active { transform: scale(.97); --bg: var(--rouge-fonce); --bd: var(--rouge-fonce); }
@@ -185,7 +189,7 @@ button { cursor: pointer; }
 .nav-panier-rond {
   position: relative; width: 56px; height: 56px; margin-top: -26px; border-radius: 50%; display: grid; place-items: center;
   background: var(--rouge); color: var(--blanc); border: 4px solid var(--blanc);
-  box-shadow: 0 10px 20px -8px rgba(194,65,12,.8); transition: transform .15s ease;
+  box-shadow: 0 10px 20px -8px rgba(163,38,42,.8); transition: transform .15s ease;
 }
 .nav-panier-rond svg { width: 24px; height: 24px; }
 .nav-panier-rond .compteur { top: -6px; right: -8px; }
@@ -254,7 +258,7 @@ button { cursor: pointer; }
 .soleil {
   width: 178px; height: 178px; border-radius: 50%;
   background: radial-gradient(circle at 38% 32%, #ffe08a 0%, var(--jaune) 38%, var(--jaune-fonce) 100%);
-  box-shadow: 0 0 0 14px rgba(251,191,36,.16), 0 0 0 30px rgba(251,191,36,.08), 0 30px 60px -20px rgba(80,0,0,.6);
+  box-shadow: 0 0 0 14px rgba(245,197,24,.16), 0 0 0 30px rgba(245,197,24,.08), 0 30px 60px -20px rgba(80,0,0,.6);
   transition: transform .8s cubic-bezier(.2,.8,.2,1);
 }
 .diapo:not(.active) .soleil { transform: scale(.6); }
@@ -315,7 +319,7 @@ button { cursor: pointer; }
   .diapo p { font-size: 1.04rem; }
   .btn-hero { min-height: 58px; padding: 0 26px 0 34px; font-size: 1rem; }
   .diapo-visuel { order: 0; height: 450px; }
-  .soleil { width: min(400px, 36vw); height: min(400px, 36vw); box-shadow: 0 0 0 26px rgba(251,191,36,.14), 0 0 0 56px rgba(251,191,36,.07), 0 50px 90px -30px rgba(80,0,0,.65); }
+  .soleil { width: min(400px, 36vw); height: min(400px, 36vw); box-shadow: 0 0 0 26px rgba(245,197,24,.14), 0 0 0 56px rgba(245,197,24,.07), 0 50px 90px -30px rgba(80,0,0,.65); }
   .ombre-sol { width: 70%; height: 36px; margin-bottom: 40px; }
   .diapo-visuel img { width: min(100%, 560px); max-width: none; max-height: 400px; }
   .badge-prix { right: 3%; top: 4%; width: 134px; height: 134px; }
@@ -333,7 +337,7 @@ button { cursor: pointer; }
 .pilule {
   position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%);
   background: var(--jaune); color: var(--noir); font-weight: 800; font-size: .76rem; letter-spacing: .08em; text-transform: uppercase;
-  padding: 9px 26px; border-radius: 999px; box-shadow: 0 8px 18px -8px rgba(245,158,11,.8); white-space: nowrap;
+  padding: 9px 26px; border-radius: 999px; box-shadow: 0 8px 18px -8px rgba(223,167,10,.8); white-space: nowrap;
 }
 .rayons-wrap { display: flex; align-items: center; gap: 6px; padding-block: 26px 10px; }
 .rayons-liste {
@@ -369,7 +373,7 @@ button { cursor: pointer; }
 /* ---------- Cartes offres ---------- */
 .offres { position: relative; padding-block: 32px 8px; overflow: hidden; }
 .offres::before {
-  content: ""; position: absolute; width: 420px; height: 420px; border-radius: 50%; border: 70px solid rgba(194,65,12,.035);
+  content: ""; position: absolute; width: 420px; height: 420px; border-radius: 50%; border: 70px solid rgba(163,38,42,.035);
   pointer-events: none; left: -220px; top: -60px;
 }
 .cartes-offres {
@@ -444,7 +448,7 @@ button { cursor: pointer; }
   flex: none; min-height: 44px; border: 1.5px solid var(--trait); background: var(--blanc); color: var(--noir); border-radius: 999px;
   padding: 0 18px; font-size: .86rem; font-weight: 500; white-space: nowrap; transition: all .15s ease;
 }
-.filtre[aria-selected="true"] { background: var(--rouge); border-color: var(--rouge); color: var(--blanc); font-weight: 600; box-shadow: 0 8px 16px -8px rgba(194,65,12,.8); }
+.filtre[aria-selected="true"] { background: var(--rouge); border-color: var(--rouge); color: var(--blanc); font-weight: 600; box-shadow: 0 8px 16px -8px rgba(163,38,42,.8); }
 .filtre:active { transform: scale(.96); }
 .filtre .coeur-mini { width: 13px; height: 13px; vertical-align: -2px; margin-right: 4px; fill: currentColor; }
 .recherche { position: relative; display: block; width: 100%; margin: 6px auto 18px; }
@@ -599,7 +603,7 @@ button { cursor: pointer; }
 .fantome::before { content: attr(data-texte); }
 .fantome {
   position: absolute; top: -40px; left: -4px; font-weight: 900; font-size: 4rem; line-height: 1; text-transform: uppercase;
-  color: rgba(194,65,12,.06); letter-spacing: -.03em; pointer-events: none; user-select: none;
+  color: rgba(163,38,42,.06); letter-spacing: -.03em; pointer-events: none; user-select: none;
 }
 .duo-titre { position: relative; margin: 0 0 16px; font-weight: 900; text-transform: uppercase; font-size: 1.4rem; letter-spacing: -.02em; }
 .note-globale { display: flex; align-items: center; gap: 14px; background: var(--blanc); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--ombre); margin-bottom: 12px; }
@@ -948,7 +952,7 @@ dialog::backdrop { background: rgba(29, 10, 10, .6); backdrop-filter: blur(3px);
 .invisible { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* ---------- En-tête : finitions ---------- */
-.entete.plein { background: rgba(194,65,12,.94); -webkit-backdrop-filter: saturate(1.4) blur(10px); backdrop-filter: saturate(1.4) blur(10px); box-shadow: 0 1px 0 rgba(255,255,255,.12), 0 14px 30px -18px rgba(0,0,0,.6); }
+.entete.plein { background: rgba(163,38,42,.94); -webkit-backdrop-filter: saturate(1.4) blur(10px); backdrop-filter: saturate(1.4) blur(10px); box-shadow: 0 1px 0 rgba(255,255,255,.12), 0 14px 30px -18px rgba(0,0,0,.6); }
 @media (min-width: 1024px) {
   .nav a { position: relative; }
   .nav a::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 6px; height: 3px; border-radius: 2px; background: var(--jaune); transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
@@ -1029,3 +1033,92 @@ dialog::backdrop { background: rgba(29, 10, 10, .6); backdrop-filter: blur(3px);
 .option input:disabled + span { opacity: .45; cursor: not-allowed; }
 fieldset.invalide legend { color: var(--rouge-fonce); }
 .pastilles-choix .option > span .prix { display: inline; font-size: .82rem; font-weight: 800; margin: 0 0 0 6px; }
+
+/* =====================================================================
+   THÈME « CARTE DU RESTAURANT » : papier crème, titres rouges condensés,
+   ardoise sombre aux titres jaunes, écriture manuscrite, prix sur pastilles
+   rouges, desserts en rose (repris de la carte Jumeaux Factory)
+   ===================================================================== */
+@font-face { font-family: 'Bebas Neue'; src: url('../fonts/bebas-neue-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Kaushan Script'; src: url('../fonts/kaushan-script-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+
+/* Papier : fond crème légèrement texturé */
+body {
+  background-color: var(--papier);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .25 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+}
+.rayons, .carte, .etapes, .faq { background: transparent; }
+.rayons { box-shadow: none; }
+.etapes { border-top: 0; }
+.fond-creme { background: rgba(120, 90, 50, .06); }
+.dune-1 { fill: rgba(0, 0, 0, .35); }
+.dune-2 { fill: var(--papier); }
+
+/* Ardoise : en-tête, bandeau du haut, bandeau commande */
+.entete.plein { background: rgba(36, 38, 46, .95); }
+.hero {
+  background:
+    radial-gradient(60% 45% at var(--soleil-x) var(--soleil-y), rgba(245, 197, 24, .16) 0%, rgba(245, 197, 24, 0) 70%),
+    radial-gradient(140% 100% at 70% 30%, #3b3e49 0%, var(--ardoise) 45%, #17181d 100%);
+}
+.hero-grain { opacity: .5; }
+.hero-rayons { background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.05) 0deg 7deg, rgba(255,255,255,0) 7deg 18deg); }
+
+/* Logo façon enseigne : « Grill » manuscrit, « HOUSE » en capitales jaunes */
+.logo-nom { gap: .3em; align-items: baseline; }
+.logo-mot { font-family: var(--f-script); color: var(--blanc); letter-spacing: 0; font-size: 1.5em; text-shadow: 2px 3px 0 rgba(0,0,0,.35); }
+.logo-le { font-family: var(--f-titre); color: var(--jaune); font-size: .8em; letter-spacing: .2em; }
+
+/* Titres : capitales condensées, aspect usé comme sur la carte */
+.diapo h2, .titre-carte, .duo-titre, .faq-tete h2, .bj-texte h2 {
+  -webkit-mask-image: url('../img/grunge.png'); mask-image: url('../img/grunge.png');
+  -webkit-mask-size: 260px; mask-size: 260px;
+}
+.diapo h2 { font-family: var(--f-titre); font-weight: 400; letter-spacing: .01em; line-height: .92; font-size: clamp(2.9rem, 14vw, 3.7rem); text-shadow: none; }
+@media (min-width: 768px) { .diapo h1, .diapo h2 { font-size: clamp(3.8rem, 8vw, 6.4rem); } }
+.diapo-sur { font-family: var(--f-script); font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 1.05rem; background: none; border: 0; padding: 0; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--blanc); }
+.diapo-sur svg { display: none; }
+.titre-carte { font-family: var(--f-titre); color: var(--rouge); font-size: 3rem; letter-spacing: .02em; }
+.titre-carte .script { font-family: var(--f-script); color: var(--noir); font-size: .62em; letter-spacing: 0; margin-right: .1em; }
+@media (min-width: 768px) { .titre-carte { font-size: clamp(3.4rem, 6vw, 4.6rem); } }
+.duo-titre, .faq-tete h2 { font-family: var(--f-titre); font-weight: 400; color: var(--rouge); letter-spacing: .03em; font-size: 2.1rem; line-height: 1; }
+@media (min-width: 768px) { .duo-titre { font-size: 2.4rem; } }
+.etapes-titre { font-family: var(--f-titre); font-weight: 400; color: var(--rouge); font-size: 1.5rem; letter-spacing: .04em; }
+.script-note { font-family: var(--f-script); color: var(--noir); font-size: 1.15rem; margin: 2px 0 0; }
+.script-note::before { content: '↳ '; color: var(--rouge); }
+
+/* Pastille de prix rouge, texte blanc (comme les prix de la carte) */
+.badge-prix { color: var(--blanc); }
+.badge-prix::before { background: var(--rouge); }
+.badge-prix small, .badge-prix strong { color: var(--blanc); }
+
+/* Offres */
+.offre h3 { font-family: var(--f-titre); font-weight: 400; font-size: 1.75rem; line-height: .95; letter-spacing: .02em; color: var(--rouge); }
+.offre-rouge h3, .offre-rose h3 { color: var(--blanc); }
+.offre-rose { background: linear-gradient(135deg, #e0458a, var(--rose) 55%, #8f1747); color: var(--blanc); }
+.offre-rose p { color: var(--blanc); }
+.offre-rose .offre-prix { color: var(--jaune); }
+.offre-rond-jaune { background: #f7d9e6; }
+@media (min-width: 768px) { .offre h3 { font-size: 2rem; } }
+
+/* Fiches de la carte : nom en capitales rouges, prix sur pastille rouge */
+.plat h3 { font-family: var(--f-titre); color: var(--rouge); font-size: 1.42rem; line-height: 1; letter-spacing: .02em; }
+.plat-prix strong { display: inline-block; background: var(--rouge); color: var(--blanc); border-radius: 10px; padding: 3px 11px 2px; font-size: 1.05rem; transform: rotate(-2deg); box-shadow: 0 6px 12px -8px rgba(80, 10, 10, .8); }
+.plat[data-cat="desserts"] h3 { color: var(--rose); }
+.plat[data-cat="desserts"] .plat-prix strong { background: var(--rose); }
+.filtre[aria-selected="true"] { box-shadow: 0 8px 16px -8px rgba(163, 38, 42, .8); }
+
+/* Bandeau commande sur ardoise */
+.bandeau-jaune { background: radial-gradient(120% 120% at 20% 10%, #3b3e49 0%, var(--ardoise) 50%, #17181d 100%); }
+.bj-deco i { border-color: rgba(255, 255, 255, .05); }
+.bandeau-jaune .bj-texte h2 { font-family: var(--f-titre); font-weight: 400; color: var(--jaune); font-size: 2.4rem; line-height: .95; letter-spacing: .02em; }
+@media (min-width: 768px) { .bandeau-jaune .bj-texte h2 { font-size: clamp(2.6rem, 4.4vw, 3.6rem); } }
+.bandeau-jaune .bj-texte p { color: rgba(255, 255, 255, .86); }
+.bandeau-jaune .btn-noir { --bg: var(--rouge); --bd: var(--rouge); --fg: var(--blanc); }
+.bandeau-jaune .lien-sobre { color: var(--blanc); }
+
+/* Fiche produit et panier */
+.fiche-corps h2 { font-family: var(--f-titre); font-weight: 400; font-size: 2rem; line-height: .95; letter-spacing: .02em; color: var(--rouge); text-transform: uppercase; }
+.panier-tete h2 { font-family: var(--f-titre); font-weight: 400; letter-spacing: .04em; font-size: 1.9rem; }
+.offre-rose .offre-lien { color: var(--blanc); }
+.pied-rouge .logo-le { color: #ffe27a; }

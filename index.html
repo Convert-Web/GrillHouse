@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#c2410c">
+<meta name="theme-color" content="#24262e">
 <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://convert-web.github.io/GrillHouse/">
 <link rel="icon" href="assets/img/favicon.ico" sizes="32x32">
@@ -33,11 +33,12 @@
 <meta name="twitter:image" content="https://convert-web.github.io/GrillHouse/assets/img/og-image.jpg">
 <meta name="twitter:image:alt" content="Burger Le Big M de Grill House sur fond orange">
 
-<link rel="preload" href="assets/fonts/poppins-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/bebas-neue-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/kaushan-script-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/poppins-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/img/plats/double-big-burger-420.webp" imagesrcset="assets/img/plats/double-big-burger-160.webp 160w, assets/img/plats/double-big-burger-420.webp 420w, assets/img/plats/double-big-burger-600.webp 600w, assets/img/plats/double-big-burger-840.webp 840w" imagesizes="(min-width: 768px) 560px, 300px" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/site.css?v=20261206b">
+<link rel="stylesheet" href="assets/css/site.css?v=20261206c">
 
 <script type="application/ld+json">
 {
@@ -46,7 +47,7 @@
   "name": "Grill House",
   "url": "https://convert-web.github.io/GrillHouse/",
   "image": "https://convert-web.github.io/GrillHouse/assets/img/og-image.jpg",
-  "servesCuisine": ["Burgers", "Tacos", "Sandwichs", "Kebab", "Grillades"],
+  "servesCuisine": ["Burgers", "Tacos", "Sandwichs", "Kebab", "Halal"],
   "priceRange": "€",
   "address": {
     "@type": "PostalAddress",
@@ -74,7 +75,9 @@
   "mainEntity": [
     {"@type": "Question", "name": "Comment commander sur le site ?", "acceptedAnswer": {"@type": "Answer", "text": "Choisissez vos plats sur la carte, ouvrez le panier, indiquez votre prénom et l’heure de retrait. WhatsApp s’ouvre avec votre commande déjà écrite : appuyez sur Envoyer. Pas besoin de compte ni d’application."}},
     {"@type": "Question", "name": "Quels sont vos horaires ?", "acceptedAnswer": {"@type": "Answer", "text": "Tous les jours, de 11h à 23h, sans interruption."}},
-    {"@type": "Question", "name": "Je peux choisir mes viandes ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. Pour les tacos, les assiettes, les bowls et le Mix, choisissez vos viandes parmi kebab, steak, tandoori, curry, merguez et kofte."}},
+    {"@type": "Question", "name": "Je peux choisir mes viandes ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. Pour les tacos, les bowls et le Mix : kebab, steak, escalope, chicken curry, chicken tandoori, cordon bleu, tenders, nuggets, merguez ou kofte. Pour les assiettes : kebab, steak, tandoori, curry, merguez ou kofte."}},
+    {"@type": "Question", "name": "La boisson est comprise ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui, pour les burgers, les sandwichs et les tacos : une boisson 33 cl au choix. Les wraps et les bowls existent aussi en menu."}},
+    {"@type": "Question", "name": "Votre viande est-elle halal ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui, notre viande est halal."}},
     {"@type": "Question", "name": "Je peux commander à l’avance ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. Dans le panier, choisissez l’heure de retrait qui vous arrange, même pour plus tard dans la journée ou le lendemain si nous sommes fermés."}},
     {"@type": "Question", "name": "Comment payer ?", "acceptedAnswer": {"@type": "Answer", "text": "Vous payez au comptoir en récupérant votre commande."}}
   ]
@@ -152,7 +155,7 @@
       <ul class="rassure">
         <li><svg aria-hidden="true"><use href="#i-etoile"/></svg>4,6/5 · 33 avis Google</li>
         <li><svg aria-hidden="true"><use href="#i-horloge"/></svg><span data-delai>Prêt en ~15 min</span></li>
-        <li><svg aria-hidden="true"><use href="#i-sac"/></svg>Paiement au comptoir</li>
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg>Viande halal</li>
       </ul>
     </div>
     <svg class="hero-dunes" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
@@ -191,7 +194,7 @@
         <article class="offre" data-ouvrir-plat="big-m">
           <div class="offre-texte">
             <h3>Le<br>Big M</h3>
-            <p>2 steaks, cornichons<br>et cheddar</p>
+            <p>2 steaks, cheddar<br>+ boisson 33 cl</p>
             <strong class="offre-prix" data-prix-de="big-m">8,50 €</strong>
           </div>
           <img src="assets/img/plats/double-big-burger-420.webp" srcset="assets/img/plats/double-big-burger-160.webp 160w, assets/img/plats/double-big-burger-420.webp 420w, assets/img/plats/double-big-burger-600.webp 600w, assets/img/plats/double-big-burger-840.webp 840w" sizes="(min-width: 1024px) 180px, 40vw" alt="Burger à deux steaks et cheddar" width="420" height="386" loading="lazy" decoding="async">
@@ -224,21 +227,21 @@
         </a>
         <article class="offre offre-large" data-aller-rayon="tacos">
           <div class="offre-texte">
-            <h3>Tacos gratinés<br>dès 8 €</h3>
-            <p>1, 2 ou 3 viandes au choix</p>
+            <h3>Tacos<br>dès 8 €</h3>
+            <p>1, 2 ou 3 viandes, boisson 33 cl incluse</p>
             <span class="offre-lien">Voir les tacos</span>
           </div>
           <div class="offre-rond"><img src="assets/img/plats/tacos-xl-420.webp" srcset="assets/img/plats/tacos-xl-160.webp 160w, assets/img/plats/tacos-xl-420.webp 420w, assets/img/plats/tacos-xl-600.webp 600w, assets/img/plats/tacos-xl-840.webp 840w" sizes="(min-width: 1024px) 230px, 40vw" alt="Tacos gratiné garni de viande" width="420" height="263" loading="lazy" decoding="async"></div>
           <button class="sr" type="button" data-aller-rayon="tacos">Voir les tacos</button>
         </article>
-        <article class="offre offre-large" data-aller-rayon="lahmacuns">
+        <article class="offre offre-large offre-rose" data-aller-rayon="desserts">
           <div class="offre-texte">
-            <h3>Lahmacun<br>dès 3,50 €</h3>
-            <p>Nature ou à la viande</p>
-            <span class="offre-lien">Voir les lahmacuns</span>
+            <h3>Desserts<br>à composer</h3>
+            <p>Gaufre, crêpe, pancakes, milkshake dès 3,50 €</p>
+            <span class="offre-lien">Voir les desserts</span>
           </div>
-          <div class="offre-rond offre-rond-jaune"><img src="assets/img/plats/pizza-turque-420.webp" srcset="assets/img/plats/pizza-turque-160.webp 160w, assets/img/plats/pizza-turque-420.webp 420w, assets/img/plats/pizza-turque-600.webp 600w, assets/img/plats/pizza-turque-840.webp 840w" sizes="(min-width: 1024px) 230px, 40vw" alt="Lahmacun" width="420" height="270" loading="lazy" decoding="async"></div>
-          <button class="sr" type="button" data-aller-rayon="lahmacuns">Voir les lahmacuns</button>
+          <div class="offre-rond offre-rond-jaune"><img src="assets/img/plats/base-chantilly-420.webp" srcset="assets/img/plats/base-chantilly-160.webp 160w, assets/img/plats/base-chantilly-420.webp 420w, assets/img/plats/base-chantilly-600.webp 600w, assets/img/plats/base-chantilly-840.webp 840w" sizes="(min-width: 1024px) 230px, 40vw" alt="Gaufre chantilly" width="420" height="315" loading="lazy" decoding="async"></div>
+          <button class="sr" type="button" data-aller-rayon="desserts">Voir les desserts</button>
         </article>
       </div>
     </div>
@@ -248,8 +251,9 @@
   <section class="carte" id="carte" aria-labelledby="titre-carte">
     <div class="wrap">
       <div class="carte-tete">
-        <h2 class="titre-carte" id="titre-carte">Notre <em>Carte</em></h2>
+        <h2 class="titre-carte" id="titre-carte"><span class="script">Notre</span> carte</h2>
         <p>Burgers, tacos, sandwichs et assiettes préparés à la commande, rue Fleur Bégné. Choisissez un rayon, touchez un plat pour choisir vos viandes, puis ajoutez-le au panier.</p>
+        <p class="script-note">avec boisson 33 cl : burgers, sandwichs et tacos</p>
       </div>
       <div class="reprise-zone" data-reprise hidden></div>
       <div class="filtres" role="tablist" aria-label="Filtrer la carte" data-filtres></div>
@@ -261,7 +265,7 @@
       <div class="grille-plats" data-carte aria-live="polite"></div>
       <div class="vide" data-vide hidden><strong>Aucun plat trouvé</strong>Essayez un autre mot, par exemple « poulet » ou « tacos ».</div>
       <div class="voir-plus"><button class="btn" type="button" data-voir-plus hidden>Voir plus</button></div>
-      <p class="carte-pied">Prix TTC · Viandes au choix : kebab, steak, tandoori, curry, merguez, kofte · Allergènes : liste disponible au comptoir · Photos d’illustration</p>
+      <p class="carte-pied">Prix TTC · Burgers, sandwichs et tacos servis avec une boisson 33 cl · Viande halal · Tacos gratiné : + 1 € (+ 1,50 € pour 3 viandes) · Allergènes : liste disponible au comptoir · Photos d’illustration</p>
     </div>
   </section>
 
@@ -273,7 +277,7 @@
         <div class="tel-ecran">
           <div class="tel-barre"><span class="tel-avatar"><svg><use href="#i-whatsapp"/></svg></span><span><b>Grill House</b><small>en ligne</small></span></div>
           <div class="tel-fil">
-            <div class="bulle">Bonjour Grill House, je souhaite commander à emporter :<br><br>• 1 × Tacos 2 viandes (kebab, tandoori)<br>• 1 × Le Big M<br>• 1 × Tiramisu<br><br><b>Total : 20,50 €</b><br>Retrait : 20h15</div>
+            <div class="bulle">Bonjour Grill House, je souhaite commander à emporter :<br><br>• 1 × Tacos 2 viandes (kebab, chicken tandoori)<br>• 1 × Le Big M<br>• 1 × Tiramisu<br><br><b>Total : 20,50 €</b><br>Retrait : 20h15</div>
             <div class="bulle bulle-recue">C’est noté, à 20h15 ! 👍</div>
           </div>
         </div>
@@ -330,7 +334,9 @@
       <div class="faq-liste">
         <details><summary>Comment commander sur le site ?</summary><p>Choisissez vos plats sur la carte, ouvrez le panier, indiquez votre prénom et l’heure de retrait. WhatsApp s’ouvre avec votre commande déjà écrite : appuyez sur Envoyer. Pas besoin de compte ni d’application.</p></details>
         <details><summary>Quels sont vos horaires ?</summary><p>Tous les jours, de 11h à 23h, sans interruption.</p></details>
-        <details><summary>Je peux choisir mes viandes ?</summary><p>Oui. Pour les tacos, les assiettes, les bowls et le Mix, choisissez vos viandes parmi kebab, steak, tandoori, curry, merguez et kofte.</p></details>
+        <details><summary>Je peux choisir mes viandes ?</summary><p>Oui. Pour les tacos, les bowls et le Mix : kebab, steak, escalope, chicken curry, chicken tandoori, cordon bleu, tenders, nuggets, merguez ou kofte. Pour les assiettes : kebab, steak, tandoori, curry, merguez ou kofte.</p></details>
+        <details><summary>La boisson est comprise ?</summary><p>Oui, pour les burgers, les sandwichs et les tacos : une boisson 33 cl au choix. Les wraps et les bowls existent aussi en menu.</p></details>
+        <details><summary>Votre viande est-elle halal ?</summary><p>Oui, notre viande est halal.</p></details>
         <details><summary>Je peux commander à l’avance ?</summary><p>Oui. Dans le panier, choisissez l’heure de retrait qui vous arrange, même pour plus tard dans la journée ou le lendemain si nous sommes fermés.</p></details>
         <details><summary>Comment payer ?</summary><p>Vous payez au comptoir en récupérant votre commande.</p></details>
       </div>
@@ -407,8 +413,8 @@
 
 <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-<script src="js/donnees.js?v=20261206b"></script>
-<script src="js/site.js?v=20261206b"></script>
-<script src="js/consentement.js?v=20261206b" defer></script>
+<script src="js/donnees.js?v=20261206c"></script>
+<script src="js/site.js?v=20261206c"></script>
+<script src="js/consentement.js?v=20261206c" defer></script>
 </body>
 </html>

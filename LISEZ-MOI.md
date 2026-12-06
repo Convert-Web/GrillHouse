@@ -3,34 +3,43 @@
 Site du fast food Grill House, 24 rue Fleur Bégné, 77130 Montereau-Fault-Yonne.
 Site statique (HTML, CSS, JavaScript sans dépendance), hébergé sur GitHub Pages : https://convert-web.github.io/GrillHouse/
 
+Le style reprend celui de la carte du restaurant : papier crème, titres rouges condensés, ardoise sombre aux titres jaunes, écriture manuscrite, prix sur pastilles rouges, desserts en rose.
+
 ## Modifier la carte, les prix ou les horaires
 
 Tout se fait dans `js/donnees.js` :
 
 - **Réglages** : adresse, téléphone, numéro WhatsApp, horaires, délai de préparation.
-- **Produits** : `prix`, description, `photo` (illustration) et `choix` (listes proposées dans la fiche du plat).
-- **Choix** : viandes (1, 2 ou 3 au choix parmi kebab, steak, tandoori, curry, merguez, kofte), sauce, garniture du Country, sandwich ou burger du menu Jumeaux, suppléments des desserts (nappage + 1 €, glace + 1,50 €, gourmandise + 1 €, fruit frais + 1 €, fruit sec + 0,50 €), boissons et bubble tea.
+- **Produits** : `prix`, `menu` (prix en menu des wraps et des bowls), description, `photo` et `choix` (listes proposées dans la fiche du plat).
+- **Choix** :
+  - viandes des tacos, bowls et du Mix : kebab, steak, escalope, chicken curry, chicken tandoori, cordon bleu, tenders, nuggets, merguez, kofte ;
+  - viandes des assiettes : kebab, steak, tandoori, curry, merguez, kofte ;
+  - boisson 33 cl incluse (burgers, sandwichs, tacos), gratiné des tacos (+ 1 €, + 1,50 € pour 3 viandes), viande en plus (+ 2 €, burgers et bowls) ;
+  - dessert à composer : 6 bases (waffle cone, waffle cup, 15 mini pancakes, crêpe, milkshake, croffle), nappage + 1 €, glace + 1,50 €, gourmandise + 1 €, fruit frais + 1 €, fruit sec + 0,50 € ;
+  - bubble tea : thé, sirop et perles.
 
-Après une modification, changer `?v=20261206b` dans les 5 fichiers HTML pour forcer la mise à jour chez les visiteurs.
+Après une modification, changer `?v=20261206c` dans les 5 fichiers HTML pour forcer la mise à jour chez les visiteurs.
 
 ## Comment le client commande
 
-Le client compose son panier, choisit ses viandes et son heure de retrait, et la commande part toute écrite sur WhatsApp. Il paie au comptoir.
+Le client compose son panier, choisit ses viandes, sa boisson et son heure de retrait, et la commande part toute écrite sur WhatsApp. Il paie au comptoir.
 
 **Numéro WhatsApp** : pour la démonstration, c'est celui de ConvertWEB (07 63 67 61 91). À la signature, mettre le **mobile du restaurant** dans `whatsapp: '336…'` (format international, sans +).
 
 ## Points à vérifier avec le gérant
 
-1. **Prix et plats** : recopiés de la transcription des photos de la carte publiées par des clients. La carte a pu changer : tout faire valider.
-2. **Téléphone du restaurant** : introuvable en ligne. Le site n'affiche donc aucun bouton « Appeler ». Le renseigner dans `telephone` et `telephoneIntl`.
-3. **Liste des viandes** : celle de l'assiette (kebab, steak, tandoori, curry, merguez, kofte) est reprise pour les tacos, les bowls et le Mix. À confirmer.
+1. **Nom** : la carte est signée « Jumeaux Factory » (c'est aussi le nom sur Uber Eats), la fiche Google dit « Grill house ». Quel nom afficher ?
+2. **Prix et plats** : recopiés des photos de la carte publiées sur Google. Tout faire valider.
+3. **Téléphone du restaurant** : introuvable en ligne, donc pas de bouton « Appeler ». Le renseigner dans `telephone` et `telephoneIntl`.
 4. **Sauces** : la carte ne les liste pas. Le client écrit la sienne (bowls). Donner la liste pour en faire des boutons.
-5. **Desserts « Base + chantilly »** : les 6 bases ne sont pas sur la carte. À donner pour les proposer en boutons.
-6. **Boissons 33 cl et 1,5 L** : marques non précisées. Le client écrit la sienne.
-7. **Note Google** : 4,6/5 sur 33 avis (fiche restaurants-de-france.fr, décembre 2026). À mettre à jour.
-8. **Société** (mentions légales) : raison sociale, SIREN, gérant, e-mail à compléter.
-9. **Uber Eats** : un restaurant « Jumeaux Factory » sur Uber Eats propose des plats aux mêmes noms (Big M, Suprême, Spécial Escalope, wrap chèvre, bowl blé, tacos 1 à 3 viandes). C'est peut-être le même restaurant : à demander. Si oui, ajouter le lien dans `uberEats`.
-10. **Photos** : illustrations (images générées avec Canva, et quelques images Unsplash). Les soupes, le bowl blé, le dessert à composer et le bubble tea ont leur propre photo générée. De vraies photos des plats du restaurant rendront le site encore plus fort.
+5. **Boissons 33 cl** : la carte montre Coca-Cola et Lipton Ice Tea ; le client écrit son choix. Donner la liste complète.
+6. **Menus des wraps et des bowls** (7,50 €) : que contient le menu (frites, boisson) ?
+7. **Viande en plus (+ 2 €)** : affichée pour les burgers et les bowls, comme sur la carte. Vaut-elle aussi pour d'autres plats ?
+8. **Réseaux sociaux** : la carte affiche Facebook, Instagram et Snapchat. Donner les liens pour les ajouter au site.
+9. **Note Google** : 4,6/5 sur 33 avis (décembre 2026). À mettre à jour.
+10. **Société** (mentions légales) : raison sociale, SIREN, gérant, e-mail à compléter.
+11. **Uber Eats** : si le restaurant y est (« Jumeaux Factory »), ajouter le lien dans `uberEats`.
+12. **Photos** : illustrations (images générées avec Canva, quelques images Unsplash). De vraies photos des plats rendront le site encore plus fort.
 
 ## Mesure d'audience
 

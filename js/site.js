@@ -39,7 +39,7 @@
   /* Dimensions (version 420 px) de chaque plat détouré, pour réserver la place avant le chargement */
   const DIMS = {"assiette":[420,171],"boisson":[352,420],"pide":[420,420],"sans-photo":[420,419]};
   /* Photos propres à chaque plat (assets/img/plats/<id>-420.webp…) : utilisées en priorité */
-  const PLATS = {"americain":[420,265],"assiette-classique":[420,301],"assiette-mixte":[420,270],"base-chantilly":[420,315],"big-burger":[420,348],"boursin":[420,220],"bowl-ble":[420,368],"bubble-tea":[211,420],"bucket-kebab":[368,420],"cheese":[420,306],"chicken-curry":[420,218],"coca":[229,420],"cordon-bleu":[420,218],"double-big-burger":[420,386],"double-big-plus":[379,420],"double-cheese":[420,350],"double-croc":[420,253],"forma":[420,230],"kebab":[420,223],"kefta":[420,219],"mixte":[420,232],"paprika":[420,202],"pizza-turque":[420,270],"salade-cesar":[420,310],"salade-nicoise":[420,299],"shempa":[420,223],"soupe-lentilles":[420,323],"soupe-poulet":[420,360],"tacos-l":[420,213],"tacos-xl":[420,263],"tarte-daim":[420,313],"tenders":[420,244],"tiramisu":[420,360],"touareg":[420,275],"zinger-burger":[420,268],"zinger-rolo":[420,230]};
+  const PLATS = {"americain":[420,265],"assiette-classique":[420,301],"assiette-mixte":[420,270],"base-chantilly":[420,315],"big-burger":[420,348],"boursin":[420,220],"bowl-ble":[420,368],"bubble-tea":[211,420],"bucket-kebab":[368,420],"cheese":[420,306],"chicken-curry":[420,218],"coca":[229,420],"cordon-bleu":[420,218],"double-big-burger":[420,386],"double-big-plus":[379,420],"double-cheese":[420,350],"double-croc":[420,253],"forma":[420,230],"jalapenos":[420,275],"kebab":[420,223],"kefta":[420,219],"mixte":[420,232],"nuggets":[420,288],"paprika":[420,202],"pizza-turque":[420,270],"salade-cesar":[420,310],"salade-nicoise":[420,299],"shempa":[420,223],"soupe-lentilles":[420,323],"soupe-poulet":[420,360],"tacos-l":[420,213],"tacos-xl":[420,263],"tarte-daim":[420,313],"tenders":[420,244],"tiramisu":[420,360],"touareg":[420,275],"zinger-burger":[420,268],"zinger-rolo":[420,230]};
   function detour(cle, { alt = '', lazy = true, cls = '', sizes = '(min-width: 768px) 240px, 45vw' } = {}) {
     const c = detourDe(cle);
     const plat = c.startsWith('p:') ? c.slice(2) : null;
@@ -257,7 +257,7 @@
     const note = p.avis
       ? `<span class="etoiles">${icone('etoile')}</span><span title="% de clients Uber Eats qui recommandent ce plat">${p.avis[0]} % · ${p.avis[1]} avis</span>`
       : badges({ tags: (p.tags || []).slice(0, 1) });
-    return `<article class="plat" data-plat-ligne="${p.id}">
+    return `<article class="plat" data-plat-ligne="${p.id}" data-cat="${p.cat}">
       <button class="coeur" type="button" data-favori="${p.id}" aria-pressed="${fav}" aria-label="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${echap(p.nom)}">${icone('coeur')}</button>
       <button class="plat-image" type="button" data-plat="${p.id}" tabindex="-1" aria-hidden="true">${detour(detourPlat(p), { alt: p.nom, sizes: '(min-width: 1100px) 230px, (min-width: 768px) 210px, 150px' })}</button>
       <div class="plat-note">${note}</div>
@@ -387,7 +387,7 @@
           <legend>Formule</legend>
           <div class="choix-formule">
             <label class="option"><input type="radio" name="formule" value="seul"${enMenu ? '' : ' checked'}><span><b>${F.seul}</b><small>${F.seulDetail}</small><span class="prix">${euros(prixDe(p))}</span></span></label>
-            <label class="option"><input type="radio" name="formule" value="menu"${enMenu ? ' checked' : ''}><span><b>${F.menu}</b><small>+ ${euros(arrondi(prixDe(p, 'menu') - prixDe(p)))} : ${F.menuDetail}</small><span class="prix">${euros(prixDe(p, 'menu'))}</span></span></label>
+            <label class="option"><input type="radio" name="formule" value="menu"${enMenu ? ' checked' : ''}><span><b>${F.menu}</b><small>+ ${euros(arrondi(prixDe(p, 'menu') - prixDe(p)))}${F.menuDetail ? ` : ${F.menuDetail}` : ''}</small><span class="prix">${euros(prixDe(p, 'menu'))}</span></span></label>
           </div>
         </fieldset>
         ${T.boissonsMenu.length ? `<fieldset class="champ" data-bloc-boisson hidden>
@@ -640,10 +640,10 @@
     if (l.formule === 'menu' || !p.menu) return '';
     const supplement = arrondi(prixDe(p, 'menu') - prixDe(p));
     return `<div class="passer-menu">
-      ${T.boissonsMenu.length ? `<p><b>${F.menu} pour + ${euros(supplement)}${l.qte > 1 ? ' chacun' : ''}</b> : ${F.menuDetail}. Votre boisson :</p>
+      ${T.boissonsMenu.length ? `<p><b>${F.menu} pour + ${euros(supplement)}${l.qte > 1 ? ' chacun' : ''}</b>${F.menuDetail ? ` : ${F.menuDetail}` : ''}. Votre boisson :</p>
       <div class="passer-menu-choix">${T.boissonsMenu.map(bo => `<button type="button" data-menu-ligne="${i}" data-boisson="${echap(bo)}">${echap(bo)}</button>`).join('')}</div>`
       : `<p><b>${F.menu} pour + ${euros(supplement)}${l.qte > 1 ? ' chacun' : ''}</b></p>
-      <div class="passer-menu-choix"><button type="button" data-menu-ligne="${i}">Ajouter les ${F.menuDetail}</button></div>`}
+      <div class="passer-menu-choix"><button type="button" data-menu-ligne="${i}">${F.bouton || `Ajouter les ${F.menuDetail}`}</button></div>`}
     </div>`;
   }
 
