@@ -3,4 +3,4 @@ Allow: /
 Disallow: /404.html
 Disallow: /outils/
 
-Sitemap: https://convert-web.github.io/GrillHouse/sitemap.xml
+Sitemap: https://grillhouse.convertweb.fr/sitemap.xml

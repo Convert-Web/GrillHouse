@@ -1,7 +1,7 @@
 # Grill House · site internet
 
 Site du fast food Grill House, 24 rue Fleur Bégné, 77130 Montereau-Fault-Yonne.
-Site statique (HTML, CSS, JavaScript sans dépendance), hébergé sur GitHub Pages : https://convert-web.github.io/GrillHouse/
+Site statique (HTML, CSS, JavaScript sans dépendance), hébergé sur GitHub Pages : https://grillhouse.convertweb.fr/ (fichier `CNAME`, réglé dans Settings → Pages → Custom domain). L'ancienne adresse https://convert-web.github.io/GrillHouse/ renvoie automatiquement vers la nouvelle. Pour changer d'adresse, remplacer `https://grillhouse.convertweb.fr/` dans toutes les pages `.html`, `sitemap.xml` et `robots.txt` ; la page `404.html` garde `<base href="/">`.
 
 Le style reprend celui de la carte du restaurant : papier crème, titres rouges condensés, ardoise sombre aux titres jaunes, écriture manuscrite, prix sur pastilles rouges, desserts en rose.
 
