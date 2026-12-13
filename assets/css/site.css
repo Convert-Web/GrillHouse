@@ -1185,3 +1185,11 @@ body {
   .horaires td:last-child { white-space: nowrap; }
   .infos-boutons { grid-template-columns: 1fr; }
 }
+
+/* ---------- Finitions (17 conseils de finition avant publication) ---------- */
+/* 7. Zéros barrés dans le code, s'il y en a un jour sur le site */
+code, kbd, samp, pre { font-variant-numeric: slashed-zero; }
+/* 8. Les éléments superposés s'effacent en groupe : seule la diapositive entière change d'opacité */
+.diapo:not(.active) .diapo-visuel img { opacity: 1; }
+/* 17. Guillemets en retrait : chaque ligne d'une citation commence sur le même bord */
+p, blockquote, q, h1, h2, h3 { hanging-punctuation: first; }
