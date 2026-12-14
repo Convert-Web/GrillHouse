@@ -53,10 +53,10 @@
     /* ---------- Choix proposés dans la fiche d'un plat ----------
        liste : un choix obligatoire (ou « nombre » choix exactement)
        facultatif + prix : suppléments à cocher, chacun ajoute son prix
-       texte : champ libre (obligatoire sauf « facultatif ») */
+       texte : champ libre (obligatoire sauf « facultatif ») ; autre : ajoute un bouton « Autre » avec un champ pour écrire */
     choix: {
       viande:   { titre: 'Votre viande', etiquette: 'Viande', liste: VIANDES },
-      boissonIncluse: { titre: 'Votre boisson 33 cl (incluse)', etiquette: 'Boisson', texte: 'Ex. Coca-Cola, Lipton Ice Tea' },
+      boissonIncluse: { titre: 'Votre boisson 33 cl (incluse)', etiquette: 'Boisson', liste: ['Coca-Cola', 'Lipton Ice Tea'], autre: 'Écrivez votre boisson' },
       suppViande: { titre: 'Supplément', etiquette: 'Supplément', liste: [{ nom: 'Viande en plus', prix: 2 }], facultatif: true },
       gratine:  { titre: 'Gratiné', etiquette: 'Option', liste: [{ nom: 'Gratiné', prix: 1 }], facultatif: true },
       gratine3: { titre: 'Gratiné', etiquette: 'Option', liste: [{ nom: 'Gratiné', prix: 1.5 }], facultatif: true },
@@ -75,8 +75,8 @@
       gourmandise: { titre: 'Gourmandise', etiquette: 'Gourmandise', prix: 1, facultatif: true,
         liste: ['Kinder Bueno', 'Kinder Bueno White', 'Kinder Maxi', 'Kinder Country', 'Kit Kat', 'M&M’s', 'Snickers', 'Daim', 'Twix', 'Oreo', 'Galak', 'Smarties', 'Raffaello', 'Ferrero Rocher', 'Bounty', 'Nutella B-ready', 'Lotus'] },
       fruits:   { titre: 'Fruits', etiquette: 'Fruits', liste: [{ nom: 'Fruit frais', prix: 1 }, { nom: 'Fruit sec', prix: 0.5 }], facultatif: true },
-      boisson33: { titre: 'Votre boisson', etiquette: 'Boisson', texte: 'Ex. Coca-Cola, Lipton Ice Tea' },
-      boisson15: { titre: 'Votre bouteille', etiquette: 'Boisson', texte: 'Ex. Coca-Cola' },
+      boisson33: { titre: 'Votre boisson', etiquette: 'Boisson', liste: ['Coca-Cola', 'Lipton Ice Tea'], autre: 'Écrivez votre boisson' },
+      boisson15: { titre: 'Votre bouteille', etiquette: 'Boisson', liste: ['Coca-Cola'], autre: 'Écrivez votre boisson' },
       the:      { titre: 'Votre thé', etiquette: 'Thé', liste: ['Thé vert', 'Thé noir'] },
       sirop:    { titre: 'Votre sirop', etiquette: 'Sirop', liste: ['Citron', 'Mangue', 'Raisin', 'Grenade', 'Pomme', 'Melon', 'Passion', 'Framboise', 'Litchi', 'Fraise'] },
       boba:     { titre: 'Vos perles (boba)', etiquette: 'Boba', liste: ['Melon', 'Cerise', 'Myrtille', 'Grenade', 'Litchi', 'Mangue', 'Pomme verte', 'Kiwi', 'Fraise', 'Framboise', 'Citron', 'Passion'] },
