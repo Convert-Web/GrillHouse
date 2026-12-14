@@ -1209,6 +1209,7 @@ p, blockquote, q, h1, h2, h3 { hanging-punctuation: first; }
 }
 .rayon-titre::after { content: ''; flex: 1; height: 2px; border-radius: 2px; background: var(--trait); }
 .rayon-titre:first-child { margin-top: 6px; }
+.rayon-accroche { grid-column: 1 / -1; margin: -2px 0 6px; color: var(--gris); font-size: .86rem; line-height: 1.4; }
 /* Ordinateur : les boutons des rayons restent aussi collés en haut pendant qu'on parcourt la carte */
 @media (min-width: 1024px) {
   .filtres {
@@ -1237,3 +1238,12 @@ fieldset.invalide legend { color: var(--rouge-fonce); }
   .bj-texte p { margin-inline: auto; }
   .bj-boutons { justify-content: center; }
 }
+/* Jumeaux Factory : l'aspect usé et l'écriture manuscrite de la carte, aussi sur les rayons, la fiche d'un plat et le panier */
+.rayon-titre, #fiche-titre, .panier-tete h2 {
+  -webkit-mask-image: url('../img/grunge.png'); mask-image: url('../img/grunge.png');
+  -webkit-mask-size: 260px; mask-size: 260px;
+}
+.rayon-titre { font-size: 2.4rem; letter-spacing: .02em; }
+.rayon-accroche { font-family: var(--f-script); color: var(--noir); font-size: 1.12rem; line-height: 1.3; }
+.rayon-accroche::before { content: '↳ '; color: var(--rouge); }
+@media (min-width: 1024px) { .rayon-titre { font-size: 3rem; } }

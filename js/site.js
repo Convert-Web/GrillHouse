@@ -287,7 +287,7 @@
     if (enSections()) {
       $('[data-carte]').innerHTML = T.categories.map(c => {
         const plats = T.produits.filter(p => p.cat === c.id);
-        return plats.length ? `<h3 class="rayon-titre" id="rayon-${c.id}" data-section="${c.id}">${echap(c.nom)}</h3>${plats.map(cartePlat).join('')}` : '';
+        return plats.length ? `<h3 class="rayon-titre" id="rayon-${c.id}" data-section="${c.id}">${echap(c.nom)}</h3>${c.accroche ? `<p class="rayon-accroche">${echap(c.accroche)}</p>` : ''}${plats.map(cartePlat).join('')}` : '';
       }).join('');
       $('[data-vide]').hidden = true;
       plus.hidden = true;
@@ -414,6 +414,7 @@
     ficheProduit = p;
     fiche.toggleAttribute('data-rose', p.cat === 'desserts' || !!p.rose);
     const enMenu = !!p.menu && formule === 'menu';
+    const sucre = p.cat === 'desserts' || p.cat === 'boissons'; // pas de « sans oignons » pour un dessert ou une boisson
     ficheForm.innerHTML = `
       <div class="fiche-visuel">
         ${detour(detourPlat(p), { alt: p.nom, lazy: false, sizes: '(min-width: 640px) 390px, 280px' })}
@@ -438,7 +439,7 @@
         </fieldset>` : ''}` : ''}
         ${(p.choix || []).map(blocChoix).join('')}
         ${p.base ? `<div class="champ"><label for="f-base">Base de la pizza <small>(obligatoire)</small></label><input class="saisie" id="f-base" name="base" placeholder="Ex. tomate ou crème fraîche" maxlength="60" required aria-describedby="err-base"><p class="erreur" id="err-base" hidden>Indiquez la base de votre pizza.</p></div>` : ''}
-        <div class="champ"><label for="f-note">Une précision ? <small>(sans oignons, bien cuit…)</small></label><textarea class="zone" id="f-note" name="note" maxlength="160" placeholder="Ex. sans oignons, bien cuit"></textarea></div>
+        <div class="champ"><label for="f-note">Une précision ? ${sucre ? '<small>(facultatif)</small>' : '<small>(sans oignons, bien cuit…)</small>'}</label><textarea class="zone" id="f-note" name="note" maxlength="160" placeholder="${sucre ? 'Écrivez ici si besoin' : 'Ex. sans oignons, bien cuit'}"></textarea></div>
       </div>
       <div class="fiche-pied">
         <div class="quantite" role="group" aria-label="Quantité">
