@@ -1,5 +1,5 @@
 /* =====================================================================
-   GRILL HOUSE · Réglages du restaurant + carte
+   JUMEAUX FACTORY · Réglages du restaurant + carte
    C'est le seul fichier à modifier au quotidien (prix, horaires, plats).
    Carte recopiée des photos de la carte du restaurant (signée « Jumeaux Factory »)
    publiées sur Google : prix à faire valider par le gérant.
@@ -14,7 +14,7 @@
 
     /* ---------- Réglages ---------- */
     reglages: {
-      nom: 'Grill House',
+      nom: 'Jumeaux Factory',
       adresse: '24 rue Fleur Bégné',
       codePostal: '77130',
       ville: 'Montereau-Fault-Yonne',

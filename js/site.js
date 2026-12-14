@@ -1,5 +1,5 @@
 /* =====================================================================
-   GRILL HOUSE · Moteur du site
+   JUMEAUX FACTORY · Moteur du site
    Diaporama, rayons, carte, fiche produit (choix de viandes, sauces,
    suppléments), panier, commande WhatsApp ou par téléphone, horaires. Aucune dépendance, aucun cookie : le panier reste dans le
    navigateur.

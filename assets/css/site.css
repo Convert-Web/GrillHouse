@@ -1064,7 +1064,7 @@ body {
 .hero-grain { opacity: .5; }
 .hero-rayons { background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.05) 0deg 7deg, rgba(255,255,255,0) 7deg 18deg); }
 
-/* Logo façon enseigne : « Grill » manuscrit, « HOUSE » en capitales jaunes */
+/* Logo façon enseigne : « Jumeaux » manuscrit, « FACTORY » en capitales jaunes */
 .logo-nom { gap: .3em; align-items: baseline; }
 .logo-mot { font-family: var(--f-script); color: var(--blanc); letter-spacing: 0; font-size: 1.5em; text-shadow: 2px 3px 0 rgba(0,0,0,.35); }
 .logo-le { font-family: var(--f-titre); color: var(--jaune); font-size: .8em; letter-spacing: .2em; }
@@ -1193,3 +1193,9 @@ code, kbd, samp, pre { font-variant-numeric: slashed-zero; }
 .diapo:not(.active) .diapo-visuel img { opacity: 1; }
 /* 17. Guillemets en retrait : chaque ligne d'une citation commence sur le même bord */
 p, blockquote, q, h1, h2, h3 { hanging-punctuation: first; }
+
+/* Petits téléphones : « Jumeaux » au-dessus de « FACTORY » pour laisser la place au statut d’ouverture */
+@media (max-width: 419px) {
+  .entete .logo-nom { flex-direction: column; align-items: flex-start; gap: 0; }
+  .entete .logo-le { margin: .05em 0 0 .9em; font-size: .62em; letter-spacing: .32em; }
+}
