@@ -8,6 +8,8 @@
 (function () {
   /* Viandes au choix (tacos, bowls, Mix) et viandes des assiettes, d'après la carte */
   const VIANDES = ['Kebab', 'Steak', 'Escalope', 'Chicken curry', 'Chicken tandoori', 'Cordon bleu', 'Tenders', 'Nuggets', 'Merguez', 'Kofte'];
+  /* Boissons 33 cl (liste de la carte Uber Eats du restaurant, déc. 2026) */
+  const BOISSONS_33 = ['Coca-Cola', 'Coca-Cola Cherry', 'Coca-Cola Zéro', 'Fanta Orange', 'Orangina', 'Ice Tea pêche', 'Ice Tea framboise', 'Fuze Tea', 'Oasis Tropical', 'Oasis Pomme Poire', 'Oasis Cassis Framboise', 'Schweppes Agrumes', 'Cristalline fraise', 'Cristalline citron', 'Cristalline pêche'];
   const VIANDES_ASSIETTE = ['Kebab', 'Steak', 'Tandoori', 'Curry', 'Merguez', 'Kofte'];
 
   window.GRILLHOUSE = {
@@ -27,7 +29,7 @@
       uberEats: '',
       googleMaps: 'https://www.google.com/maps/search/?api=1&query=Grill+House+24+rue+Fleur+B%C3%A9gn%C3%A9+77130+Montereau-Fault-Yonne',
       noteGoogle: { note: '4,6', avis: 33 },
-      titresRestaurant: [],             // ex. ['Swile', 'Pluxee'] : vide = le bloc n'est pas affiché
+      titresRestaurant: ['Swile', 'Pluxee', 'Ticket Restaurant®'],             // ex. ['Swile', 'Pluxee'] : vide = le bloc n'est pas affiché
 
       /* Horaires : 0 = dimanche … 6 = samedi. Plusieurs créneaux possibles : [['11:00','14:30'],['18:00','23:00']] */
       horaires: {
@@ -56,7 +58,7 @@
        texte : champ libre (obligatoire sauf « facultatif ») ; autre : ajoute un bouton « Autre » avec un champ pour écrire */
     choix: {
       viande:   { titre: 'Votre viande', etiquette: 'Viande', liste: VIANDES },
-      boissonIncluse: { titre: 'Votre boisson 33 cl (incluse)', etiquette: 'Boisson', liste: ['Coca-Cola', 'Lipton Ice Tea'], autre: 'Écrivez votre boisson' },
+      boissonIncluse: { titre: 'Votre boisson 33 cl (incluse)', etiquette: 'Boisson', liste: BOISSONS_33, autre: 'Écrivez votre boisson' },
       suppViande: { titre: 'Supplément', etiquette: 'Supplément', liste: [{ nom: 'Viande en plus', prix: 2 }], facultatif: true },
       gratine:  { titre: 'Gratiné', etiquette: 'Option', liste: [{ nom: 'Gratiné', prix: 1 }], facultatif: true },
       gratine3: { titre: 'Gratiné', etiquette: 'Option', liste: [{ nom: 'Gratiné', prix: 1.5 }], facultatif: true },
@@ -75,7 +77,8 @@
       gourmandise: { titre: 'Gourmandise', etiquette: 'Gourmandise', prix: 1, facultatif: true,
         liste: ['Kinder Bueno', 'Kinder Bueno White', 'Kinder Maxi', 'Kinder Country', 'Kit Kat', 'M&M’s', 'Snickers', 'Daim', 'Twix', 'Oreo', 'Galak', 'Smarties', 'Raffaello', 'Ferrero Rocher', 'Bounty', 'Nutella B-ready', 'Lotus'] },
       fruits:   { titre: 'Fruits', etiquette: 'Fruits', liste: [{ nom: 'Fruit frais', prix: 1 }, { nom: 'Fruit sec', prix: 0.5 }], facultatif: true },
-      boisson33: { titre: 'Votre boisson', etiquette: 'Boisson', liste: ['Coca-Cola', 'Lipton Ice Tea'], autre: 'Écrivez votre boisson' },
+      boisson33: { titre: 'Votre boisson', etiquette: 'Boisson', liste: BOISSONS_33, autre: 'Écrivez votre boisson' },
+      tiramisu: { titre: 'Votre parfum', etiquette: 'Parfum', liste: ['Nutella et spéculoos', 'Oreo et Nutella', 'Caramel et spéculoos'] },
       boisson15: { titre: 'Votre bouteille', etiquette: 'Boisson', liste: ['Coca-Cola'], autre: 'Écrivez votre boisson' },
       the:      { titre: 'Votre thé', etiquette: 'Thé', liste: ['Thé vert', 'Thé noir'] },
       sirop:    { titre: 'Votre sirop', etiquette: 'Sirop', liste: ['Citron', 'Mangue', 'Raisin', 'Grenade', 'Pomme', 'Melon', 'Passion', 'Framboise', 'Litchi', 'Fraise'] },
@@ -172,10 +175,10 @@
       // Desserts
       { id: 'base-chantilly', cat: 'desserts', nom: 'Base + chantilly', desc: 'Waffle cone, waffle cup, 15 mini pancakes, crêpe, milkshake ou croffle, avec chantilly. Ajoutez nappage, glace, gourmandise ou fruits.', prix: 3.50, choix: ['base', 'nappage', 'glace', 'gourmandise', 'fruits'], tags: ['maison'], photo: 'p:base-chantilly' },
       { id: 'tarte-daim',     cat: 'desserts', nom: 'Tarte au Daim',    desc: 'La part.', prix: 2.50, photo: 'p:tarte-daim' },
-      { id: 'tiramisu',       cat: 'desserts', nom: 'Tiramisu',         desc: 'Le pot.', prix: 3.00, photo: 'p:tiramisu' },
+      { id: 'tiramisu',       cat: 'desserts', nom: 'Tiramisu',         desc: 'Le pot. Nutella et spéculoos, Oreo et Nutella, ou caramel et spéculoos.', prix: 3.00, choix: ['tiramisu'], photo: 'p:tiramisu' },
 
       // Boissons
-      { id: 'boisson-33', cat: 'boissons', nom: 'Boisson 33 cl',  desc: 'La canette au choix : Coca-Cola, Lipton Ice Tea…', prix: 1.50, choix: ['boisson33'], photo: 'p:coca' },
+      { id: 'boisson-33', cat: 'boissons', nom: 'Boisson 33 cl',  desc: 'La canette au choix : Coca-Cola, Fanta, Orangina, Ice Tea, Oasis…', prix: 1.50, choix: ['boisson33'], photo: 'p:coca' },
       { id: 'boisson-15', cat: 'boissons', nom: 'Boisson 1,5 L',  desc: 'La bouteille au choix, pour partager.', prix: 3.50, choix: ['boisson15'], photo: 'boisson' },
       { id: 'bubble-tea', cat: 'boissons', rose: true, nom: 'Bubble tea',     desc: 'Thé vert ou noir, sirop et perles au choix.', prix: 5.00, choix: ['the', 'sirop', 'boba'], photo: 'p:bubble-tea' },
     ],
