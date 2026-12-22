@@ -45,7 +45,6 @@
       },
       delaiPreparation: 15,             // minutes, pour le premier créneau de retrait proposé
       diviseurPrix: 1,
-      badges: false,                    // true = affiche « N°1 des ventes », « Populaire »… (à activer quand le gérant les a confirmés)
       apercu: true,                     // APERÇU avant signature : bandeau + commande par téléphone seulement. À la signature : false.
 
       /* Mesure d'audience GoatCounter (gratuite, sans cookie). Vide = aucune mesure. */
@@ -89,22 +88,21 @@
       boba:     { titre: 'Vos perles (boba)', etiquette: 'Boba', liste: ['Melon', 'Cerise', 'Myrtille', 'Grenade', 'Litchi', 'Mangue', 'Pomme verte', 'Kiwi', 'Fraise', 'Framboise', 'Citron', 'Passion'] },
     },
 
-    /* ---------- Catégories (ordre d'affichage) ----------
-       fond : couleur du panneau du rayon (jaune, rouge, ardoise ou rose) */
+    /* ---------- Catégories (ordre d'affichage) ---------- */
     categories: [
-      { id: 'burgers',     nom: 'Burgers',     fond: 'jaune', photo: 'p:double-big-burger', accroche: 'Avec une boisson 33 cl.' },
-      { id: 'sandwichs',   nom: 'Sandwichs',   fond: 'rouge', photo: 'p:kebab',             accroche: 'Avec une boisson 33 cl. Viande halal.' },
-      { id: 'tacos',       nom: 'Tacos',       fond: 'ardoise', photo: 'p:tacos-xl',          accroche: 'Garnis de frites et de sauce fromagère, avec une boisson 33 cl.' },
-      { id: 'assiettes',   nom: 'Assiettes',   fond: 'jaune', photo: 'p:assiette-mixte',    accroche: 'Pour les grosses faims : jusqu’à 3 viandes.' },
-      { id: 'tex-mex',     nom: 'Tex Mex',     fond: 'rouge', photo: 'p:nuggets',           accroche: 'Jalapeños, nuggets et tenders.' },
-      { id: 'formules',    nom: 'Formules',    fond: 'ardoise', photo: 'p:tenders',           accroche: 'Nos formules à petit prix.' },
-      { id: 'lahmacuns',   nom: 'Lahmacuns',   fond: 'jaune', photo: 'p:pizza-turque',      accroche: 'La pizza turque, nature ou à la viande.' },
-      { id: 'wraps',       nom: 'Wraps',       fond: 'rouge', photo: 'p:zinger-rolo',       accroche: 'Seuls ou en menu.' },
-      { id: 'bowls',       nom: 'Bowls',       fond: 'ardoise', photo: 'p:bucket-kebab',      accroche: 'Blé ou frites, viande et sauce au choix. Seuls ou en menu.' },
-      { id: 'salades',     nom: 'Salades',     fond: 'jaune', photo: 'p:salade-cesar',      accroche: 'Fraîches et complètes.' },
-      { id: 'soupes',      nom: 'Soupes',      fond: 'rouge', photo: 'p:soupe-lentilles',          accroche: 'Bien chaudes.' },
-      { id: 'desserts',    nom: 'Desserts',    fond: 'rose', photo: 'p:tiramisu',          accroche: 'Gaufres, crêpes et pancakes à composer.' },
-      { id: 'boissons',    nom: 'Boissons',    fond: 'ardoise', photo: 'p:coca',              accroche: 'Fraîches, et bubble tea.' },
+      { id: 'burgers',     nom: 'Burgers',     photo: 'p:double-big-burger', accroche: 'Avec une boisson 33 cl.' },
+      { id: 'sandwichs',   nom: 'Sandwichs',   photo: 'p:kebab',             accroche: 'Avec une boisson 33 cl. Viande halal.' },
+      { id: 'tacos',       nom: 'Tacos',       photo: 'p:tacos-xl',          accroche: 'Garnis de frites et de sauce fromagère, avec une boisson 33 cl.' },
+      { id: 'assiettes',   nom: 'Assiettes',   photo: 'p:assiette-mixte',    accroche: 'Pour les grosses faims : jusqu’à 3 viandes.' },
+      { id: 'tex-mex',     nom: 'Tex Mex',     photo: 'p:nuggets',           accroche: 'Jalapeños, nuggets et tenders.' },
+      { id: 'formules',    nom: 'Formules',    photo: 'p:tenders',           accroche: 'Nos formules à petit prix.' },
+      { id: 'lahmacuns',   nom: 'Lahmacuns',   photo: 'p:pizza-turque',      accroche: 'La pizza turque, nature ou à la viande.' },
+      { id: 'wraps',       nom: 'Wraps',       photo: 'p:zinger-rolo',       accroche: 'Seuls ou en menu.' },
+      { id: 'bowls',       nom: 'Bowls',       photo: 'p:bucket-kebab',      accroche: 'Blé ou frites, viande et sauce au choix. Seuls ou en menu.' },
+      { id: 'salades',     nom: 'Salades',     photo: 'p:salade-cesar',      accroche: 'Fraîches et complètes.' },
+      { id: 'soupes',      nom: 'Soupes',      photo: 'p:soupe-lentilles',          accroche: 'Bien chaudes.' },
+      { id: 'desserts',    nom: 'Desserts',    photo: 'p:tiramisu',          accroche: 'Gaufres, crêpes, pancakes à composer, et bubble tea.' },
+      { id: 'boissons',    nom: 'Boissons',    photo: 'p:coca',              accroche: 'Fraîches, et bubble tea.' },
     ],
 
     /* ---------- Produits ----------
@@ -188,9 +186,16 @@
       { id: 'bubble-tea', cat: 'boissons', rose: true, nom: 'Bubble tea',     desc: 'Thé vert ou noir, sirop et perles au choix.', prix: 5.00, choix: ['the', 'sirop', 'boba'], photo: 'p:bubble-tea' },
     ],
 
-    /* Le Menu Jumeaux mis en scène sous le haut de page :
-       le plat proposé au départ (le client le change avec les flèches) et celui qui vient avec */
-    menuJumeaux: { produit: 'jumeaux', depart: 'big-m', avec: 'cheese' },
+    /* Grand bandeau du haut */
+    diaporama: [
+      { id: 'big-m',      formule: 'seul', surtitre: 'Le burger de la maison', titre: 'Le Big M',           accent: 'Big M',     texte: '2 steaks, cornichons et cheddar fondu.' },
+      { id: 'tacos-2',    formule: 'seul', surtitre: 'Gratiné au four',        titre: 'Tacos 2 viandes',    accent: '2 viandes', texte: 'Garni de frites et de sauce fromagère, 2 viandes au choix.' },
+      { id: 'assiette-3', formule: 'seul', surtitre: 'Pour les grosses faims', titre: 'Assiette 3 viandes', accent: '3 viandes', texte: 'Kebab, steak, tandoori, curry, merguez ou kofte : choisissez-en trois.' },
+      { id: 'kebab',      formule: 'seul', surtitre: 'Le classique',           titre: 'Sandwich Kebab',     accent: 'Kebab',     texte: 'La viande kebab dans son pain, tout simplement.' },
+    ],
+
+    /* Plats mis en avant (bloc « Les incontournables ») */
+    incontournables: ['big-m', 'tacos-2', 'kebab', 'assiette-3', 'le-13z'],
   };
 
   const G = window.GRILLHOUSE;

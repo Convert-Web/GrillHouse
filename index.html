@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#23252c">
+<meta name="theme-color" content="#24262e">
 <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://jumeauxfactory.convertweb.fr/">
 <link rel="icon" href="assets/img/favicon.ico" sizes="32x32">
@@ -26,18 +26,19 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Burger Le Big M de Jumeaux Factory en double, sous l’enseigne du restaurant">
+<meta property="og:image:alt" content="Burger Le Big M de Jumeaux Factory sur fond orange">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Jumeaux Factory · Burgers, tacos et sandwichs à Montereau">
 <meta name="twitter:description" content="24 rue Fleur Bégné à Montereau-Fault-Yonne. Ouvert 7j/7 de 11h à 23h.">
 <meta name="twitter:image" content="https://jumeauxfactory.convertweb.fr/assets/img/og-image.jpg">
-<meta name="twitter:image:alt" content="Burger Le Big M de Jumeaux Factory en double, sous l’enseigne du restaurant">
+<meta name="twitter:image:alt" content="Burger Le Big M de Jumeaux Factory sur fond orange">
 
 <link rel="preload" href="assets/fonts/bebas-neue-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/kaushan-script-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/barlow-semi-condensed-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="assets/img/plats/double-big-burger-420.webp" imagesrcset="assets/img/plats/double-big-burger-160.webp 160w, assets/img/plats/double-big-burger-420.webp 420w, assets/img/plats/double-big-burger-600.webp 600w, assets/img/plats/double-big-burger-840.webp 840w" imagesizes="(min-width: 1024px) 410px, 52vw" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/site.css?v=20261222a">
+<link rel="preload" href="assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/poppins-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="assets/img/plats/double-big-burger-420.webp" imagesrcset="assets/img/plats/double-big-burger-160.webp 160w, assets/img/plats/double-big-burger-420.webp 420w, assets/img/plats/double-big-burger-600.webp 600w, assets/img/plats/double-big-burger-840.webp 840w" imagesizes="(min-width: 768px) 560px, 300px" fetchpriority="high">
+<link rel="stylesheet" href="assets/css/site.css?v=20261221a">
 
 <script type="application/ld+json">
 {
@@ -86,9 +87,8 @@
 </script>
 </head>
 <body>
-<a class="sr" href="#carte">Aller à la carte</a>
 <!-- APERÇU : à retirer à la signature du gérant -->
-<aside class="apercu-bandeau" aria-label="Site d’aperçu"><span>Aperçu proposé par <a href="https://www.convertweb.fr/">ConvertWEB</a> : ce n’est pas encore le site officiel du restaurant.</span></aside>
+<div class="apercu-bandeau" role="note"><span>Aperçu proposé par <a href="https://www.convertweb.fr/">ConvertWEB</a> : ce n’est pas encore le site officiel du restaurant.</span></div>
 
 <!-- Icônes -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -96,144 +96,250 @@
   <symbol id="i-sac" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-whatsapp" viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2a9.93 9.93 0 0 0-8.5 15.07L2 22l5.08-1.5A9.94 9.94 0 1 0 12.04 2Zm0 18.13a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.02.89.9-2.94-.2-.31a8.2 8.2 0 1 1 6.82 3.69Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.79.97-.14.16-.29.18-.54.06a6.7 6.7 0 0 1-1.97-1.22 7.4 7.4 0 0 1-1.37-1.7c-.14-.25 0-.38.11-.5l.37-.43c.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.41-.56-.42h-.47a.9.9 0 0 0-.66.31 2.76 2.76 0 0 0-.86 2.05 4.8 4.8 0 0 0 1 2.55 11 11 0 0 0 4.2 3.71c.59.25 1.04.4 1.4.52.59.19 1.12.16 1.55.1.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.15-1.17-.06-.1-.22-.17-.47-.29Z"/></symbol>
   <symbol id="i-tel" viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.5 4-2 1.4a11 11 0 0 0 6.4 6.4l1.4-2 4 1.5v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-scooter" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.5 17h7M15 17l-1.5-7H11M13.5 10h3l1.5 4.5M4 13h5l1.5 4"/><path d="M3 8h6"/></g></symbol>
+  <symbol id="i-horloge" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
   <symbol id="i-lieu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5"/></g></symbol>
+  <symbol id="i-etoile" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.1l-5.7 3.2 1.2-6.4L2.8 9.5l6.4-.8L12 2.8Z"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v8a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2V8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 10h6M9 14h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-fermer" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-oeil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/></g></symbol>
+  <symbol id="i-coeur" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.3 0 5.5 3.1 4.2 6.6-1.8 4.8-9.3 9.4-9.3 9.4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-maison" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-liste" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></g></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6" stroke-linecap="round"/></g></symbol>
   <symbol id="i-loupe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></g></symbol>
   <symbol id="i-gauche" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-droite" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <!-- tracés à la main -->
-  <symbol id="i-trait" viewBox="0 0 300 22" preserveAspectRatio="none"><path fill="currentColor" d="M3 14.5C52 6.5 118 3 178 3.6c46 .4 86 2.6 119 6.2-4 2.6-9 3.4-16 3-62-3.6-118-4.4-176-1.4-32 1.700-64 4.600-95 8.800C3 21 -1 17 3 14.500Z"/></symbol>
-  <symbol id="i-fleche" viewBox="0 0 60 60"><path d="M9 6c-1 17 7 31 33 38M31 33c5 4 8 8 12 11-6 2-10 5-15 10" fill="none" stroke="currentColor" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-embleme" viewBox="0 0 32 44"><circle cx="16" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="3.6"/><path d="M3 22.5h26" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/><path fill="currentColor" fill-rule="evenodd" d="M16 16.5 25.5 30 16 43.5 6.5 30Zm0 7.5-4.2 6 4.2 6 4.2-6Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></symbol>
+  <symbol id="i-lecture" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></symbol>
+  <symbol id="i-fleche-courbe" viewBox="0 0 80 60"><path d="M6 50C14 22 36 10 64 12" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M52 2l16 10-14 13" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
+
+<a class="sr" href="#carte">Aller à la carte</a>
 
 <!-- EN-TÊTE -->
 <header class="entete" id="entete">
-  <div class="entete-boite">
-    <div class="entete-debut">
-      <a class="logo" href="#haut" aria-label="Jumeaux Factory, retour en haut"><span class="logo-mot">Jumeaux</span> <span class="logo-script">Factory</span></a>
-      <span class="statut" data-statut>Tous les jours, 11h à 23h</span>
-    </div>
+  <div class="wrap entete-wrap">
+    <a class="logo" href="#haut" aria-label="Jumeaux Factory, retour en haut">
+      <span class="logo-nom"><span class="logo-mot">Jumeaux</span> <span class="logo-le">Factory</span></span>
+    </a>
     <nav class="nav" aria-label="Navigation principale">
       <a href="#carte">La carte</a>
-      <a href="#menu-jumeaux">Menu Jumeaux</a>
-      <a href="#desserts">Desserts</a>
+      <a href="#offres">Nos offres</a>
+      <a href="#avis">Avis</a>
       <a href="#infos">Nous trouver</a>
     </nav>
-    <div class="entete-fin">
-      <a class="entete-tel" href="tel:+33674779639"><svg aria-hidden="true"><use href="#i-tel"/></svg><span>06 74 77 96 39</span></a>
-      <button class="entete-panier" type="button" data-ouvrir-panier><svg aria-hidden="true"><use href="#i-sac"/></svg><span data-total-nav>Panier</span></button>
+    <div class="entete-actions">
+      <span class="statut" data-statut>Horaires</span>
+      <a class="btn btn-faim grand-ecran" href="#carte">J’ai faim !</a>
+      <button class="rond rond-panier grand-ecran" type="button" data-ouvrir-panier aria-label="Ouvrir le panier">
+        <svg aria-hidden="true"><use href="#i-sac"/></svg>
+        <span class="compteur" data-compteur>0</span>
+      </button>
     </div>
   </div>
 </header>
 
 <main id="haut">
 
-  <!-- HAUT DE PAGE : l'enseigne et ses deux jumeaux -->
-  <section class="haut" aria-labelledby="titre-site">
-    <div class="haut-boite">
-      <h1 class="enseigne" id="titre-site"><span class="enseigne-mot use">Jumeaux</span> <span class="enseigne-script">Factory<svg aria-hidden="true"><use href="#i-trait"/></svg></span><span class="invisible">, burgers, tacos, sandwichs et assiettes à Montereau-Fault-Yonne</span></h1>
-      <div class="paire">
-        <button class="jumeau jumeau-1" type="button" data-plat="big-m" aria-label="Commander le Big M"><img src="assets/img/plats/double-big-burger-420.webp" srcset="assets/img/plats/double-big-burger-160.webp 160w, assets/img/plats/double-big-burger-420.webp 420w, assets/img/plats/double-big-burger-600.webp 600w, assets/img/plats/double-big-burger-840.webp 840w" sizes="(min-width: 1024px) 410px, 52vw" alt="" width="420" height="386" fetchpriority="high"></button>
-        <button class="jumeau jumeau-2" type="button" data-plat="big-m" tabindex="-1" aria-hidden="true"><img src="assets/img/plats/double-big-burger-420.webp" srcset="assets/img/plats/double-big-burger-160.webp 160w, assets/img/plats/double-big-burger-420.webp 420w, assets/img/plats/double-big-burger-600.webp 600w, assets/img/plats/double-big-burger-840.webp 840w" sizes="(min-width: 1024px) 410px, 52vw" alt="" width="420" height="386"></button>
-        <p class="note note-1" aria-hidden="true">le Big M<svg><use href="#i-fleche"/></svg></p>
-        <p class="note note-2" aria-hidden="true">et son jumeau<svg><use href="#i-fleche"/></svg></p>
-        <p class="paire-prix"><strong data-prix-de="big-m">8,50 €</strong> pièce</p>
+  <!-- HERO ROUGE -->
+  <section class="hero" aria-roledescription="carrousel" aria-label="Nos spécialités">
+    <h1 class="invisible">Jumeaux Factory, burgers, tacos, sandwichs et assiettes à Montereau-Fault-Yonne</h1>
+    <div class="hero-deco" aria-hidden="true"><span class="hero-grain"></span></div>
+    <div class="wrap">
+      <div class="diapos" data-diapos></div>
+      <div class="hero-commandes">
+        <div class="points" role="tablist" aria-label="Choisir une spécialité" data-points></div>
+        <button class="hero-pause" type="button" data-pause aria-label="Mettre en pause le défilement"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
       </div>
-      <div class="haut-texte">
-        <p class="haut-phrase">Commandez avant d’arriver</p>
-        <p>Choisissez sur la carte, donnez votre heure et passez prendre votre commande au 24 rue Fleur Bégné, à Montereau.</p>
-        <a class="btn btn-jaune" href="#carte">Commander</a>
-        <p class="haut-infos"><span data-delai>Prêt en 15 min environ</span> · Viande halal<br>4,6/5 sur Google, 33 avis</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- MENU JUMEAUX : deux moitiés, une au choix et une fixe -->
-  <section class="duo" id="menu-jumeaux" aria-labelledby="titre-duo" data-duo>
-    <h2 class="duo-titre" id="titre-duo"><span class="use">Menu</span> <span class="use">Jumeaux</span></h2>
-    <div class="duo-cote duo-choix">
-      <p class="script">vous choisissez</p>
-      <div class="duo-photo" data-duo-photo><img src="assets/img/plats/double-big-burger-420.webp" alt="" width="420" height="386" loading="lazy" decoding="async"></div>
-      <div class="duo-nom">
-        <button type="button" data-duo-pas="-1" aria-label="Plat précédent"><svg aria-hidden="true"><use href="#i-gauche"/></svg></button>
-        <strong data-duo-nom aria-live="polite">Le Big M</strong>
-        <button type="button" data-duo-pas="1" aria-label="Plat suivant"><svg aria-hidden="true"><use href="#i-droite"/></svg></button>
-      </div>
-    </div>
-    <div class="duo-cote duo-fixe">
-      <p class="script">il vient avec</p>
-      <div class="duo-photo"><img src="assets/img/plats/cheese-420.webp" srcset="assets/img/plats/cheese-160.webp 160w, assets/img/plats/cheese-420.webp 420w, assets/img/plats/cheese-600.webp 600w" sizes="(min-width: 1024px) 340px, 42vw" alt="" width="420" height="306" loading="lazy" decoding="async"></div>
-      <div class="duo-nom"><strong>Cheese burger</strong></div>
-    </div>
-    <div class="duo-pied">
-      <p><strong class="use" data-prix-de="jumeaux">11,00 €</strong><span>les deux : un sandwich ou un burger au choix, et un cheese burger</span></p>
-      <button class="btn btn-jaune" type="button" data-duo-prendre>Prendre ce menu</button>
-    </div>
-  </section>
-
-  <!-- LA CARTE : rayons à gauche, plats au milieu, commande à droite sur ordinateur -->
-  <section class="carte" id="carte" aria-labelledby="titre-carte">
-    <div class="carte-tete">
-      <h2 id="titre-carte"><span class="script">Notre</span> <span class="use">carte</span></h2>
-      <p>Touchez un plat pour choisir vos viandes, votre sauce et votre boisson. La commande part toute écrite sur WhatsApp et se paie au comptoir.</p>
-      <label class="recherche">
-        <span class="invisible">Rechercher un plat</span>
-        <svg aria-hidden="true"><use href="#i-loupe"/></svg>
-        <input type="search" id="recherche" placeholder="Chercher un plat" autocomplete="off" data-recherche>
-      </label>
-    </div>
-    <div class="reprise-zone" data-reprise hidden></div>
-    <div class="borne">
-      <nav class="rail" aria-label="Rayons de la carte" data-rail></nav>
-      <div class="rayons" data-carte></div>
-      <aside class="ticket" aria-label="Votre commande" data-ticket></aside>
-    </div>
-    <p class="carte-pied">Prix TTC · Burgers, sandwichs et tacos servis avec une boisson 33 cl · Viande halal · Tacos gratiné : + 1 € (+ 1,50 € pour 3 viandes) · Allergènes : liste disponible au comptoir · Photos d’illustration</p>
-  </section>
-
-  <!-- DESSERT À COMPOSER : panneau rose, comme sur la carte du restaurant -->
-  <section class="composer" id="desserts" aria-labelledby="titre-composer">
-    <svg class="coulures" viewBox="0 0 1920 90" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 0H1920V16C1902 16 1882 13 1876 24C1872 32 1873 64 1871 70C1868 83 1860 83 1857 70C1855 64 1856 32 1851 24C1847 18 1845 18 1839 18C1824 18 1807 15 1801 25C1797 33 1798 37 1796 43C1793 56 1789 56 1786 43C1784 37 1785 33 1780 25C1776 19 1766 17 1760 17C1743 17 1723 14 1717 17C1713 25 1714 43 1712 49C1709 62 1702 62 1699 49C1697 43 1698 25 1693 17C1689 11 1682 15 1676 15C1661 15 1645 12 1639 18C1635 26 1636 30 1634 36C1631 49 1625 49 1622 36C1620 30 1621 26 1616 18C1612 12 1603 13 1597 13C1587 13 1577 10 1571 18C1567 26 1568 44 1566 50C1563 63 1558 63 1555 50C1553 44 1554 26 1549 18C1545 12 1544 19 1538 19C1532 19 1529 16 1523 27C1519 35 1520 75 1518 81C1515 94 1511 94 1508 81C1506 75 1507 35 1502 27C1498 21 1497 16 1491 16C1475 16 1456 13 1450 22C1446 30 1447 20 1445 26C1442 39 1431 39 1428 26C1426 20 1427 30 1422 22C1418 16 1410 15 1404 15C1390 15 1376 12 1370 15C1366 23 1367 19 1365 25C1362 38 1350 38 1347 25C1345 19 1346 23 1341 15C1337 9 1329 15 1323 15C1315 15 1310 12 1304 21C1300 29 1301 47 1299 53C1296 66 1286 66 1283 53C1281 47 1282 29 1277 21C1273 15 1266 20 1260 20C1245 20 1228 17 1222 21C1218 29 1219 19 1217 25C1214 38 1202 38 1199 25C1197 19 1198 29 1193 21C1189 15 1179 16 1173 16C1161 16 1149 13 1143 22C1139 30 1140 34 1138 40C1135 53 1126 53 1123 40C1121 34 1122 30 1117 22C1113 16 1112 17 1106 17C1094 17 1082 14 1076 22C1072 30 1073 34 1071 40C1068 53 1061 53 1058 40C1056 34 1057 30 1052 22C1048 16 1040 18 1034 18C1016 18 994 15 988 24C984 32 985 22 983 28C980 41 974 41 971 28C969 22 970 32 965 24C961 18 961 19 955 19C949 19 946 16 940 25C936 33 937 65 935 71C932 84 925 84 922 71C920 65 921 33 916 25C912 19 906 13 900 13C889 13 879 10 873 21C869 29 870 69 868 75C865 88 860 88 857 75C855 69 856 29 851 21C847 15 845 16 839 16C832 16 827 13 821 22C817 30 818 20 816 26C813 39 805 39 802 26C800 20 801 30 796 22C792 16 785 17 779 17C765 17 749 14 743 24C739 32 740 50 738 56C735 69 731 69 728 56C726 50 727 32 722 24C718 18 715 18 709 18C695 18 680 15 674 25C670 33 671 37 669 43C666 56 658 56 655 43C653 37 654 33 649 25C645 19 642 20 636 20C626 20 618 17 612 25C608 33 609 51 607 57C604 70 593 70 590 57C588 51 589 33 584 25C580 19 577 15 571 15C560 15 549 12 543 20C539 28 540 32 538 38C535 51 531 51 528 38C526 32 527 28 522 20C518 14 515 15 509 15C503 15 501 12 495 18C491 26 492 16 490 22C487 35 475 35 472 22C470 16 471 26 466 18C462 12 457 14 451 14C433 14 411 11 405 19C401 27 402 17 400 23C397 36 391 36 388 23C386 17 387 27 382 19C378 13 368 17 362 17C354 17 347 14 341 25C337 33 338 73 336 79C333 92 326 92 323 79C321 73 322 33 317 25C313 19 306 20 300 20C286 20 270 17 264 27C260 35 261 67 259 73C256 86 248 86 245 73C243 67 244 35 239 27C235 21 228 15 222 15C209 15 196 12 190 20C186 28 187 32 185 38C182 51 178 51 175 38C173 32 174 28 169 20C165 14 162 20 156 20C143 20 130 17 124 20C120 28 121 32 119 38C116 51 104 51 101 38C99 32 100 28 95 20C91 14 91 13 85 13C76 13 69 10 63 19C59 27 60 31 58 37C55 50 43 50 40 37C38 31 39 27 34 19C30 13 27 15 21 15H0Z"/></svg>
-    <form class="composer-boite" data-composer novalidate>
-      <div class="composer-tete">
-        <h2 id="titre-composer"><span class="use">Dessert</span> <span class="script">à composer</span></h2>
-        <p>Prenez une base avec sa chantilly, puis ajoutez ce qui vous fait envie.</p>
-        <img src="assets/img/plats/base-chantilly-420.webp" srcset="assets/img/plats/base-chantilly-160.webp 160w, assets/img/plats/base-chantilly-420.webp 420w, assets/img/plats/base-chantilly-600.webp 600w, assets/img/plats/base-chantilly-840.webp 840w" sizes="(min-width: 1024px) 400px, 60vw" alt="Gaufre, chantilly et chocolat" width="420" height="315" loading="lazy" decoding="async">
-      </div>
-      <div class="composer-choix" data-composer-choix></div>
-      <div class="composer-pied">
-        <p class="composer-phrase script" data-composer-phrase aria-live="polite"></p>
-        <button class="btn btn-jaune" type="submit"><span data-composer-bouton>Ajouter ce dessert</span><span class="prix" data-composer-total>3,50 €</span></button>
-      </div>
-    </form>
-  </section>
-
-  <!-- ADRESSE, HORAIRES, AVIS -->
-  <section class="lieu" id="infos" aria-labelledby="titre-lieu">
-    <img class="lieu-photo" src="assets/img/broche-900.webp" srcset="assets/img/broche-900.webp 900w, assets/img/broche-1600.webp 1600w" sizes="(min-width: 1024px) 50vw, 100vw" alt="Découpe de la viande kebab à la broche" width="900" height="1350" loading="lazy" decoding="async">
-    <div class="lieu-texte">
-      <h2 id="titre-lieu"><span class="use">24 rue Fleur Bégné</span></h2>
-      <p class="lieu-ville script">à Montereau-Fault-Yonne (77130)</p>
-      <dl class="horaires" data-horaires><div><dt>Tous les jours</dt><dd>11h à 23h</dd></div></dl>
-      <div class="lieu-boutons">
-        <a class="btn btn-jaune" href="https://www.google.com/maps/search/?api=1&amp;query=Grill+House+24+rue+Fleur+B%C3%A9gn%C3%A9+77130+Montereau-Fault-Yonne" target="_blank" rel="noopener">Itinéraire</a>
-        <a class="btn btn-contour" href="tel:+33674779639">Appeler le 06 74 77 96 39</a>
-      </div>
-      <ul class="lieu-liste">
-        <li>À emporter, paiement au comptoir</li>
-        <li class="titres" hidden>Titres-restaurant acceptés : <span data-titres></span></li>
-        <li>4,6/5 sur Google avec 33 avis. <a href="https://www.google.com/maps/search/?api=1&amp;query=Grill+House+24+rue+Fleur+B%C3%A9gn%C3%A9+77130+Montereau-Fault-Yonne" target="_blank" rel="noopener" data-suivi="avis-google">Donner le vôtre</a></li>
+      <ul class="rassure">
+        <li><svg aria-hidden="true"><use href="#i-etoile"/></svg>4,6/5 · 33 avis Google</li>
+        <li><svg aria-hidden="true"><use href="#i-horloge"/></svg><span data-delai>Prêt en ~15 min</span></li>
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg>Viande halal</li>
       </ul>
+    </div>
+  </section>
+
+  <!-- BARRE DES RAYONS -->
+  <section class="rayons" aria-label="Rayons de la carte">
+    <div class="wrap rayons-wrap">
+      <button class="fleche" type="button" data-defiler="-1" aria-label="Rayons précédents"><svg aria-hidden="true"><use href="#i-gauche"/></svg></button>
+      <div class="rayons-liste" data-rayons role="tablist" aria-label="Rayons"></div>
+      <button class="fleche" type="button" data-defiler="1" aria-label="Rayons suivants"><svg aria-hidden="true"><use href="#i-droite"/></svg></button>
+    </div>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE -->
+  <section class="etapes" aria-labelledby="titre-etapes">
+    <div class="wrap">
+      <h2 class="etapes-titre" id="titre-etapes">Comment commander&nbsp;?</h2>
+      <p class="etapes-texte">Choisissez vos plats sur la carte et envoyez la commande sur WhatsApp. Il ne reste plus qu’à passer la chercher et payer au comptoir.</p>
+    </div>
+  </section>
+
+  <!-- OFFRES (cartes) -->
+  <section class="offres fond-creme" id="offres" aria-labelledby="titre-offres">
+    <div class="wrap">
+      <h2 class="sr" id="titre-offres">Nos offres</h2>
+      <div class="cartes-offres">
+        <article class="offre" data-ouvrir-plat="big-m">
+          <div class="offre-texte">
+            <h3>Le<br>Big M</h3>
+            <p>2 steaks, cheddar<br>+ boisson 33 cl</p>
+            <strong class="offre-prix" data-prix-de="big-m">8,50 €</strong>
+          </div>
+          <img src="assets/img/plats/double-big-burger-420.webp" srcset="assets/img/plats/double-big-burger-160.webp 160w, assets/img/plats/double-big-burger-420.webp 420w, assets/img/plats/double-big-burger-600.webp 600w, assets/img/plats/double-big-burger-840.webp 840w" sizes="(min-width: 1024px) 180px, 40vw" alt="Burger à deux steaks et cheddar" width="420" height="386" loading="lazy" decoding="async">
+          <span class="sticker">Top</span>
+          <button class="sr" type="button" data-plat="big-m">Commander le Big M</button>
+        </article>
+        <article class="offre offre-rouge" data-ouvrir-plat="jumeaux">
+          <div class="offre-texte">
+            <h3>Menu<br>Jumeaux</h3>
+            <p>1 sandwich ou 1 burger<br>+ 1 cheese burger</p>
+            <strong class="offre-prix" data-prix-de="jumeaux">11,00 €</strong>
+          </div>
+          <img src="assets/img/plats/cheese-420.webp" srcset="assets/img/plats/cheese-160.webp 160w, assets/img/plats/cheese-420.webp 420w, assets/img/plats/cheese-600.webp 600w, assets/img/plats/cheese-840.webp 840w" sizes="(min-width: 1024px) 180px, 40vw" alt="Cheese burger" width="420" height="306" loading="lazy" decoding="async">
+          <button class="sr" type="button" data-plat="jumeaux">Commander le menu Jumeaux</button>
+        </article>
+        <a class="offre" href="https://www.google.com/maps/search/?api=1&amp;query=Grill+House+24+rue+Fleur+B%C3%A9gn%C3%A9+77130+Montereau-Fault-Yonne" target="_blank" rel="noopener">
+          <div class="offre-texte">
+            <h3>Nous<br>trouver</h3>
+            <p>24 rue Fleur Bégné<br>Montereau-Fault-Yonne</p>
+            <span class="offre-lien">Itinéraire</span>
+          </div>
+          <svg class="carte-illu" viewBox="0 0 140 120" role="img" aria-label="Plan avec repère">
+            <path d="M10 30 50 16l40 14 40-14v76l-40 14-40-14-40 14Z" fill="#ffd7a8"/>
+            <path d="M50 16v76l40 14V30Z" fill="#ffc27a"/>
+            <path d="M18 66c18-6 30 12 50 4s30-22 54-10" fill="none" stroke="#2aa6a0" stroke-width="7" stroke-linecap="round"/>
+            <path d="M30 40l16 8M88 52l20-8" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+            <path d="M80 8a18 18 0 0 0-18 18c0 15 18 32 18 32s18-17 18-32A18 18 0 0 0 80 8Z" fill="#c2410c"/>
+            <circle cx="80" cy="26" r="6.5" fill="#fff"/>
+          </svg>
+        </a>
+        <article class="offre offre-large" data-aller-rayon="tacos">
+          <div class="offre-texte">
+            <h3>Tacos<br>dès 8 €</h3>
+            <p>1, 2 ou 3 viandes, boisson 33 cl incluse</p>
+            <span class="offre-lien">Voir les tacos</span>
+          </div>
+          <div class="offre-rond"><img src="assets/img/plats/tacos-xl-420.webp" srcset="assets/img/plats/tacos-xl-160.webp 160w, assets/img/plats/tacos-xl-420.webp 420w, assets/img/plats/tacos-xl-600.webp 600w, assets/img/plats/tacos-xl-840.webp 840w" sizes="(min-width: 1024px) 230px, 40vw" alt="Tacos gratiné garni de viande" width="420" height="263" loading="lazy" decoding="async"></div>
+          <button class="sr" type="button" data-aller-rayon="tacos">Voir les tacos</button>
+        </article>
+        <article class="offre offre-large offre-rose" data-aller-rayon="desserts">
+          <div class="offre-texte">
+            <h3>Desserts<br>à composer</h3>
+            <p>Gaufre, crêpe, pancakes, milkshake dès 3,50 €</p>
+            <span class="offre-lien">Voir les desserts</span>
+          </div>
+          <div class="offre-rond offre-rond-jaune"><img src="assets/img/plats/base-chantilly-420.webp" srcset="assets/img/plats/base-chantilly-160.webp 160w, assets/img/plats/base-chantilly-420.webp 420w, assets/img/plats/base-chantilly-600.webp 600w, assets/img/plats/base-chantilly-840.webp 840w" sizes="(min-width: 1024px) 230px, 40vw" alt="Gaufre chantilly" width="420" height="315" loading="lazy" decoding="async"></div>
+          <button class="sr" type="button" data-aller-rayon="desserts">Voir les desserts</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- LA CARTE -->
+  <section class="carte" id="carte" aria-labelledby="titre-carte">
+    <div class="wrap">
+      <div class="carte-tete">
+        <h2 class="titre-carte" id="titre-carte"><span class="script">Notre</span> carte</h2>
+        <p>Burgers, tacos, sandwichs et assiettes préparés à la commande, rue Fleur Bégné. Choisissez un rayon, touchez un plat pour choisir vos viandes, puis ajoutez-le au panier.</p>
+        <p class="script-note">avec boisson 33 cl : burgers, sandwichs et tacos</p>
+      </div>
+      <div class="reprise-zone" data-reprise hidden></div>
+      <div class="filtres" role="tablist" aria-label="Filtrer la carte" data-filtres></div>
+      <label class="recherche">
+        <span class="sr">Rechercher un plat</span>
+        <svg aria-hidden="true"><use href="#i-loupe"/></svg>
+        <input type="search" id="recherche" placeholder="Rechercher un plat…" autocomplete="off" data-recherche>
+      </label>
+      <div class="grille-plats" data-carte aria-live="polite"></div>
+      <div class="vide" data-vide hidden><strong>Aucun plat trouvé</strong>Essayez un autre mot, par exemple « poulet » ou « tacos ».</div>
+      <div class="voir-plus"><button class="btn" type="button" data-voir-plus hidden>Voir plus</button></div>
+      <p class="carte-pied">Prix TTC · Burgers, sandwichs et tacos servis avec une boisson 33 cl · Viande halal · Tacos gratiné : + 1 € (+ 1,50 € pour 3 viandes) · Allergènes : liste disponible au comptoir · Photos d’illustration</p>
+    </div>
+  </section>
+
+  <!-- DESSERTS : panneau rose, comme sur la carte du restaurant -->
+  <section class="desserts-rose" id="desserts" aria-labelledby="titre-desserts">
+    <svg class="coulures" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h1440v30c-22 0-24 34-46 34s-22-22-44-22-20 44-44 44-22-40-46-40-20 14-42 14-24-28-46-28-20 50-46 50-24-48-48-48-22 24-44 24-22-36-46-36-22 18-44 18-20-30-44-30-24 46-48 46-22-42-46-42-22 22-46 22-22-32-46-32-22 54-48 54-22-50-46-50-22 26-44 26-24-30-48-30-22 38-46 38-22-38-46-38-24 14-46 14-22-24-46-24-22 42-46 42-24-36-48-36-22 22-44 22-24-30-46-30-22 36-46 36-22-36-46-36-22 20-44 20-22-28-46-28-20 40-44 40-24-34-48-34-22 18-44 18-22-26-46-26V0z"/></svg>
+    <div class="wrap dr-grille">
+      <div class="dr-texte">
+        <h2 id="titre-desserts">Desserts <span class="script">à composer</span></h2>
+        <p class="dr-intro">Choisissez votre base parmi nos 6 choix, puis ajoutez vos gourmandises.</p>
+        <ol class="dr-etapes">
+          <li><span class="dr-num" aria-hidden="true">1</span><div><b>Base + chantilly</b> <span class="dr-prix" data-prix-de="base-chantilly">3,50 €</span><small>Waffle cone, waffle cup, 15 mini pancakes, crêpe, milkshake ou croffle</small></div></li>
+          <li><span class="dr-num" aria-hidden="true">2</span><div><b>Nappage</b> <span class="dr-prix">+ 1,00 €</span><small>Nutella, Nella, caramel, spéculoos, pistache, chocolat blanc</small></div></li>
+          <li><span class="dr-num" aria-hidden="true">3</span><div><b>Glace</b> <span class="dr-prix">+ 1,50 €</span><small>Vanille, fraise, pistache, cookies, macadamia, caramel (sauf milkshake)</small></div></li>
+          <li><span class="dr-num" aria-hidden="true">4</span><div><b>Gourmandise</b> <span class="dr-prix">+ 1,00 €</span><small>Kinder Bueno, Kit Kat, M&amp;M’s, Oreo, Daim, Twix, Ferrero Rocher, Lotus…</small></div></li>
+          <li><span class="dr-num" aria-hidden="true">5</span><div><b>Fruit frais</b> <span class="dr-prix">+ 1,00 €</span></div></li>
+          <li><span class="dr-num" aria-hidden="true">6</span><div><b>Fruit sec</b> <span class="dr-prix">+ 0,50 €</span></div></li>
+        </ol>
+        <button class="btn btn-faim dr-cta" type="button" data-plat="base-chantilly">Composer mon dessert</button>
+      </div>
+      <div class="dr-visuel" aria-hidden="true"><img src="assets/img/plats/base-chantilly-420.webp" srcset="assets/img/plats/base-chantilly-160.webp 160w, assets/img/plats/base-chantilly-420.webp 420w, assets/img/plats/base-chantilly-600.webp 600w, assets/img/plats/base-chantilly-840.webp 840w" sizes="(min-width: 900px) 420px, 70vw" alt="" width="420" height="315" loading="lazy" decoding="async"></div>
+      <div class="dr-plus">
+        <button class="dr-carte" type="button" data-plat="bubble-tea"><img src="assets/img/plats/bubble-tea-420.webp" srcset="assets/img/plats/bubble-tea-160.webp 160w, assets/img/plats/bubble-tea-420.webp 420w, assets/img/plats/bubble-tea-600.webp 600w, assets/img/plats/bubble-tea-840.webp 840w" sizes="80px" alt="" width="211" height="420" loading="lazy" decoding="async"><span><b>Bubble tea</b><small>Thé vert ou noir, sirop et perles au choix</small></span><span class="dr-prix" data-prix-de="bubble-tea">5,00 €</span></button>
+        <button class="dr-carte" type="button" data-plat="tarte-daim"><img src="assets/img/plats/tarte-daim-420.webp" srcset="assets/img/plats/tarte-daim-160.webp 160w, assets/img/plats/tarte-daim-420.webp 420w, assets/img/plats/tarte-daim-600.webp 600w, assets/img/plats/tarte-daim-840.webp 840w" sizes="80px" alt="" width="420" height="313" loading="lazy" decoding="async"><span><b>Tarte au Daim</b><small>La part</small></span><span class="dr-prix" data-prix-de="tarte-daim">2,50 €</span></button>
+        <button class="dr-carte" type="button" data-plat="tiramisu"><img src="assets/img/plats/tiramisu-420.webp" srcset="assets/img/plats/tiramisu-160.webp 160w, assets/img/plats/tiramisu-420.webp 420w, assets/img/plats/tiramisu-600.webp 600w, assets/img/plats/tiramisu-840.webp 840w" sizes="80px" alt="" width="420" height="360" loading="lazy" decoding="async"><span><b>Tiramisu</b><small>Le pot</small></span><span class="dr-prix" data-prix-de="tiramisu">3,00 €</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BANDEAU JAUNE -->
+  <section class="bandeau-jaune" aria-labelledby="titre-whatsapp">
+    <div class="bj-deco" aria-hidden="true"><i></i><i></i></div>
+    <div class="wrap bj-wrap">
+      <div class="bj-texte">
+        <h2 id="titre-whatsapp">Commandez en 2 minutes,<br>sans appli ni compte</h2>
+        <p>Composez votre commande sur le site, elle part toute prête sur WhatsApp. Vous choisissez l’heure et vous payez au comptoir.</p>
+        <div class="bj-boutons">
+          <a class="btn btn-noir" href="#carte"><svg aria-hidden="true"><use href="#i-sac"/></svg><span><small>À emporter, payé au comptoir</small>Commander</span></a>
+          <a class="lien-sobre" href="#infos">Ouvert 7j/7 de 11h à 23h</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AVIS + INFOS -->
+  <section class="duo fond-creme" aria-label="Avis et horaires">
+    <div class="wrap duo-grille">
+      <div class="duo-col" id="avis">
+        <h2 class="duo-titre">Les incontournables</h2>
+        <div class="note-globale">
+          <strong>4,6</strong>
+          <div><span class="etoiles" aria-hidden="true"><svg><use href="#i-etoile"/></svg><svg><use href="#i-etoile"/></svg><svg><use href="#i-etoile"/></svg><svg><use href="#i-etoile"/></svg><svg class="pale"><use href="#i-etoile"/></svg></span>
+          <small>Note moyenne sur Google, 33 avis</small></div>
+        </div>
+        <ul class="favoris-clients" data-palmares></ul>
+        <a class="lien-avis" href="https://www.google.com/maps/search/?api=1&amp;query=Grill+House+24+rue+Fleur+B%C3%A9gn%C3%A9+77130+Montereau-Fault-Yonne" target="_blank" rel="noopener" data-suivi="avis-google"><svg aria-hidden="true"><use href="#i-etoile"/></svg>Vous êtes déjà venu ? Donnez votre avis sur Google</a>
+      </div>
+      <div class="duo-col" id="infos">
+        <h2 class="duo-titre">Adresse et horaires</h2>
+        <div class="infos-carte">
+          <img src="assets/img/broche-900.webp" srcset="assets/img/broche-900.webp 900w, assets/img/broche-1600.webp 1600w" sizes="(min-width: 900px) 560px, 100vw" alt="Broche de viande kebab en cuisson" width="900" height="1350" loading="lazy" decoding="async">
+          <div class="infos-contenu">
+            <address>24 rue Fleur Bégné<small>77130 Montereau-Fault-Yonne</small></address>
+            <table class="horaires" data-horaires><caption class="sr">Horaires d’ouverture</caption><tbody></tbody></table>
+            <div class="infos-boutons">
+              <a class="btn btn-contour" href="https://www.google.com/maps/search/?api=1&amp;query=Grill+House+24+rue+Fleur+B%C3%A9gn%C3%A9+77130+Montereau-Fault-Yonne" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-lieu"/></svg>Itinéraire</a>
+              <a class="btn btn-contour" href="tel:+33674779639"><svg aria-hidden="true"><use href="#i-tel"/></svg>Appeler</a>
+            </div>
+          </div>
+        </div>
+        <div class="titres" hidden><svg aria-hidden="true"><use href="#i-ticket"/></svg><span>Titres-restaurant acceptés : <b data-titres></b></span></div>
+      </div>
     </div>
   </section>
 
   <!-- QUESTIONS FRÉQUENTES -->
   <section class="faq" id="faq" aria-labelledby="titre-faq">
-    <div class="faq-boite">
+    <div class="wrap faq-wrap">
       <div class="faq-tete">
-        <h2 id="titre-faq"><span class="use">Questions fréquentes</span></h2>
+        <h2 id="titre-faq">Questions fréquentes</h2>
         <p>Une autre question ? Appelez-nous au <a href="tel:+33674779639">06 74 77 96 39</a>.</p>
       </div>
       <div class="faq-liste">
@@ -252,28 +358,55 @@
 
 <!-- PIED DE PAGE -->
 <footer class="pied">
-  <div class="pied-boite">
-    <a class="logo" href="#haut" aria-label="Jumeaux Factory, retour en haut"><span class="logo-mot">Jumeaux</span> <span class="logo-script">Factory</span></a>
-    <p>24 rue Fleur Bégné, 77130 Montereau-Fault-Yonne<br><a href="tel:+33674779639">06 74 77 96 39</a></p>
-    <ul>
-      <li><a href="mentions-legales.html">Mentions légales</a></li>
-      <li><a href="politique-de-confidentialite.html">Confidentialité (RGPD)</a></li>
-      <li><a href="cgu.html">Conditions d’utilisation</a></li>
-      <li><a href="#" data-gerer-cookies>Gérer les cookies</a></li>
-    </ul>
-    <p class="pied-copie">© <span data-annee>2026</span> Jumeaux Factory · Prix TTC · Site réalisé par <a href="https://www.convertweb.fr/">ConvertWEB</a></p>
+  <div class="pied-rouge">
+    <div class="wrap pied-rouge-wrap">
+      <div class="pied-accroche">
+        <span class="logo"><span class="logo-nom"><span class="logo-mot">Jumeaux</span> <span class="logo-le">Factory</span></span></span>
+        <p>Une petite faim ? Commandez maintenant, c’est prêt à emporter rue Fleur Bégné.</p>
+      </div>
+      <a class="btn btn-blanc" href="#carte"><svg aria-hidden="true"><use href="#i-sac"/></svg>Commander</a>
+    </div>
+  </div>
+  <div class="pied-noir">
+    <div class="wrap">
+      <div class="pied-cols">
+        <div>
+          <h2 class="pied-titre">Nous trouver</h2>
+          <ul class="pied-contact">
+            <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Grill+House+24+rue+Fleur+B%C3%A9gn%C3%A9+77130+Montereau-Fault-Yonne" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-lieu"/></svg><span>24 rue Fleur Bégné<br>77130 Montereau-Fault-Yonne</span></a></li>
+            <li><a href="tel:+33674779639"><svg aria-hidden="true"><use href="#i-tel"/></svg><span>06 74 77 96 39</span></a></li>
+            <li><span><svg aria-hidden="true"><use href="#i-horloge"/></svg><span>Tous les jours, 11h – 23h</span></span></li>
+                      </ul>
+        </div>
+        <div class="pied-col-carte"><h2 class="pied-titre">La carte</h2><ul data-pied-carte></ul></div>
+        <div>
+          <h2 class="pied-titre">Infos</h2>
+          <ul>
+                        <li><a href="mentions-legales.html">Mentions légales</a></li>
+            <li><a href="politique-de-confidentialite.html">Confidentialité (RGPD)</a></li>
+            <li><a href="cgu.html">Conditions d’utilisation</a></li>
+            <li><a href="#" data-gerer-cookies>Gérer les cookies</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="pied-copy">© <span data-annee>2026</span> Jumeaux Factory · Prix TTC · Site réalisé par <a href="https://www.convertweb.fr/">ConvertWEB</a></p>
+    </div>
   </div>
 </footer>
 
-<!-- Barre du bas (téléphone et tablette) -->
-<nav class="barre" aria-label="Navigation rapide">
-  <a href="#carte"><svg aria-hidden="true"><use href="#i-liste"/></svg><span>Carte</span></a>
+<!-- Barre de navigation basse (mobile et tablette) -->
+<nav class="nav-basse" aria-label="Navigation rapide">
+  <a href="#haut" data-nav-basse="haut"><svg aria-hidden="true"><use href="#i-maison"/></svg><span>Accueil</span></a>
+  <a href="#carte" data-nav-basse="carte"><svg aria-hidden="true"><use href="#i-liste"/></svg><span>Carte</span></a>
+  <button class="nav-panier" type="button" data-ouvrir-panier aria-label="Ouvrir le panier">
+    <span class="nav-panier-rond"><svg aria-hidden="true"><use href="#i-sac"/></svg><span class="compteur" data-compteur>0</span></span>
+    <span class="prix" data-total-nav>Panier</span>
+  </button>
   <a href="tel:+33674779639"><svg aria-hidden="true"><use href="#i-tel"/></svg><span>Appeler</span></a>
-  <a href="#infos"><svg aria-hidden="true"><use href="#i-lieu"/></svg><span>Infos</span></a>
-  <button type="button" data-ouvrir-panier aria-label="Ouvrir le panier"><span class="compteur" data-compteur>0</span><span class="prix" data-total-nav>Panier</span></button>
+  <a href="#infos" data-nav-basse="infos"><svg aria-hidden="true"><use href="#i-lieu"/></svg><span>Infos</span></a>
 </nav>
 
-<!-- Fiche d'un plat -->
+<!-- Fiche produit -->
 <dialog class="fiche" id="fiche" aria-labelledby="fiche-titre">
   <form class="fiche-boite" method="dialog" data-fiche-form novalidate></form>
 </dialog>
@@ -282,8 +415,8 @@
 <dialog class="panier" id="panier" aria-labelledby="panier-titre">
   <div class="panier-boite">
     <div class="panier-tete">
-      <h2 id="panier-titre"><span class="use">Ma commande</span></h2>
-      <button class="fermer" type="button" data-fermer-panier aria-label="Fermer le panier"><svg aria-hidden="true"><use href="#i-fermer"/></svg></button>
+      <h2 id="panier-titre">Mon panier</h2>
+      <button class="rond rond-gris" type="button" data-fermer-panier aria-label="Fermer le panier"><svg aria-hidden="true"><use href="#i-fermer"/></svg></button>
     </div>
     <div class="panier-corps" data-panier-corps></div>
     <div class="panier-pied" data-panier-pied></div>
@@ -292,8 +425,8 @@
 
 <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-<script src="js/donnees.js?v=20261222a"></script>
-<script src="js/site.js?v=20261222a"></script>
-<script src="js/consentement.js?v=20261222a" defer></script>
+<script src="js/donnees.js?v=20261221a"></script>
+<script src="js/site.js?v=20261221a"></script>
+<script src="js/consentement.js?v=20261221a" defer></script>
 </body>
 </html>

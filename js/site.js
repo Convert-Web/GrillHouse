@@ -1,8 +1,8 @@
 /* =====================================================================
    JUMEAUX FACTORY · Moteur du site
-   Carte par rayons, Menu Jumeaux, dessert à composer, fiche d'un plat (viandes,
-   sauces, suppléments), panier, commande WhatsApp ou par téléphone, horaires.
-   Aucune dépendance, aucun cookie : le panier reste dans le navigateur.
+   Diaporama, rayons, carte, fiche produit (choix de viandes, sauces,
+   suppléments), panier, commande WhatsApp ou par téléphone, horaires. Aucune dépendance, aucun cookie : le panier reste dans le
+   navigateur.
    ===================================================================== */
 (function () {
   'use strict';
@@ -50,7 +50,7 @@
   }
 
   const BADGES = { n1: ['badge-n1', 'N°1 des ventes'], populaire: ['badge-populaire', 'Populaire'], maison: ['badge-maison', 'Signature'], vege: ['badge-vege', 'Végétarien'] };
-  const badges = p => (R.badges ? (p.tags || []).map(t => BADGES[t] ? `<span class="badge">${BADGES[t][1]}</span>` : '').join('') : '');
+  const badges = p => (p.tags || []).map(t => BADGES[t] ? `<span class="badge ${BADGES[t][0]}">${BADGES[t][1]}</span>` : '').join('');
 
   /* ---------- Horaires (heure de Paris) ---------- */
   function maintenantParis() {
@@ -59,7 +59,6 @@
   }
   const enMinutes = hhmm => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
   const enHeure = min => { if (min === 1440) return 'minuit'; const h = Math.floor(min / 60) % 24, m = min % 60; return `${h}h${String(m).padStart(2, '0')}`; };
-  const heureCourte = min => enHeure(min).replace('h00', 'h');
   const creneaux = jour => (R.horaires[jour] || []).map(([a, b]) => [enMinutes(a), enMinutes(b)]);
 
   function statut() {
@@ -72,16 +71,16 @@
     return { ouvert: false };
   }
   function texteStatut(s) {
-    if (s.ouvert) return `Ouvert jusqu’à ${heureCourte(s.fermeA)}`;
+    if (s.ouvert) return `Ouvert · jusqu’à ${enHeure(s.fermeA)}`;
     if (s.ouvreA == null) return 'Fermé';
     const quand = s.jourOffset === 0 ? '' : s.jourOffset === 1 ? 'demain ' : JOURS[s.jour].toLowerCase() + ' ';
-    return `Fermé, ouvre ${quand}à ${heureCourte(s.ouvreA)}`;
+    return `Fermé · ouvre ${quand}à ${enHeure(s.ouvreA)}`;
   }
   function majStatut() {
     const s = statut();
     $$('[data-statut]').forEach(el => { el.textContent = texteStatut(s); el.classList.toggle('ouvert', s.ouvert); el.classList.toggle('ferme', !s.ouvert); });
     const delai = R.delaiPreparation || 20;
-    $$('[data-delai]').forEach(el => { el.textContent = s.ouvert && statutPermetImmediat(s, delai) ? `Prêt en ${delai} min environ` : 'Commandez pour plus tard'; });
+    $$('[data-delai]').forEach(el => { el.textContent = s.ouvert && statutPermetImmediat(s, delai) ? `Prêt en ~${delai} min` : 'Précommande'; });
     return s;
   }
 
@@ -116,9 +115,111 @@
     return resultat;
   }
 
-  /* ---------- Choix d'un plat (viandes, sauces, suppléments…) ---------- */
+  /* ---------- Diaporama du haut ---------- */
+  function prixBadge(n) {
+    const [e, c] = euros(n).replace(/\s?€/, '').split(',');
+    return `${e}<sup>,${c} €</sup>`;
+  }
+  /* Titre avec la fin mise en valeur en jaune (champ « accent », sinon le dernier mot) */
+  function titreDiapo(d) {
+    const accent = d.accent && d.titre.endsWith(d.accent) ? d.accent : d.titre.split(' ').pop();
+    const debut = d.titre.slice(0, d.titre.length - accent.length).trim();
+    return `${debut ? echap(debut) + ' ' : ''}<span class="accent">${echap(accent)}</span>`;
+  }
+  /* Grand bandeau rouge : la barre jaune du point actif sert de minuteur (fin de l'animation = plat suivant) */
+  function rendreDiapos() {
+    const diapos = T.diaporama.filter(d => parId[d.id]);
+    $('[data-diapos]').innerHTML = diapos.map((d, i) => {
+      const p = parId[d.id];
+      return `<div class="diapo${i === 0 ? ' active' : ''}" id="diapo-${i}" role="tabpanel" aria-roledescription="diapositive" aria-label="${i + 1} sur ${diapos.length}"${i ? ' aria-hidden="true"' : ''}>
+        <div class="diapo-texte">
+          <span class="diapo-sur">${echap(d.surtitre)}</span>
+          <h2>${titreDiapo(d)}</h2>
+          <p>${echap(d.texte)}</p>
+          <button class="btn btn-faim btn-hero" type="button" data-plat="${p.id}" data-formule="${d.formule}"${i ? ' tabindex="-1"' : ''}>Commander</button>
+        </div>
+        <div class="diapo-visuel">
+          <span class="soleil" aria-hidden="true"></span>
+          ${detour(detourPlat(p), { alt: p.nom, lazy: i > 0, sizes: '(min-width: 768px) 560px, 300px' })}
+          <div class="badge-prix"><small>${d.formule === 'menu' ? 'Le menu' : 'Seulement'}</small><strong>${prixBadge(prixDe(p, d.formule))}</strong></div>
+        </div>
+      </div>`;
+    }).join('');
+    $('[data-points]').innerHTML = diapos.map((d, i) =>
+      `<button type="button" role="tab" aria-controls="diapo-${i}" aria-selected="${i === 0}" aria-label="${echap(d.titre)}" data-point="${i}"></button>`).join('');
+
+    const hero = $('.hero');
+    const btnPause = $('[data-pause]');
+    let courant = 0;
+    let pauseVoulue = mouvementReduit; // choix du visiteur (ou réglage « réduire les animations »)
+    let survol = false, focusClavier = false;
+    const majLecture = () => {
+      hero.classList.toggle('en-pause', pauseVoulue || survol || focusClavier);
+      btnPause.setAttribute('aria-label', pauseVoulue ? 'Reprendre le défilement' : 'Mettre en pause le défilement');
+      btnPause.innerHTML = icone(pauseVoulue ? 'lecture' : 'pause');
+    };
+    const aller = i => {
+      courant = (i + diapos.length) % diapos.length;
+      $$('.diapo').forEach((el, k) => {
+        const actif = k === courant;
+        el.classList.toggle('active', actif);
+        el.setAttribute('aria-hidden', String(!actif));
+        $$('button', el).forEach(b => { b.tabIndex = actif ? 0 : -1; });
+      });
+      $$('[data-point]').forEach((b, k) => b.setAttribute('aria-selected', String(k === courant)));
+    };
+    if (diapos.length < 2) { $('.hero-commandes').hidden = true; return; }
+    if (mouvementReduit) btnPause.hidden = true;
+    $('[data-points]').addEventListener('animationend', e => { if (e.animationName === 'minuteur') aller(courant + 1); });
+    $('[data-points]').addEventListener('click', e => { const b = e.target.closest('[data-point]'); if (b) aller(Number(b.dataset.point)); });
+    btnPause.addEventListener('click', () => { pauseVoulue = !pauseVoulue; majLecture(); });
+    hero.addEventListener('mouseenter', () => { survol = true; majLecture(); });
+    hero.addEventListener('mouseleave', () => { survol = false; majLecture(); });
+    hero.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { focusClavier = true; majLecture(); } });
+    hero.addEventListener('focusout', e => { if (!hero.contains(e.relatedTarget)) { focusClavier = false; majLecture(); } });
+    // glisser du doigt
+    let x0 = null;
+    hero.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    hero.addEventListener('touchend', e => {
+      if (x0 == null) return;
+      const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) aller(courant + (dx < 0 ? 1 : -1));
+    });
+    majLecture();
+  }
+
+
+  /* ---------- Rayons, filtres et grille de plats ---------- */
+  const PAR_PAGE = 12;
+  let filtre = 'tout', limite = PAR_PAGE, recherche = '';
+  let favoris = new Set(lire('grillhouse.favoris.v1', []).filter(id => parId[id]));
+
+  function rendreRayons() {
+    $('[data-rayons]').innerHTML = T.categories.map(c =>
+      `<button class="rayon" type="button" role="tab" data-rayon="${c.id}" aria-selected="false">${detour(c.photo, { alt: '', sizes: '(min-width: 768px) 74px, 60px' })}<span>${c.nom}</span></button>`).join('');
+    $$('[data-defiler]').forEach(b => b.addEventListener('click', () => {
+      const l = $('[data-rayons]'); l.scrollBy({ left: Number(b.dataset.defiler) * l.clientWidth * .7, behavior: 'smooth' });
+    }));
+  }
+
+  function rendreFiltres() {
+    const pilules = T.categories.map(c => [c.id, c.nom]);
+    if (favoris.size) pilules.push(['favoris', `<svg class="coeur-mini" aria-hidden="true"><use href="#i-coeur"/></svg>Mes favoris (${favoris.size})`]);
+    $('[data-filtres]').innerHTML = pilules.map(([id, nom]) =>
+      `<button class="filtre" type="button" role="tab" data-filtre="${id}" aria-selected="${enSections() ? id === rayonActif : id === filtre && !recherche}">${nom}</button>`).join('');
+  }
+
+  // Vue « Tout » : un plat de chaque rayon à tour de rôle, pour une grille variée
+  const melange = (() => {
+    const files = T.categories.map(c => T.produits.filter(p => p.cat === c.id));
+    const out = [];
+    for (let i = 0; out.length < T.produits.length; i++) files.forEach(f => { if (f[i]) out.push(f[i]); });
+    return out;
+  })();
+
   // Plat sans option à choisir : il part directement au panier
   const ajoutDirect = p => !p.menu && !(p.choix && p.choix.length) && !p.base;
+  /* Choix d'une fiche : liste (un ou plusieurs choix), suppléments payants, champ libre */
   const nomChoix = v => (typeof v === 'string' ? v : v.nom);
   const prixUnite = (g, nom) => {
     const it = (g.liste || []).find(v => nomChoix(v) === nom);
@@ -129,222 +230,170 @@
     return g && g.texte == null ? t + vals.reduce((s, v) => s + prixUnite(g, v), 0) : t;
   }, 0));
   const minuscule = t => t.charAt(0).toLowerCase() + t.slice(1);
-  /* « ou » distingue la fiche du plat et le dessert à composer (identifiants uniques dans la page) */
-  function blocChoix(id, ou = 'f') {
+  function blocChoix(id) {
     const g = CHOIX[id];
     if (!g) return '';
     const n = g.nombre || 1;
     if (g.texte != null) {
-      return `<div class="champ"><label for="${ou}-${id}">${echap(g.titre)} <small>(${g.facultatif ? 'facultatif' : 'obligatoire'})</small></label><input class="saisie" id="${ou}-${id}" name="ch-${id}" placeholder="${echap(g.texte)}" maxlength="60" autocomplete="off"${g.facultatif ? '' : ` required aria-describedby="${ou}-err-${id}"`}>${g.facultatif ? '' : `<p class="erreur" id="${ou}-err-${id}" hidden>Indiquez ${echap(minuscule(g.titre))}.</p>`}</div>`;
+      return `<div class="champ"><label for="ch-${id}">${echap(g.titre)} <small>(${g.facultatif ? 'facultatif' : 'obligatoire'})</small></label><input class="saisie" id="ch-${id}" name="ch-${id}" placeholder="${echap(g.texte)}" maxlength="60" autocomplete="off"${g.facultatif ? '' : ` required aria-describedby="err-${id}"`}>${g.facultatif ? '' : `<p class="erreur" id="err-${id}" hidden>Indiquez ${echap(minuscule(g.titre))}.</p>`}</div>`;
     }
     const multiple = g.facultatif || n > 1;
-    const aide = g.facultatif ? (g.prix ? `+ ${euros(g.prix)} l’unité` : 'si vous voulez') : (n > 1 ? `${n} au choix` : 'à choisir');
+    const aide = g.facultatif ? (g.prix ? `facultatif · + ${euros(g.prix)} l’unité` : 'facultatif') : (n > 1 ? `${n} au choix` : 'obligatoire');
     const max = g.facultatif ? (g.max || g.liste.length) : n;
     return `<fieldset class="champ" data-groupe="${id}" data-nombre="${g.facultatif ? 0 : n}" data-max="${max}">
-          <legend>${echap(g.titre)} <span class="etat" data-etat data-aide="${echap(aide)}">${echap(aide)}</span></legend>
-          <div class="options">${g.liste.map(v => {
+          <legend>${echap(g.titre)} <small>(${aide})</small></legend>
+          <div class="pastilles-choix">${g.liste.map(v => {
             const nom = nomChoix(v), px = typeof v === 'object' ? v.prix : 0;
             return `<label class="option"><input type="${multiple ? 'checkbox' : 'radio'}" name="ch-${id}" value="${echap(nom)}"><span>${echap(nom)}${px ? ` <small class="prix">+ ${euros(px)}</small>` : ''}</span></label>`;
           }).join('')}${g.autre ? `<label class="option"><input type="${multiple ? 'checkbox' : 'radio'}" name="ch-${id}" value="Autre"><span>Autre</span></label>` : ''}</div>
           ${g.autre ? `<input class="saisie saisie-autre" name="ch-${id}-autre" aria-label="${echap(g.titre)} : laquelle ?" placeholder="${echap(g.autre)}" maxlength="40" autocomplete="off" hidden>` : ''}
-          ${g.facultatif ? '' : `<p class="erreur" data-erreur hidden>${n > 1 ? `Choisissez ${n} ${echap((g.etiquette || 'choix').toLowerCase())}.` : `Choisissez ${echap(minuscule(g.titre.replace(/\s*\(.*\)/, '')))}.`}</p>`}
+          ${g.facultatif ? '' : `<p class="erreur" id="err-${id}" hidden>${n > 1 ? `Choisissez ${n} ${echap((g.etiquette || 'choix').toLowerCase())}.` : `Choisissez ${echap(minuscule(g.titre))}.`}</p>`}
         </fieldset>`;
   }
 
-  /* Ce que le client a coché dans un formulaire (fiche ou dessert à composer) */
-  function lireChoix(form, p) {
-    const val = n => ((form.querySelector(`[name="${n}"]`) || {}).value || '').trim();
-    return Object.fromEntries((p.choix || []).map(id => {
-      const vals = CHOIX[id] && CHOIX[id].texte != null ? [val('ch-' + id)].filter(Boolean)
-        : $$(`input[name="ch-${id}"]:checked`, form).map(c => (c.value === 'Autre' && val(`ch-${id}-autre`) ? val(`ch-${id}-autre`) : c.value));
-      return [id, vals];
-    }).filter(([, v]) => v.length));
-  }
-
-  /* Met à jour chaque groupe : bloque les cases au-delà du nombre permis, note à la main ce qui est choisi */
-  function majGroupes(form) {
-    const milkshake = !!$('input[name="ch-base"][value="Milkshake"]:checked', form);
-    $$('fieldset[data-groupe]', form).forEach(fs => {
-      const autre = $('.saisie-autre', fs), caseAutre = $('input[value="Autre"]', fs);
-      if (autre) autre.hidden = !(caseAutre && caseAutre.checked);
-      const cases = $$('.options input', fs);
-      const max = Number(fs.dataset.max), voulu = Number(fs.dataset.nombre);
-      const interdit = fs.dataset.groupe === 'glace' && milkshake;   // la carte dit : glace « sauf milkshake »
-      if (interdit) cases.forEach(c => { c.checked = false; });
-      const coches = cases.filter(c => c.checked);
-      if (cases[0] && cases[0].type === 'checkbox') cases.forEach(c => { c.disabled = interdit || (!c.checked && coches.length >= max); });
-      if (voulu && coches.length === voulu) marquerGroupe(fs, true);
-      const etat = $('[data-etat]', fs);
-      etat.textContent = interdit ? 'pas avec un milkshake'
-        : !coches.length ? etat.dataset.aide
-        : cases.length === 1 ? 'oui'
-        : coches.map(c => c.value).join(', ') + (voulu > coches.length ? ` (encore ${voulu - coches.length})` : '');
-      etat.classList.toggle('choisi', coches.length > 0);
-    });
-  }
-  const groupeComplet = fs => { const n = Number(fs.dataset.nombre); return !n || $$('.options input:checked', fs).length === n; };
-  const premierManque = form => $$('fieldset[data-groupe]', form).find(fs => !groupeComplet(fs));
-  function marquerGroupe(fs, valide) {
-    const msg = $('[data-erreur]', fs);
-    if (msg) msg.hidden = valide;
-    fs.classList.toggle('invalide', !valide);
-    return valide;
-  }
-  const allerA = (el, block = 'center') => el.scrollIntoView({ behavior: mouvementReduit ? 'auto' : 'smooth', block });
-
-  /* ---------- La carte : rayons à gauche, plats au milieu ---------- */
-  let recherche = '';
-  function rendreRail() {
-    $('[data-rail]').innerHTML = T.categories.map(c =>
-      `<a href="#rayon-${c.id}" data-rayon="${c.id}">${detour(c.photo, { alt: '', sizes: '56px' })}<span>${echap(c.nom)}</span></a>`).join('');
-  }
-
-  function lignePlat(p) {
-    const prix = euros(prixDe(p));
-    return `<article class="plat">
-      <div class="plat-texte">
-        <h4><button class="plat-nom" type="button" data-plat="${p.id}">${echap(p.nom)}</button></h4>
-        ${badges(p)}
-        <p>${echap(p.desc || catParId[p.cat].accroche)}</p>
-        ${p.menu ? `<p class="plat-menu">En menu : <span class="prix">${euros(prixDe(p, 'menu'))}</span></p>` : ''}
-        <p class="deja script" data-deja="${p.id}" hidden></p>
+  function cartePlat(p) {
+    const fav = favoris.has(p.id);
+    const note = p.avis
+      ? `<span class="etoiles">${icone('etoile')}</span><span title="% de clients Uber Eats qui recommandent ce plat">${p.avis[0]} % · ${p.avis[1]} avis</span>`
+      : badges({ tags: (p.tags || []).slice(0, 1) });
+    return `<article class="plat" data-plat-ligne="${p.id}" data-cat="${p.cat}"${p.cat === 'desserts' || p.rose ? ' data-rose' : ''}>
+      <button class="coeur" type="button" data-favori="${p.id}" aria-pressed="${fav}" aria-label="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${echap(p.nom)}">${icone('coeur')}</button>
+      <button class="plat-image" type="button" data-plat="${p.id}" tabindex="-1" aria-hidden="true">${detour(detourPlat(p), { alt: p.nom, sizes: '(min-width: 1100px) 230px, (min-width: 768px) 210px, 150px' })}</button>
+      <div class="plat-note">${note}</div>
+      <h3>${echap(p.nom)}</h3>
+      <p>${echap(p.desc || catParId[p.cat].accroche)}</p>
+      <div class="plat-prix"><strong class="prix">${euros(prixDe(p))}</strong>${p.menu ? `<small class="prix">ou ${euros(prixDe(p, 'menu'))} ${F.court}</small>` : ''}</div>
+      <div class="plat-actions">
+        <button class="btn-oeil" type="button" data-plat="${p.id}" aria-label="Voir le détail : ${echap(p.nom)}">${icone('oeil')}</button>
+        <button class="btn-ajouter" type="button" ${ajoutDirect(p) ? `data-ajout-direct="${p.id}"` : `data-plat="${p.id}"`} aria-label="Ajouter au panier : ${echap(p.nom)}">${icone('sac')}Ajouter</button>
       </div>
-      <div class="plat-photo">${detour(detourPlat(p), { alt: '', sizes: '(min-width: 1024px) 128px, 92px' })}</div>
-      <button class="pastille" type="button" ${ajoutDirect(p) ? `data-ajout-direct="${p.id}"` : `data-plat="${p.id}"`} aria-label="Ajouter ${echap(p.nom)}, ${prix}"><span class="prix">${prix}</span>${icone('plus')}</button>
     </article>`;
   }
 
+  function platsVisibles() {
+    if (recherche) return T.produits.filter(p => norm(p.nom + ' ' + p.desc + ' ' + catParId[p.cat].nom).includes(recherche));
+    if (filtre === 'favoris') return T.produits.filter(p => favoris.has(p.id));
+    if (filtre === 'tout') return melange;
+    return T.produits.filter(p => p.cat === filtre);
+  }
+
+  /* Sans recherche ni favoris : toute la carte, rayon par rayon, chaque rayon avec son titre */
+  let rayonActif = T.categories[0].id;
+  const enSections = () => filtre === 'tout' && !recherche;
   function rendreCarte() {
-    const zone = $('[data-carte]');
-    if (recherche) {
-      const liste = T.produits.filter(p => norm(p.nom + ' ' + p.desc + ' ' + catParId[p.cat].nom).includes(recherche));
-      zone.innerHTML = `<div class="resultats" role="status">${liste.length ? `${liste.length} plat${liste.length > 1 ? 's' : ''} pour « ${echap($('[data-recherche]').value.trim())} »` : `Aucun plat pour « ${echap($('[data-recherche]').value.trim())} ». Essayez « poulet » ou « tacos ».`} <button class="lien" type="button" data-effacer-recherche>Revoir toute la carte</button></div>
-        <div class="plats">${liste.map(lignePlat).join('')}</div>`;
-    } else {
-      zone.innerHTML = T.categories.map(c => {
+    const plus = $('[data-voir-plus]');
+    if (enSections()) {
+      $('[data-carte]').innerHTML = T.categories.map(c => {
         const plats = T.produits.filter(p => p.cat === c.id);
-        return plats.length ? `<section class="rayon" id="rayon-${c.id}" data-section="${c.id}" aria-labelledby="titre-${c.id}">
-          <header class="panneau fond-${c.fond || 'ardoise'}"><h3 id="titre-${c.id}"><span class="use">${echap(c.nom)}</span></h3>${c.accroche ? `<p class="script">${echap(c.accroche).replace(/33 cl/g, '33\u00a0cl')}</p>` : ''}${detour(c.photo, { alt: '', sizes: '(min-width: 1024px) 260px, 150px' })}</header>
-          <div class="plats">${plats.map(lignePlat).join('')}</div>
-        </section>` : '';
+        return plats.length ? `<h3 class="rayon-titre" id="rayon-${c.id}" data-section="${c.id}">${echap(c.nom)}</h3>${c.accroche ? `<p class="rayon-accroche">${echap(c.accroche)}</p>` : ''}${plats.map(cartePlat).join('')}` : '';
       }).join('');
+      $('[data-vide]').hidden = true;
+      plus.hidden = true;
+    } else {
+      const liste = platsVisibles();
+      $('[data-carte]').innerHTML = liste.slice(0, limite).map(cartePlat).join('');
+      $('[data-vide]').hidden = liste.length > 0;
+      plus.hidden = liste.length <= limite;
+      plus.textContent = `Voir plus (${liste.length - Math.min(limite, liste.length)})`;
     }
-    majDeja();
+    rendreFiltres();
     majRayonActif(true);
   }
 
-  /* Le rayon qu'on est en train de regarder s'allume dans la colonne de gauche */
-  let rayonActif = '';
+  /* Le bouton du rayon qu'on est en train de regarder s'allume tout seul pendant qu'on fait défiler la carte */
   function majRayonActif(force) {
-    let actif = '';
-    if (!recherche) {
-      const repere = Math.min(innerHeight * .35, 280);
-      actif = T.categories[0].id;
-      $$('[data-section]').forEach(s => { if (s.getBoundingClientRect().top <= repere) actif = s.dataset.section; });
+    if (enSections()) {
+      const limiteHaut = ($('.filtres').getBoundingClientRect().bottom || 0) + 40;
+      let actif = T.categories[0].id;
+      $$('[data-section]').forEach(h => { if (h.getBoundingClientRect().top <= limiteHaut) actif = h.dataset.section; });
+      if (actif === rayonActif && !force) return;
+      rayonActif = actif;
     }
-    if (actif === rayonActif && !force) return;
-    rayonActif = actif;
-    const rail = $('[data-rail]');
-    $$('[data-rayon]', rail).forEach(a => {
-      const oui = a.dataset.rayon === actif;
-      if (oui) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-      if (oui && rail.scrollHeight > rail.clientHeight) rail.scrollTo({ top: a.offsetTop - rail.clientHeight / 2 + a.offsetHeight / 2, behavior: mouvementReduit || force ? 'auto' : 'smooth' });
-    });
+    const choisi = enSections() ? rayonActif : (recherche ? '' : filtre);
+    $$('[data-filtre]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.filtre === choisi)));
+    $$('[data-rayon]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.rayon === choisi)));
+    const pilule = $(`[data-filtre="${choisi}"]`), rail = $('[data-filtres]');
+    if (pilule && rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: pilule.offsetLeft - rail.clientWidth / 2 + pilule.clientWidth / 2, behavior: mouvementReduit ? 'auto' : 'smooth' });
+  }
+  let rafRayon = 0;
+  window.addEventListener('scroll', () => { if (!rafRayon) rafRayon = requestAnimationFrame(() => { rafRayon = 0; majRayonActif(); }); }, { passive: true });
+
+  function choisirFiltre(id, defiler = true) {
+    if (id !== 'favoris' && id !== 'tout' && !catParId[id]) return;
+    const avant = enSections();
+    recherche = ''; limite = PAR_PAGE;
+    $('[data-recherche]').value = '';
+    if (catParId[id]) {
+      /* Un rayon : on descend jusqu'à son titre dans la carte */
+      filtre = 'tout';
+      if (!avant) rendreCarte();
+      rayonActif = id;
+      majRayonActif(true);
+      const titre = document.getElementById('rayon-' + id);
+      if (titre) titre.scrollIntoView({ behavior: mouvementReduit ? 'auto' : 'smooth', block: 'start' });
+      return;
+    }
+    filtre = id;
+    rendreCarte();
+    if (defiler) $('#carte').scrollIntoView({ behavior: mouvementReduit ? 'auto' : 'smooth', block: 'start' });
   }
 
-  /* « 2 dans votre commande », écrit à la main sous le plat */
-  function majDeja() {
-    const nb = {};
-    panier.forEach(l => { nb[l.id] = (nb[l.id] || 0) + l.qte; });
-    $$('[data-deja]').forEach(el => { const n = nb[el.dataset.deja] || 0; el.hidden = !n; el.textContent = n ? `${n} dans votre commande` : ''; });
-  }
-
-  function effacerRecherche() { recherche = ''; $('[data-recherche]').value = ''; rendreCarte(); }
   function brancherCarte() {
     const champ = $('[data-recherche]');
     let minuteur;
     champ.addEventListener('input', () => {
       clearTimeout(minuteur);
-      minuteur = setTimeout(() => { recherche = norm(champ.value.trim()); rendreCarte(); }, 120);
+      minuteur = setTimeout(() => { recherche = norm(champ.value.trim()); limite = PAR_PAGE; rendreCarte(); }, 120);
     });
-    /* Un rayon choisi pendant une recherche : on remet d'abord toute la carte, puis le lien y descend */
-    $('[data-rail]').addEventListener('click', e => { if (e.target.closest('[data-rayon]') && recherche) effacerRecherche(); });
+    $('[data-voir-plus]').addEventListener('click', () => { limite += PAR_PAGE; rendreCarte(); });
+    $('[data-filtres]').addEventListener('click', e => { const f = e.target.closest('[data-filtre]'); if (f) choisirFiltre(f.dataset.filtre, false); });
     $('[data-carte]').addEventListener('click', e => {
-      if (e.target.closest('[data-effacer-recherche]')) { effacerRecherche(); return champ.focus({ preventScroll: true }); }
+      const c = e.target.closest('[data-favori]');
+      if (c) {
+        const id = c.dataset.favori;
+        if (favoris.has(id)) favoris.delete(id); else favoris.add(id);
+        ecrire('grillhouse.favoris.v1', [...favoris]);
+        if (filtre === 'favoris' && !favoris.size) filtre = 'tout';
+        rendreCarte();
+        return toast(favoris.has(id) ? `${parId[id].nom} ajouté aux favoris` : 'Retiré des favoris');
+      }
       const d = e.target.closest('[data-ajout-direct]');
       if (d) {
         const p = parId[d.dataset.ajoutDirect];
         ajouterAuPanier(p.id, { ...ligneVide });
-        toast(`${p.nom} ajouté`, { panier: true });
+        toast(`${p.nom} ajouté au panier`, { panier: true });
       }
     });
-    let raf = 0;
-    window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; majRayonActif(); }); }, { passive: true });
+    $('[data-pied-carte]').innerHTML = T.categories.slice(0, 7).map(c => `<li><a href="#carte" data-aller-rayon="${c.id}">${c.nom}</a></li>`).join('');
   }
 
-  /* ---------- Menu Jumeaux : les flèches font défiler les sandwichs et les burgers ---------- */
-  function brancherDuo() {
-    const reglage = T.menuJumeaux, zone = $('[data-duo]');
-    if (!zone || !reglage || !parId[reglage.produit]) { if (zone) zone.hidden = true; return; }
-    const plats = T.produits.filter(p => p.cat === 'burgers' || p.cat === 'sandwichs');
-    let i = Math.max(0, plats.findIndex(p => p.id === reglage.depart));
-    const montrer = sens => {
-      const p = plats[i];
-      $('[data-duo-photo]').innerHTML = detour(detourPlat(p), { alt: '', sizes: '(min-width: 1024px) 340px, 42vw' });
-      if (sens) $('[data-duo-photo] img').classList.add(sens > 0 ? 'vient-droite' : 'vient-gauche');
-      $('[data-duo-nom]').textContent = p.nom;
-    };
-    const avancer = pas => { i = (i + pas + plats.length) % plats.length; montrer(pas); };
-    zone.addEventListener('click', e => {
-      const b = e.target.closest('[data-duo-pas]');
-      if (b) return avancer(Number(b.dataset.duoPas));
-      if (e.target.closest('[data-duo-prendre]')) ouvrirFiche(reglage.produit, 'seul', { jumeaux: [plats[i].nom] });
-    });
-    // glisser du doigt sur la photo
-    let x0 = null;
-    const photo = $('.duo-choix');
-    photo.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
-    photo.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) avancer(dx < 0 ? 1 : -1); });
-    montrer(0);
+  /* ---------- Avis, horaires, prix affichés ---------- */
+  /* Les plats les mieux notés (au moins 4 avis), 2 par rayon au maximum, hors boissons */
+  function rendrePalmares() {
+    const parRayon = {};
+    const avecAvis = T.produits.some(p => p.avis);
+    const liste = avecAvis ? T.produits.filter(p => p.avis && p.avis[1] >= 4 && p.cat !== 'boissons')
+      .sort((a, b) => b.avis[0] - a.avis[0] || b.avis[1] - a.avis[1])
+      .filter(p => (parRayon[p.cat] = (parRayon[p.cat] || 0) + 1) <= 2)
+      .slice(0, 5) : (T.incontournables || []).map(id => parId[id]).filter(Boolean).slice(0, 5);
+    $('[data-palmares]').innerHTML = liste.map(p => `<li class="fav">
+      <span class="fav-img">${detour(detourPlat(p), { alt: '', sizes: '64px' })}</span>
+      <span class="fav-texte">
+        <b>${echap(p.nom)}</b>
+        <span class="fav-note">${p.avis ? `${icone('etoile')}${p.avis[0]} % recommandé · ${p.avis[1]} avis` : echap(p.desc || '')}</span>
+        <span class="fav-prix prix">${euros(prixDe(p))}${p.menu ? ` · ${F.court} ${euros(prixDe(p, 'menu'))}` : ''}</span>
+      </span>
+      <button class="btn-ajouter" type="button" data-plat="${p.id}" aria-label="Ajouter au panier : ${echap(p.nom)}">${icone('plus')}<span>Ajouter</span></button>
+    </li>`).join('');
   }
 
-  /* ---------- Dessert à composer ---------- */
-  function brancherComposer() {
-    const form = $('[data-composer]'), p = parId['base-chantilly'];
-    if (!form || !p) return;
-    $('[data-composer-choix]').innerHTML = p.choix.map(id => blocChoix(id, 'c')).join('');
-    const enumere = l => (l.length > 1 ? l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1] : l[0]);
-    const maj = () => {
-      majGroupes(form);
-      const c = lireChoix(form, p);
-      const extras = [...(c.nappage || []), ...(c.glace || []).map(v => 'glace ' + v.toLowerCase()), ...(c.gourmandise || []), ...(c.fruits || []).map(minuscule)];
-      $('[data-composer-phrase]').textContent = c.base ? `${c.base[0]} et sa chantilly${extras.length ? ', avec ' + enumere(extras) : ''}` : 'Commencez par la base.';
-      $('[data-composer-total]').textContent = euros(prixDe(p) + prixChoix(p, c));
-      $('[data-composer-bouton]').textContent = c.base ? 'Ajouter ce dessert' : 'Choisir ma base';
-    };
-    form.addEventListener('change', maj);
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-      const manque = premierManque(form);
-      if (manque) { marquerGroupe(manque, false); allerA(manque); return $('input', manque).focus({ preventScroll: true }); }
-      ajouterAuPanier(p.id, { ...ligneVide, choix: lireChoix(form, p) });
-      toast('Votre dessert est ajouté', { panier: true });
-      form.reset(); maj();
-    });
-    maj();
-  }
-
-  /* ---------- Horaires et prix affichés ---------- */
   function rendreHoraires() {
-    /* Les jours qui ont les mêmes horaires sont regroupés : « Tous les jours », « Lundi à jeudi »… */
-    const texte = j => creneaux(j).map(([a, b]) => `${heureCourte(a)} à ${heureCourte(b)}`).join(' et ') || 'Fermé';
-    const groupes = [];
-    [1, 2, 3, 4, 5, 6, 0].forEach(j => {
-      const g = groupes[groupes.length - 1];
-      if (g && g.texte === texte(j)) g.fin = j; else groupes.push({ debut: j, fin: j, texte: texte(j) });
-    });
-    $('[data-horaires]').innerHTML = groupes.map(g =>
-      `<div><dt>${groupes.length === 1 ? 'Tous les jours' : g.debut === g.fin ? JOURS[g.debut] : `${JOURS[g.debut]} à ${JOURS[g.fin].toLowerCase()}`}</dt><dd>${g.texte}</dd></div>`).join('');
+    const auj = maintenantParis().jour;
+    $('[data-horaires] tbody').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(j => {
+      const c = creneaux(j);
+      const txt = c.length ? c.map(([a, b]) => `${enHeure(a)} – ${enHeure(b)}`).join(' · ') : 'Fermé';
+      return `<tr class="${j === auj ? 'aujourdhui' : ''}"><td>${JOURS[j]}${j === auj ? ' (aujourd’hui)' : ''}</td><td>${txt}</td></tr>`;
+    }).join('');
     const titres = R.titresRestaurant || [];
     $$('[data-titres]').forEach(el => { el.textContent = titres.join(', '); const bloc = el.closest('.titres'); if (bloc) bloc.hidden = !titres.length; });
   }
@@ -358,34 +407,37 @@
   const ficheForm = $('[data-fiche-form]');
   let ficheProduit = null;
 
-  function ouvrirFiche(id, formule, dejaChoisi) {
+  function ouvrirFiche(id, formule) {
     const p = parId[id]; if (!p) return;
     ficheProduit = p;
+    fiche.toggleAttribute('data-rose', p.cat === 'desserts' || !!p.rose);
     const enMenu = !!p.menu && formule === 'menu';
     const sucre = p.cat === 'desserts' || p.cat === 'boissons'; // pas de « sans oignons » pour un dessert ou une boisson
     ficheForm.innerHTML = `
-      <div class="fiche-tete fond-${p.rose ? 'rose' : catParId[p.cat].fond || 'ardoise'}">
-        <h2 id="fiche-titre"><span class="use">${echap(p.nom)}</span></h2>
-        ${badges(p)}
-        ${p.desc ? `<p>${echap(p.desc)}</p>` : ''}
-        ${detour(detourPlat(p), { alt: '', lazy: false, sizes: '(min-width: 900px) 330px, 180px' })}
-        <button class="fermer" type="button" data-fermer-fiche aria-label="Fermer">${icone('fermer')}</button>
+      <div class="fiche-visuel">
+        ${detour(detourPlat(p), { alt: p.nom, lazy: false, sizes: '(min-width: 640px) 390px, 280px' })}
+        <button class="rond" type="button" data-fermer-fiche aria-label="Fermer">${icone('fermer')}</button>
       </div>
-      <div class="fiche-corps" data-fiche-corps tabindex="-1">
+      <div class="fiche-corps">
+        <div>
+          <div class="plat-badges">${badges(p)}</div>
+          <h2 id="fiche-titre">${echap(p.nom)}</h2>
+          ${p.desc ? `<p class="desc">${echap(p.desc)}</p>` : ''}
+        </div>
         ${p.menu ? `<fieldset class="champ">
-          <legend>Seul ou en menu</legend>
-          <div class="options">
-            <label class="option"><input type="radio" name="formule" value="seul"${enMenu ? '' : ' checked'}><span>${F.seul} <small class="prix">${euros(prixDe(p))}</small></span></label>
-            <label class="option"><input type="radio" name="formule" value="menu"${enMenu ? ' checked' : ''}><span>${F.menu} <small class="prix">${euros(prixDe(p, 'menu'))}</small></span></label>
+          <legend>Formule</legend>
+          <div class="choix-formule">
+            <label class="option"><input type="radio" name="formule" value="seul"${enMenu ? '' : ' checked'}><span><b>${F.seul}</b><small>${F.seulDetail}</small><span class="prix">${euros(prixDe(p))}</span></span></label>
+            <label class="option"><input type="radio" name="formule" value="menu"${enMenu ? ' checked' : ''}><span><b>${F.menu}</b><small>+ ${euros(arrondi(prixDe(p, 'menu') - prixDe(p)))}${F.menuDetail ? ` : ${F.menuDetail}` : ''}</small><span class="prix">${euros(prixDe(p, 'menu'))}</span></span></label>
           </div>
         </fieldset>
         ${T.boissonsMenu.length ? `<fieldset class="champ" data-bloc-boisson hidden>
           <legend>Boisson du menu</legend>
-          <div class="options">${T.boissonsMenu.map((b, i) => `<label class="option"><input type="radio" name="boisson" value="${echap(b)}"${i === 0 ? ' checked' : ''}><span>${echap(b)}</span></label>`).join('')}</div>
+          <div class="pastilles-choix">${T.boissonsMenu.map((b, i) => `<label class="option"><input type="radio" name="boisson" value="${echap(b)}"${i === 0 ? ' checked' : ''}><span>${echap(b)}</span></label>`).join('')}</div>
         </fieldset>` : ''}` : ''}
-        ${(p.choix || []).map(id => blocChoix(id)).join('')}
+        ${(p.choix || []).map(blocChoix).join('')}
         ${p.base ? `<div class="champ"><label for="f-base">Base de la pizza <small>(obligatoire)</small></label><input class="saisie" id="f-base" name="base" placeholder="Ex. tomate ou crème fraîche" maxlength="60" required aria-describedby="err-base"><p class="erreur" id="err-base" hidden>Indiquez la base de votre pizza.</p></div>` : ''}
-        <div class="champ"><label for="f-note">Une précision ? <small>${sucre ? '(facultatif)' : '(sans oignons, bien cuit…)'}</small></label><textarea class="saisie" id="f-note" name="note" rows="2" maxlength="160"></textarea></div>
+        <div class="champ"><label for="f-note">Une précision ? ${sucre ? '<small>(facultatif)</small>' : '<small>(sans oignons, bien cuit…)</small>'}</label><textarea class="zone" id="f-note" name="note" maxlength="160" placeholder="${sucre ? 'Écrivez ici si besoin' : 'Ex. sans oignons, bien cuit'}"></textarea></div>
       </div>
       <div class="fiche-pied">
         <div class="quantite" role="group" aria-label="Quantité">
@@ -393,15 +445,10 @@
           <output name="qte" aria-live="polite">1</output>
           <button type="button" data-qte="1" aria-label="Ajouter un">+</button>
         </div>
-        <button class="btn btn-jaune" type="submit"><span data-fiche-bouton>Ajouter</span><span class="prix" data-fiche-total></span></button>
+        <button class="btn" type="submit"><span>Ajouter</span><span class="prix" data-fiche-total></span></button>
       </div>`;
-    Object.entries(dejaChoisi || {}).forEach(([groupe, vals]) => vals.forEach(v => {
-      const c = $$(`input[name="ch-${groupe}"]`, ficheForm).find(x => x.value === v);
-      if (c) c.checked = true;
-    }));
     majFiche();
     ouvrirDialog(fiche);
-    $('[data-fiche-corps]', ficheForm).scrollTop = 0;
   }
 
   function lireFiche() {
@@ -412,37 +459,33 @@
       formule,
       boisson: formule === 'menu' ? (f.querySelector('input[name="boisson"]:checked') || {}).value || '' : '',
       base: val('base'), viandes: val('viandes'), note: val('note'),
-      choix: lireChoix(f, ficheProduit),
+      choix: Object.fromEntries((ficheProduit.choix || []).map(id => {
+        const vals = CHOIX[id] && CHOIX[id].texte != null ? [val('ch-' + id)].filter(Boolean)
+          : $$(`input[name="ch-${id}"]:checked`, f).map(c => (c.value === 'Autre' && val(`ch-${id}-autre`) ? val(`ch-${id}-autre`) : c.value));
+        return [id, vals];
+      }).filter(([, v]) => v.length)),
       qte: Number(f.querySelector('output[name="qte"]').textContent) || 1,
     };
   }
 
   function majFiche() {
-    majGroupes(ficheForm);
     const o = lireFiche();
     const bloc = $('[data-bloc-boisson]', ficheForm);
     if (bloc) bloc.hidden = o.formule !== 'menu';
     $('[data-fiche-total]', ficheForm).textContent = euros((prixDe(ficheProduit, o.formule) + prixChoix(ficheProduit, o.choix)) * o.qte);
-    /* Le bouton dit ce qu'il reste à choisir, puis « Ajouter » */
-    const manque = premierManque(ficheForm);
-    $('[data-fiche-bouton]', ficheForm).textContent = manque ? `Choisir ${minuscule(CHOIX[manque.dataset.groupe].titre.replace(/\s*\(.*\)/, ''))}` : 'Ajouter';
+    /* Choix multiples : on bloque les cases au-delà du nombre permis, et on efface l'erreur dès que c'est bon */
+    $$('fieldset[data-groupe]', ficheForm).forEach(fs => {
+      const autre = $('.saisie-autre', fs), caseAutre = $('input[value="Autre"]', fs);
+      if (autre) autre.hidden = !(caseAutre && caseAutre.checked);
+      const cases = $$('input', fs), coches = cases.filter(c => c.checked).length;
+      const max = Number(fs.dataset.max), voulu = Number(fs.dataset.nombre);
+      if (cases[0] && cases[0].type === 'checkbox') cases.forEach(c => { c.disabled = !c.checked && coches >= max; });
+      if (voulu && coches === voulu) marquerGroupe(fs, true);
+    });
     $('[data-qte="-1"]', ficheForm).disabled = o.qte <= 1;
   }
 
-  let auDoigt = false;
-  ficheForm.addEventListener('pointerdown', () => { auDoigt = true; });
-  ficheForm.addEventListener('keydown', () => { auDoigt = false; });
-  ficheForm.addEventListener('change', e => {
-    const fs = e.target.closest('fieldset[data-groupe]');
-    const avant = fs && fs.dataset.fait;
-    majFiche();
-    /* Comme sur une borne : un choix terminé amène au suivant (au doigt ou à la souris, la première fois seulement) */
-    if (fs && Number(fs.dataset.nombre) && groupeComplet(fs) && !avant) {
-      fs.dataset.fait = '1';
-      const suivant = fs.nextElementSibling;
-      if (auDoigt && suivant && premierManque(ficheForm)) setTimeout(() => allerA(suivant, 'start'), 180);
-    }
-  });
+  ficheForm.addEventListener('change', majFiche);
   ficheForm.addEventListener('click', e => {
     const b = e.target.closest('[data-qte]');
     if (b) {
@@ -456,8 +499,15 @@
   function verifierChamp(champ, valide) {
     if (!champ) return true;
     const msg = document.getElementById(champ.getAttribute('aria-describedby'));
-    if (valide) champ.removeAttribute('aria-invalid'); else champ.setAttribute('aria-invalid', 'true');
+    champ.toggleAttribute('aria-invalid', !valide);
+    if (!valide) champ.setAttribute('aria-invalid', 'true');
     if (msg) msg.hidden = valide;
+    return valide;
+  }
+  function marquerGroupe(fs, valide) {
+    const msg = document.getElementById('err-' + fs.dataset.groupe);
+    if (msg) msg.hidden = valide;
+    fs.classList.toggle('invalide', !valide);
     return valide;
   }
   ficheForm.addEventListener('input', e => {
@@ -466,10 +516,16 @@
 
   ficheForm.addEventListener('submit', e => {
     e.preventDefault();
-    const champVide = $$('[required]', ficheForm).filter(c => !verifierChamp(c, c.value.trim().length > 0))[0];
-    const manque = premierManque(ficheForm);
-    if (manque) { marquerGroupe(manque, false); allerA(manque, 'start'); return $('input', manque).focus({ preventScroll: true }); }
-    if (champVide) return champVide.focus();
+    const obligatoires = $$('[required]', ficheForm);
+    const invalides = obligatoires.filter(c => !verifierChamp(c, c.value.trim().length > 0));
+    $$('fieldset[data-groupe]', ficheForm).forEach(fs => {
+      const voulu = Number(fs.dataset.nombre);
+      if (voulu && !marquerGroupe(fs, $$('input:checked', fs).length === voulu)) invalides.push($('input', fs));
+    });
+    if (invalides.length) {
+      invalides.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))[0].focus();
+      return;
+    }
     const o = lireFiche();
     ajouterAuPanier(ficheProduit.id, o);
     fermerDialog(fiche);
@@ -516,7 +572,7 @@
   const totalPanier = () => arrondi(panier.reduce((s, l) => s + prixLigne(l), 0));
   const nbArticles = () => panier.reduce((s, l) => s + l.qte, 0);
 
-  function sauver() { ecrire(CLE_PANIER, panier); majCompteurs(); rendrePanier(); rendreTicket(); rendreReprise(); }
+  function sauver() { ecrire(CLE_PANIER, panier); majCompteurs(); rendrePanier(); rendreReprise(); }
 
   function majCompteurs() {
     const n = nbArticles();
@@ -525,9 +581,8 @@
       el.textContent = n;
       el.classList.toggle('zero', n === 0);
     });
-    majDeja();
     $$('[data-total-nav]').forEach(el => { el.textContent = n > 0 ? euros(totalPanier()) : 'Panier'; });
-    document.body.classList.toggle('panier-plein', n > 0);
+    $$('.nav-panier').forEach(b => b.classList.toggle('plein', n > 0));
   }
 
   function detailLigne(l) {
@@ -547,60 +602,34 @@
 
   const brouillon = lire('grillhouse.client.v1', { nom: '', retrait: '', remarque: '' });
 
-  function lignePanier(l, i) {
-    const p = parId[l.id];
-    return `<li class="ligne">
-      <div class="ligne-texte"><div class="ligne-nom">${echap(p.nom)}</div>${detailLigne(l).map(t => `<div class="ligne-detail">${echap(t)}</div>`).join('')}</div>
-      <div class="ligne-prix prix">${euros(prixLigne(l))}</div>
-      <div class="ligne-actions">
-        <div class="quantite petite" role="group" aria-label="Quantité de ${echap(p.nom)}">
-          <button type="button" data-ligne-qte="${i}" data-delta="-1" aria-label="Retirer un ${echap(p.nom)}">−</button>
-          <output>${l.qte}</output>
-          <button type="button" data-ligne-qte="${i}" data-delta="1" aria-label="Ajouter un ${echap(p.nom)}">+</button>
-        </div>
-        <button class="lien" type="button" data-ligne-suppr="${i}" aria-label="Supprimer ${echap(p.nom)}">Supprimer</button>
-      </div>
-      ${propositionMenu(l, i)}
-    </li>`;
-  }
-
-  /* Ordinateur : la commande reste visible à droite de la carte */
-  function rendreTicket() {
-    const t = $('[data-ticket]');
-    if (!t) return;
-    t.innerHTML = `<h3><span class="use">Ma commande</span></h3>${panier.length ? `
-      <ul class="lignes">${panier.map(lignePanier).join('')}</ul>
-      <div class="total"><span>Total</span><strong class="prix">${euros(totalPanier())}</strong></div>
-      <button class="btn btn-jaune btn-plein" type="button" data-ouvrir-panier>Choisir l’heure et commander</button>`
-      : `<p class="script">Elle s’écrit ici, plat après plat.</p>`}`;
-  }
-
   function rendrePanier() {
     const corps = $('[data-panier-corps]'), pied = $('[data-panier-pied]');
     if (commandeEnvoyee && !parWhatsApp) {
       corps.innerHTML = `<div class="envoye">
+        <div class="envoye-icone envoye-tel">${icone('tel')}</div>
         <strong>Appelez-nous pour la passer</strong>
         <p>Votre commande est prête. Appelez le <b>${R.telephone}</b> et lisez-la : on la prépare pour <b>${echap(dernierRecap.retrait)}</b>.</p>
-        <a class="btn btn-jaune btn-plein" href="tel:${R.telephoneIntl}">${icone('tel')}Appeler le ${R.telephone}</a>
+        <a class="btn btn-plein btn-appel" href="tel:${R.telephoneIntl}">${icone('tel')}Appeler le ${R.telephone}</a>
         <div class="recap" aria-label="Votre commande">${echap(dernierRecap.texte)}</div>
       </div>`;
       corps.scrollTop = 0;
-      pied.innerHTML = `<button class="btn btn-jaune btn-plein" type="button" data-vider>C’est commandé, vider le panier</button>
-        <button class="lien" type="button" data-retour >Revenir à ma commande</button>`;
+      pied.innerHTML = `<button class="btn btn-plein" type="button" data-vider>${icone('check')}C’est commandé, vider le panier</button>
+        <button class="lien-discret" type="button" data-retour style="justify-self:center">Revenir à ma commande</button>`;
       return;
     }
     if (commandeEnvoyee) {
       corps.innerHTML = `<div class="envoye">
+        <div class="envoye-icone">${icone('whatsapp')}</div>
         <strong>Plus qu’une étape</strong>
         <p>WhatsApp s’est ouvert avec votre commande déjà écrite. Appuyez sur <b>Envoyer</b> dans WhatsApp pour nous la transmettre.</p>
         <p>${R.telephone ? `WhatsApp ne s’est pas ouvert ? Appelez-nous au <a href="tel:${R.telephoneIntl}"><b>${R.telephone}</b></a>.` : 'WhatsApp ne s’est pas ouvert ? Revenez à votre commande et appuyez à nouveau sur « Envoyer ».'}</p>
       </div>`;
-      pied.innerHTML = `<button class="btn btn-jaune btn-plein" type="button" data-vider>C’est envoyé, vider le panier</button>
-        <button class="lien" type="button" data-retour >Revenir à ma commande</button>`;
+      pied.innerHTML = `<button class="btn btn-plein" type="button" data-vider>${icone('check')}C’est envoyé, vider le panier</button>
+        <button class="lien-discret" type="button" data-retour style="justify-self:center">Revenir à ma commande</button>`;
       return;
     }
     if (!panier.length) {
-      corps.innerHTML = `${blocReprise('panier')}<div class="panier-vide"><p class="script">Rien pour l’instant.</p><p>Choisissez un plat sur la carte, il s’ajoute ici.</p><a class="btn btn-jaune" href="#carte" data-fermer-panier>Voir la carte</a></div>`;
+      corps.innerHTML = `${blocReprise('panier')}<div class="panier-vide"><img src="assets/img/plats/double-cheese-420.webp" width="420" height="350" alt="" loading="lazy"><strong>Votre panier est vide</strong><p>Ajoutez un plat depuis la carte pour commencer votre commande.</p><a class="btn" href="#carte" data-fermer-panier>Voir la carte</a></div>`;
       pied.innerHTML = R.uberEats ? `<p class="petit-texte">Envie d’être livré ? <a href="${R.uberEats}" target="_blank" rel="noopener">Commandez sur Uber Eats</a></p>`
         : `<p class="petit-texte">${R.telephone ? `Une question ? Appelez le <a href="tel:${R.telephoneIntl}">${R.telephone}</a>` : `À emporter au ${R.adresse}, ${R.ville}`}</p>`;
       return;
@@ -609,10 +638,27 @@
     const options = creneauxRetrait();
     const retraitChoisi = options.includes(brouillon.retrait) ? brouillon.retrait : options[0];
     corps.innerHTML = `
-      <ul class="lignes">${panier.map(lignePanier).join('')}</ul>
+      <h3 class="etape-panier"><span aria-hidden="true">1</span>Votre commande</h3>
+      <ul class="lignes">${panier.map((l, i) => {
+        const p = parId[l.id];
+        return `<li class="ligne">
+          <span class="ligne-img">${detour(detourPlat(p), { alt: '', sizes: '62px' })}</span>
+          <div><div class="ligne-nom">${echap(p.nom)}</div>${detailLigne(l).map(t => `<div class="ligne-detail">${echap(t)}</div>`).join('')}</div>
+          <div class="ligne-prix prix">${euros(prixLigne(l))}</div>
+          <div class="ligne-actions">
+            <div class="quantite petite" role="group" aria-label="Quantité de ${echap(p.nom)}">
+              <button type="button" data-ligne-qte="${i}" data-delta="-1" aria-label="Retirer un">−</button>
+              <output>${l.qte}</output>
+              <button type="button" data-ligne-qte="${i}" data-delta="1" aria-label="Ajouter un">+</button>
+            </div>
+            <button class="lien-discret" type="button" data-ligne-suppr="${i}">Supprimer</button>
+          </div>
+          ${propositionMenu(l, i)}
+        </li>`;
+      }).join('')}</ul>
       ${suggestions()}
       <form class="commande" data-commande novalidate>
-        <h3>Pour le retrait</h3>
+        <h3 class="etape-panier"><span aria-hidden="true">2</span>Votre prénom et l’heure</h3>
         ${options.differe ? `<p class="alerte">${s.ouvert ? 'Il est trop tard pour un retrait ce soir.' : 'Nous sommes fermés pour le moment.'} Votre commande sera préparée pour l’heure choisie.</p>` : ''}
         <div class="champ"><label for="c-nom">Votre prénom <small>(obligatoire)</small></label><input class="saisie" id="c-nom" name="nom" autocomplete="given-name" required minlength="2" maxlength="40" value="${echap(brouillon.nom)}" placeholder="Pour vous appeler au comptoir" aria-describedby="err-nom"><p class="erreur" id="err-nom" hidden>Indiquez votre prénom (2 lettres minimum).</p></div>
         <div class="piege" aria-hidden="true"><label for="c-site">Ne pas remplir</label><input id="c-site" name="site" tabindex="-1" autocomplete="off"></div>
@@ -625,18 +671,18 @@
     panierOuvertA = Date.now();
     pied.innerHTML = `
       <div class="total"><span>Total</span><strong class="prix">${euros(totalPanier())}</strong></div>
-      ${economie() > 0 ? `<p class="petit-texte">Vous économisez <b>${euros(economie())}</b> par rapport à la livraison Uber Eats</p>` : ''}
+      ${economie() > 0 ? `<p class="economie">${icone('check')}Vous économisez <b>${euros(economie())}</b> par rapport à la livraison Uber Eats</p>` : ''}
       ${parWhatsApp ? `<button class="btn btn-whatsapp btn-plein" type="button" data-envoyer>${icone('whatsapp')}Envoyer ma commande</button>
       <p class="petit-texte">WhatsApp s’ouvre avec votre commande déjà écrite : il suffit d’appuyer sur <b>Envoyer</b>. Vous payez au comptoir.</p>
       ${R.telephone ? `<p class="petit-texte">Vous n’avez pas WhatsApp ? Appelez le <a href="tel:${R.telephoneIntl}">${R.telephone}</a></p>` : ''}`
-      : `<button class="btn btn-jaune btn-plein" type="button" data-envoyer>Commander par téléphone</button>
+      : `<button class="btn btn-plein" type="button" data-envoyer>${icone('tel')}Commander par téléphone</button>
       <p class="petit-texte">Votre commande s’affiche, prête à lire : vous appelez le ${R.telephone} et vous payez au comptoir.</p>`}`;
     /* APERÇU : tant que le gérant n'a pas signé, pas de commande en ligne, seulement par téléphone
        (sauf avec ?essai dans l'adresse, pour la démonstration au gérant) */
     if (apercu) pied.innerHTML = `
       <div class="total"><span>Total</span><strong class="prix">${euros(totalPanier())}</strong></div>
       <p class="apercu-panier">Ce site est un aperçu : la commande en ligne n’est pas encore ouverte. Pour commander, appelez le <b>${R.telephone}</b>.</p>
-      <a class="btn btn-jaune btn-plein" href="tel:${R.telephoneIntl}">Commander par téléphone</a>`;
+      <a class="btn btn-plein" href="tel:${R.telephoneIntl}">${icone('tel')}Commander par téléphone</a>`;
   }
 
   /* Panier → menu en un geste : le client choisit juste sa boisson */
@@ -676,7 +722,7 @@
     return `<div class="suggestions"><h3>${titre}</h3><div class="suggestions-liste">${liste.slice(0, 3).map(id => {
       const p = parId[id];
       return `<button class="suggestion" type="button" data-suggestion="${id}" aria-label="Ajouter ${echap(p.nom)}, ${euros(prixDe(p))}">
-        ${detour(detourPlat(p), { alt: '', sizes: '56px' })}<span>${echap(p.nom)}</span><b class="prix">+ ${euros(prixDe(p))}</b></button>`;
+        ${detour(detourPlat(p), { alt: '', sizes: '48px' })}<span>${echap(p.nom)}</span><b class="prix">+ ${euros(prixDe(p))}</b></button>`;
     }).join('')}</div></div>`;
   }
 
@@ -700,8 +746,9 @@
     const noms = d.lignes.map(l => `${l.qte} × ${parId[l.id].nom}${l.formule === 'menu' ? ` (${F.court})` : ''}`);
     const resume = noms.slice(0, 2).join(', ') + (noms.length > 2 ? ` et ${noms.length - 2} autre${noms.length > 3 ? 's' : ''}` : '');
     return `<div class="reprise reprise-${ou}">
-      <div><b class="script">Comme la dernière fois ?</b><span>${echap(resume)} · <span class="prix">${euros(total)}</span></span></div>
-      <button class="btn btn-noir" type="button" data-recommander>Recommander</button>
+      <span class="reprise-img">${detour(detourPlat(parId[d.lignes[0].id]), { alt: '', sizes: '64px' })}</span>
+      <div class="reprise-texte"><b>Comme la dernière fois ?</b><span>${echap(resume)} · <span class="prix">${euros(total)}</span></span></div>
+      <button class="btn btn-faim reprise-btn" type="button" data-recommander>Recommander</button>
     </div>`;
   }
   function rendreReprise() {
@@ -741,38 +788,31 @@
     ].filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n').replace(/\n{3,}/g, '\n\n');
   }
 
-  /* Quantités, suppression, passage en menu, suggestions : mêmes gestes dans le panier et dans le ticket */
-  function gererLignes(e) {
+  panierDlg.addEventListener('click', e => {
     const q = e.target.closest('[data-ligne-qte]');
     if (q) {
       const i = Number(q.dataset.ligneQte), l = panier[i];
       l.qte += Number(q.dataset.delta);
       if (l.qte <= 0) panier.splice(i, 1);
-      sauver(); return true;
+      return sauver();
     }
     const m = e.target.closest('[data-menu-ligne]');
     if (m) {
       const l = panier[Number(m.dataset.menuLigne)];
-      if (!l) return true;
+      if (!l) return;
       panier.splice(panier.indexOf(l), 1);
       ajouterAuPanier(l.id, { formule: 'menu', boisson: m.dataset.boisson || '', base: l.base, viandes: l.viandes, choix: l.choix || {}, note: l.note, qte: l.qte });
       suivre('passage-menu');
-      toast(`${parId[l.id].nom} : ${F.court}`); return true;
+      return toast(`${parId[l.id].nom} : ${F.court}`);
     }
     const sug = e.target.closest('[data-suggestion]');
     if (sug) {
       const p = parId[sug.dataset.suggestion];
-      if (!ajoutDirect(p)) ouvrirFiche(p.id);
-      else { ajouterAuPanier(p.id, { ...ligneVide }); toast(`${p.nom} ajouté`); }
-      return true;
+      if (!ajoutDirect(p)) return ouvrirFiche(p.id);
+      ajouterAuPanier(p.id, { ...ligneVide }); return toast(`${p.nom} ajouté`);
     }
     const s = e.target.closest('[data-ligne-suppr]');
-    if (s) { panier.splice(Number(s.dataset.ligneSuppr), 1); sauver(); return true; }
-    return false;
-  }
-  $('[data-ticket]').addEventListener('click', gererLignes);
-  panierDlg.addEventListener('click', e => {
-    if (gererLignes(e)) return;
+    if (s) { panier.splice(Number(s.dataset.ligneSuppr), 1); return sauver(); }
     if (e.target.closest('[data-fermer-panier]')) return fermerDialog(panierDlg);
     if (e.target.closest('[data-vider]')) { panier = []; commandeEnvoyee = false; sauver(); fermerDialog(panierDlg); return toast('Merci, à tout de suite !'); }
     if (e.target.closest('[data-retour]')) { commandeEnvoyee = false; return rendrePanier(); }
@@ -829,29 +869,47 @@
     minuteurToast = setTimeout(() => t.classList.remove('visible'), panier ? 4500 : 2400);
   }
 
+  /* ---------- Barre de navigation basse : rubrique active ---------- */
+  function brancherNavBasse() {
+    const liens = $$('[data-nav-basse]');
+    if (!liens.length || !('IntersectionObserver' in window)) return;
+    const cibles = { haut: $('.hero'), carte: $('#carte'), infos: $('.duo') };
+    const visibles = new Map();
+    const obs = new IntersectionObserver(entrees => {
+      entrees.forEach(e => visibles.set(e.target, e.intersectionRatio));
+      let meilleur = 'haut', ratio = 0;
+      Object.entries(cibles).forEach(([cle, el]) => { const r = visibles.get(el) || 0; if (r > ratio) { ratio = r; meilleur = cle; } });
+      liens.forEach(l => l.classList.toggle('actif', l.dataset.navBasse === meilleur));
+    }, { threshold: [0, .15, .3, .5, .7] });
+    Object.values(cibles).forEach(el => el && obs.observe(el));
+  }
+
   /* ---------- Délégation globale ---------- */
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-plat]');
     if (b) { e.preventDefault(); return ouvrirFiche(b.dataset.plat, b.dataset.formule); }
+    const o = e.target.closest('[data-ouvrir-plat]');
+    if (o) { e.preventDefault(); return ouvrirFiche(o.dataset.ouvrirPlat, o.dataset.formule); }
+    const r = e.target.closest('[data-rayon], [data-aller-rayon]');
+    if (r) { e.preventDefault(); return choisirFiltre(r.dataset.rayon || r.dataset.allerRayon); }
     if (e.target.closest('[data-ouvrir-panier]')) { suivre('ouverture-panier'); rendrePanier(); return ouvrirDialog(panierDlg); }
   });
 
-  /* En-tête : le petit logo prend la place des horaires quand la grande enseigne est passée */
-  const entete = $('#entete'), enseigne = $('.enseigne');
-  const surDefilement = () => entete.classList.toggle('plein', enseigne.getBoundingClientRect().bottom < entete.offsetHeight);
+  /* En-tête : fond rouge plein dès qu'on quitte le haut de page */
+  const entete = $('#entete');
+  const surDefilement = () => entete.classList.toggle('plein', window.scrollY > 10);
   window.addEventListener('scroll', surDefilement, { passive: true });
 
   /* ---------- Démarrage ---------- */
-  brancherDuo();
-  rendreRail();
+  rendreDiapos();
+  rendreRayons();
   rendreCarte();
-  brancherComposer();
+  rendrePalmares();
   rendreHoraires();
   majPrixAffiches();
   majStatut();
   majCompteurs();
   rendrePanier();
-  rendreTicket();
   rendreReprise();
   brancherCarte();
   /* Suivi des contacts : appel, itinéraire, livraison */
@@ -862,6 +920,7 @@
     else if (a.href.includes('ubereats.com')) suivre('uber-eats');
     else if (a.href.includes('google.com/maps')) suivre(a.dataset.suivi || 'itineraire');
   });
+  brancherNavBasse();
   surDefilement();
   setInterval(majStatut, 60 * 1000);
 
