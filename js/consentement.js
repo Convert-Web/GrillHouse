@@ -46,7 +46,12 @@
     b.setAttribute('role', 'dialog');
     b.setAttribute('aria-labelledby', 'banniere-titre');
     b.setAttribute('aria-describedby', 'banniere-texte');
-    b.innerHTML = `
+    /* Sans mesure d'audience, il n'y a rien à accepter ni à refuser : on le dit simplement */
+    const mesure = !!(R.analytics && R.analytics.goatcounter);
+    b.innerHTML = !mesure ? `
+      <h2 id="banniere-titre">Votre vie privée</h2>
+      <p id="banniere-texte">Ce site ne dépose aucun cookie et ne mesure pas votre visite : vous n’avez rien à régler. <a href="politique-de-confidentialite.html">En savoir plus</a></p>
+      <button class="btn btn-gris" type="button" data-fermer-banniere>Fermer</button>` : `
       <h2 id="banniere-titre">Votre vie privée</h2>
       <p id="banniere-texte">Ce site ne dépose aucun cookie publicitaire. Avec votre accord, nous mesurons l’audience de façon anonyme (sans cookie) pour améliorer le site. <a href="politique-de-confidentialite.html">En savoir plus</a></p>
       <div class="banniere-boutons">
@@ -55,6 +60,7 @@
       </div>`;
     document.body.appendChild(b);
     b.addEventListener('click', e => {
+      if (e.target.closest('[data-fermer-banniere]')) return b.remove();
       const btn = e.target.closest('[data-consentement]');
       if (!btn) return;
       ecrire(btn.dataset.consentement);
@@ -64,7 +70,11 @@
   }
 
   document.addEventListener('click', e => {
-    if (e.target.closest('[data-gerer-cookies]')) { e.preventDefault(); afficherBanniere(); }
+    if (e.target.closest('[data-gerer-cookies]')) {
+      e.preventDefault();
+      afficherBanniere();
+      document.querySelector('#banniere-cookies button').focus({ preventScroll: true });
+    }
   });
 
   /* ---------- E-mail protégé ---------- */

@@ -11,9 +11,9 @@
 <meta name="theme-color" content="#24262e">
 <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://jumeauxfactory.convertweb.fr/">
-<link rel="icon" href="assets/img/favicon.ico" sizes="32x32">
+<link rel="icon" href="assets/img/favicon.ico?v=2" sizes="32x32">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=2">
 <link rel="manifest" href="site.webmanifest">
 
 <meta property="og:type" content="restaurant.restaurant">
@@ -26,19 +26,19 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Burger Le Big M de Jumeaux Factory sur fond orange">
+<meta property="og:image:alt" content="Burger Le Big M de Jumeaux Factory, burgers, tacos et sandwichs à Montereau">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Jumeaux Factory · Burgers, tacos et sandwichs à Montereau">
 <meta name="twitter:description" content="24 rue Fleur Bégné à Montereau-Fault-Yonne. Ouvert 7j/7 de 11h à 23h.">
 <meta name="twitter:image" content="https://jumeauxfactory.convertweb.fr/assets/img/og-image.jpg">
-<meta name="twitter:image:alt" content="Burger Le Big M de Jumeaux Factory sur fond orange">
+<meta name="twitter:image:alt" content="Burger Le Big M de Jumeaux Factory, burgers, tacos et sandwichs à Montereau">
 
 <link rel="preload" href="assets/fonts/bebas-neue-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/kaushan-script-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/poppins-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/img/plats/double-big-burger-420.webp" imagesrcset="assets/img/plats/double-big-burger-160.webp 160w, assets/img/plats/double-big-burger-420.webp 420w, assets/img/plats/double-big-burger-600.webp 600w, assets/img/plats/double-big-burger-840.webp 840w" imagesizes="(min-width: 768px) 560px, 300px" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/site.css?v=20261221a">
+<link rel="stylesheet" href="assets/css/site.css?v=20261222a">
 
 <script type="application/ld+json">
 {
@@ -145,7 +145,7 @@
 
 <main id="haut">
 
-  <!-- HERO ROUGE -->
+  <!-- GRAND BANDEAU DU HAUT -->
   <section class="hero" aria-roledescription="carrousel" aria-label="Nos spécialités">
     <h1 class="invisible">Jumeaux Factory, burgers, tacos, sandwichs et assiettes à Montereau-Fault-Yonne</h1>
     <div class="hero-deco" aria-hidden="true"><span class="hero-grain"></span></div>
@@ -289,7 +289,7 @@
     </div>
   </section>
 
-  <!-- BANDEAU JAUNE -->
+  <!-- BANDEAU « COMMANDEZ EN 2 MINUTES » -->
   <section class="bandeau-jaune" aria-labelledby="titre-whatsapp">
     <div class="bj-deco" aria-hidden="true"><i></i><i></i></div>
     <div class="wrap bj-wrap">
@@ -376,13 +376,13 @@
             <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Grill+House+24+rue+Fleur+B%C3%A9gn%C3%A9+77130+Montereau-Fault-Yonne" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-lieu"/></svg><span>24 rue Fleur Bégné<br>77130 Montereau-Fault-Yonne</span></a></li>
             <li><a href="tel:+33674779639"><svg aria-hidden="true"><use href="#i-tel"/></svg><span>06 74 77 96 39</span></a></li>
             <li><span><svg aria-hidden="true"><use href="#i-horloge"/></svg><span>Tous les jours, 11h – 23h</span></span></li>
-                      </ul>
+          </ul>
         </div>
         <div class="pied-col-carte"><h2 class="pied-titre">La carte</h2><ul data-pied-carte></ul></div>
         <div>
           <h2 class="pied-titre">Infos</h2>
           <ul>
-                        <li><a href="mentions-legales.html">Mentions légales</a></li>
+            <li><a href="mentions-legales.html">Mentions légales</a></li>
             <li><a href="politique-de-confidentialite.html">Confidentialité (RGPD)</a></li>
             <li><a href="cgu.html">Conditions d’utilisation</a></li>
             <li><a href="#" data-gerer-cookies>Gérer les cookies</a></li>
@@ -415,7 +415,7 @@
 <dialog class="panier" id="panier" aria-labelledby="panier-titre">
   <div class="panier-boite">
     <div class="panier-tete">
-      <h2 id="panier-titre">Mon panier</h2>
+      <h2 id="panier-titre" tabindex="-1">Mon panier</h2>
       <button class="rond rond-gris" type="button" data-fermer-panier aria-label="Fermer le panier"><svg aria-hidden="true"><use href="#i-fermer"/></svg></button>
     </div>
     <div class="panier-corps" data-panier-corps></div>
@@ -425,8 +425,8 @@
 
 <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-<script src="js/donnees.js?v=20261221a"></script>
-<script src="js/site.js?v=20261221a"></script>
-<script src="js/consentement.js?v=20261221a" defer></script>
+<script src="js/donnees.js?v=20261222a"></script>
+<script src="js/site.js?v=20261222a"></script>
+<script src="js/consentement.js?v=20261222a" defer></script>
 </body>
 </html>

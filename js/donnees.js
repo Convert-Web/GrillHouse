@@ -58,7 +58,9 @@
     /* ---------- Choix proposés dans la fiche d'un plat ----------
        liste : un choix obligatoire (ou « nombre » choix exactement)
        facultatif + prix : suppléments à cocher, chacun ajoute son prix
-       texte : champ libre (obligatoire sauf « facultatif ») ; autre : ajoute un bouton « Autre » avec un champ pour écrire */
+       texte : champ libre (obligatoire sauf « facultatif ») ; autre : ajoute un bouton « Autre » avec un champ pour écrire
+       sauf : { autre choix: [valeurs] } = choix impossible avec ces valeurs (ex. pas de glace avec le milkshake)
+       suite : { valeur: [choix] } = questions en plus quand cette valeur est prise (ex. Menu Jumeaux avec Le Mix) */
     choix: {
       viande:   { titre: 'Votre viande', etiquette: 'Viande', liste: VIANDES },
       boissonIncluse: { titre: 'Votre boisson (incluse)', etiquette: 'Boisson', liste: BOISSONS_33 },
@@ -76,7 +78,7 @@
       jumeaux:  { titre: 'Votre sandwich ou burger', etiquette: 'Sandwich ou burger', liste: [] },   // rempli plus bas
       base:     { titre: 'Votre base', etiquette: 'Base', liste: ['Waffle cone', 'Waffle cup', '15 mini pancakes', 'Crêpe', 'Milkshake', 'Croffle'] },
       nappage:  { titre: 'Nappage', etiquette: 'Nappage', liste: ['Nutella', 'Nella', 'Caramel', 'Spéculoos', 'Pistache', 'Chocolat blanc'], prix: 1, facultatif: true },
-      glace:    { titre: 'Glace (sauf milkshake)', etiquette: 'Glace', liste: ['Vanille', 'Fraise', 'Pistache', 'Cookies', 'Macadamia', 'Caramel'], prix: 1.5, facultatif: true },
+      glace:    { titre: 'Glace (sauf milkshake)', etiquette: 'Glace', liste: ['Vanille', 'Fraise', 'Pistache', 'Cookies', 'Macadamia', 'Caramel'], prix: 1.5, facultatif: true, sauf: { base: ['Milkshake'] } },
       gourmandise: { titre: 'Gourmandise', etiquette: 'Gourmandise', prix: 1, facultatif: true,
         liste: ['Kinder Bueno', 'Kinder Bueno White', 'Kinder Maxi', 'Kinder Country', 'Kit Kat', 'M&M’s', 'Snickers', 'Daim', 'Twix', 'Oreo', 'Galak', 'Smarties', 'Raffaello', 'Ferrero Rocher', 'Bounty', 'Nutella B-ready', 'Lotus'] },
       fruits:   { titre: 'Fruits', etiquette: 'Fruits', liste: [{ nom: 'Fruit frais', prix: 1 }, { nom: 'Fruit sec', prix: 0.5 }], facultatif: true },
@@ -189,7 +191,7 @@
     /* Grand bandeau du haut */
     diaporama: [
       { id: 'big-m',      formule: 'seul', surtitre: 'Le burger de la maison', titre: 'Le Big M',           accent: 'Big M',     texte: '2 steaks, cornichons et cheddar fondu.' },
-      { id: 'tacos-2',    formule: 'seul', surtitre: 'Gratiné au four',        titre: 'Tacos 2 viandes',    accent: '2 viandes', texte: 'Garni de frites et de sauce fromagère, 2 viandes au choix.' },
+      { id: 'tacos-2',    formule: 'seul', surtitre: 'Gratiné en option',      titre: 'Tacos 2 viandes',    accent: '2 viandes', texte: 'Garni de frites et de sauce fromagère, 2 viandes au choix.' },
       { id: 'assiette-3', formule: 'seul', surtitre: 'Pour les grosses faims', titre: 'Assiette 3 viandes', accent: '3 viandes', texte: 'Kebab, steak, tandoori, curry, merguez ou kofte : choisissez-en trois.' },
       { id: 'kebab',      formule: 'seul', surtitre: 'Le classique',           titre: 'Sandwich Kebab',     accent: 'Kebab',     texte: 'La viande kebab dans son pain, tout simplement.' },
     ],
@@ -199,5 +201,10 @@
   };
 
   const G = window.GRILLHOUSE;
-  G.choix.jumeaux.liste = G.produits.filter(p => p.cat === 'sandwichs' || p.cat === 'burgers').map(p => p.nom);
+  const auMenu = G.produits.filter(p => p.cat === 'sandwichs' || p.cat === 'burgers');
+  G.choix.jumeaux.liste = auMenu.map(p => p.nom);
+  /* Le Mix demande ses 2 viandes et le Country sa garniture, aussi quand ils sont pris dans le Menu Jumeaux */
+  G.choix.jumeaux.suite = Object.fromEntries(auMenu
+    .map(p => [p.nom, p.choix.filter(c => c !== 'boissonIncluse' && c !== 'suppViande')])
+    .filter(([, choix]) => choix.length));
 })();
