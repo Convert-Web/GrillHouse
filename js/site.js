@@ -1,14 +1,15 @@
 /* =====================================================================
    JUMEAUX FACTORY · Moteur du site
-   Carte par rayons, Menu Jumeaux, dessert à composer, fiche d'un plat (viandes,
-   sauces, suppléments), panier, commande WhatsApp ou par téléphone, horaires.
+   La carte par rayons, le choix d'un plat (une question par écran, en images),
+   la commande (les plats, l'heure, le prénom, l'envoi par WhatsApp), les horaires.
+   Règle suivie partout : le bouton jaune mène toujours à la suite.
    Aucune dépendance, aucun cookie : le panier reste dans le navigateur.
    ===================================================================== */
 (function () {
   'use strict';
 
   const T = window.GRILLHOUSE;
-  const F = T.formule || { seul: 'Seul', seulDetail: 'Le plat uniquement', menu: 'En menu', menuDetail: 'frites + boisson', court: 'en menu' };
+  const F = T.formule || { seul: 'Seul', menu: 'En menu', court: 'en menu' };
   const CHOIX = T.choix || {};
   const R = T.reglages;
   const apercu = !!R.apercu && !/[?&]essai\b/.test(location.search);
@@ -118,7 +119,9 @@
 
   /* ---------- Choix d'un plat (viandes, sauces, suppléments…) ---------- */
   // Plat sans option à choisir : il part directement au panier
-  const ajoutDirect = p => !p.menu && !(p.choix && p.choix.length) && !p.base;
+  const ajoutDirect = p => !p.menu && !(p.choix && p.choix.length);
+  /* « Base + chantilly » s'affiche « Dessert à composer », puis « Crêpe + chantilly » une fois la base choisie */
+  const nomAffiche = (p, choix) => (choix && choix.base ? `${choix.base[0]} + chantilly` : p.affiche || p.nom);
   const nomChoix = v => (typeof v === 'string' ? v : v.nom);
   const prixUnite = (g, nom) => {
     const it = (g.liste || []).find(v => nomChoix(v) === nom);
@@ -126,75 +129,69 @@
   };
   const prixChoix = (p, choix) => arrondi(Object.entries(choix || {}).reduce((t, [id, vals]) => {
     const g = CHOIX[id];
-    return g && g.texte == null ? t + vals.reduce((s, v) => s + prixUnite(g, v), 0) : t;
+    return g ? t + vals.reduce((s, v) => s + prixUnite(g, v), 0) : t;
   }, 0));
   const minuscule = t => t.charAt(0).toLowerCase() + t.slice(1);
-  /* « ou » distingue la fiche du plat et le dessert à composer (identifiants uniques dans la page) */
-  function blocChoix(id, ou = 'f') {
+
+  /* L'image d'un choix : photo, dessin, photo d'un plat, ou objet blanc colorié (canette, sauce, glace…) */
+  function vue(v) {
+    if (!v) return '';
+    const src = f => `assets/img/choix/${f}`;
+    if (Array.isArray(v)) {
+      const masque = `url(${src(v[0])}-masque.webp)`;
+      return `<span class="vue"><img src="${src(v[0])}.webp" alt="" loading="lazy" decoding="async"><i style="-webkit-mask-image:${masque};mask-image:${masque};background:${echap(v[1])}"></i></span>`;
+    }
+    if (v === 'non') return `<span class="vue vue-non">${icone('fermer')}</span>`;
+    if (v.startsWith('p:')) return `<span class="vue">${detour(v, { sizes: '160px' })}</span>`;
+    return `<span class="vue"><img src="${src(v.includes('.') ? v : v + '.webp')}" alt="" loading="lazy" decoding="async"></span>`;
+  }
+  /* La photo du plat ; pour le dessert à composer, le dessin de la base dès qu'elle est choisie */
+  const imagePlat = (p, choix, opts) => {
+    const base = choix && choix.base && CHOIX.base.vues[choix.base[0]];
+    return base ? `<img src="assets/img/choix/${base}" alt="" width="160" height="120">` : detour(detourPlat(p), { alt: '', ...opts });
+  };
+  /* Pas de « ? » tout seul à la ligne */
+  const phrase = t => echap(t).replace(/ ([?!:])/g, '\u00a0$1');
+  const tuile = ({ type, name, valeur, nom, image, prix = '' }) =>
+    `<label class="tuile"><input type="${type}" name="${name}" value="${echap(valeur)}">${vue(image)}<b>${echap(nom)}</b>${prix ? `<small class="prix">${prix}</small>` : ''}<span class="coche">${icone('check')}</span></label>`;
+
+  /* Une question = un écran */
+  function question(id) {
     const g = CHOIX[id];
     if (!g) return '';
-    const n = g.nombre || 1;
-    if (g.texte != null) {
-      return `<div class="champ"><label for="${ou}-${id}">${echap(g.titre)} <small>(${g.facultatif ? 'facultatif' : 'obligatoire'})</small></label><input class="saisie" id="${ou}-${id}" name="ch-${id}" placeholder="${echap(g.texte)}" maxlength="60" autocomplete="off"${g.facultatif ? '' : ` required aria-describedby="${ou}-err-${id}"`}>${g.facultatif ? '' : `<p class="erreur" id="${ou}-err-${id}" hidden>Indiquez ${echap(minuscule(g.titre))}.</p>`}</div>`;
-    }
-    const multiple = g.facultatif || n > 1;
-    const aide = g.facultatif ? (g.prix ? `+ ${euros(g.prix)} l’unité` : 'si vous voulez') : (n > 1 ? `${n} au choix` : 'à choisir');
-    const max = g.facultatif ? (g.max || g.liste.length) : n;
-    return `<fieldset class="champ" data-groupe="${id}" data-nombre="${g.facultatif ? 0 : n}" data-max="${max}">
-          <legend>${echap(g.titre)} <span class="etat" data-etat data-aide="${echap(aide)}">${echap(aide)}</span></legend>
-          <div class="options">${g.liste.map(v => {
-            const nom = nomChoix(v), px = typeof v === 'object' ? v.prix : 0;
-            return `<label class="option"><input type="${multiple ? 'checkbox' : 'radio'}" name="ch-${id}" value="${echap(nom)}"><span>${echap(nom)}${px ? ` <small class="prix">+ ${euros(px)}</small>` : ''}</span></label>`;
-          }).join('')}${g.autre ? `<label class="option"><input type="${multiple ? 'checkbox' : 'radio'}" name="ch-${id}" value="Autre"><span>Autre</span></label>` : ''}</div>
-          ${g.autre ? `<input class="saisie saisie-autre" name="ch-${id}-autre" aria-label="${echap(g.titre)} : laquelle ?" placeholder="${echap(g.autre)}" maxlength="40" autocomplete="off" hidden>` : ''}
-          ${g.facultatif ? '' : `<p class="erreur" data-erreur hidden>${n > 1 ? `Choisissez ${n} ${echap((g.etiquette || 'choix').toLowerCase())}.` : `Choisissez ${echap(minuscule(g.titre.replace(/\s*\(.*\)/, '')))}.`}</p>`}
-        </fieldset>`;
+    const n = g.nombre || 1, vues = g.vues || {}, name = 'ch-' + id;
+    const ouiNon = !!g.facultatif && g.liste.length === 1;
+    const type = ouiNon || (!g.facultatif && n === 1) ? 'radio' : 'checkbox';
+    const plus = px => (px ? `+ ${euros(px)}` : '');
+    const aide = g.aide || (n > 1 ? `Touchez ${n} ${minuscule(g.etiquette || 'choix')}.` : g.facultatif && g.prix ? `${plus(g.prix)} chacun.` : '');
+    const seul = g.liste[0];
+    const tuiles = ouiNon
+      ? [tuile({ type, name, valeur: '', nom: 'Non merci', image: 'non' }), tuile({ type, name, valeur: nomChoix(seul), nom: 'Oui', image: vues[nomChoix(seul)], prix: plus(prixUnite(g, nomChoix(seul))) })]
+      : g.liste.map(v => tuile({ type, name, valeur: nomChoix(v), nom: nomChoix(v), image: vues[nomChoix(v)], prix: typeof v === 'object' ? plus(v.prix) : '' }));
+    if (g.autre) tuiles.push(tuile({ type, name, valeur: 'Autre', nom: 'Autre', image: vues.Autre }));
+    return `<fieldset class="etape" data-etape="${id}" data-groupe="${id}" data-nombre="${g.facultatif ? 0 : n}"${ouiNon ? ' data-oui-non' : ''} hidden>
+      <legend tabindex="-1">${phrase(g.question || g.titre)}</legend>
+      ${aide ? `<p class="etape-aide">${echap(aide)}</p>` : ''}
+      <div class="tuiles${ouiNon || g.liste.length === 2 ? ' tuiles-2' : ''}">${tuiles.join('')}</div>
+      ${g.autre ? `<input class="saisie saisie-autre" name="${name}-autre" aria-label="${echap(g.titre)} : laquelle ?" placeholder="${echap(g.autre)}" maxlength="40" autocomplete="off" hidden>` : ''}
+    </fieldset>`;
   }
 
-  /* Ce que le client a coché dans un formulaire (fiche ou dessert à composer) */
+  /* Ce que le client a choisi */
   function lireChoix(form, p) {
-    const val = n => ((form.querySelector(`[name="${n}"]`) || {}).value || '').trim();
-    return Object.fromEntries((p.choix || []).map(id => {
-      const vals = CHOIX[id] && CHOIX[id].texte != null ? [val('ch-' + id)].filter(Boolean)
-        : $$(`input[name="ch-${id}"]:checked`, form).map(c => (c.value === 'Autre' && val(`ch-${id}-autre`) ? val(`ch-${id}-autre`) : c.value));
-      return [id, vals];
-    }).filter(([, v]) => v.length));
-  }
-
-  /* Met à jour chaque groupe : bloque les cases au-delà du nombre permis, note à la main ce qui est choisi */
-  function majGroupes(form) {
-    const milkshake = !!$('input[name="ch-base"][value="Milkshake"]:checked', form);
-    $$('fieldset[data-groupe]', form).forEach(fs => {
-      const autre = $('.saisie-autre', fs), caseAutre = $('input[value="Autre"]', fs);
-      if (autre) autre.hidden = !(caseAutre && caseAutre.checked);
-      const cases = $$('.options input', fs);
-      const max = Number(fs.dataset.max), voulu = Number(fs.dataset.nombre);
-      const interdit = fs.dataset.groupe === 'glace' && milkshake;   // la carte dit : glace « sauf milkshake »
-      if (interdit) cases.forEach(c => { c.checked = false; });
-      const coches = cases.filter(c => c.checked);
-      if (cases[0] && cases[0].type === 'checkbox') cases.forEach(c => { c.disabled = interdit || (!c.checked && coches.length >= max); });
-      if (voulu && coches.length === voulu) marquerGroupe(fs, true);
-      const etat = $('[data-etat]', fs);
-      etat.textContent = interdit ? 'pas avec un milkshake'
-        : !coches.length ? etat.dataset.aide
-        : cases.length === 1 ? 'oui'
-        : coches.map(c => c.value).join(', ') + (voulu > coches.length ? ` (encore ${voulu - coches.length})` : '');
-      etat.classList.toggle('choisi', coches.length > 0);
-    });
-  }
-  const groupeComplet = fs => { const n = Number(fs.dataset.nombre); return !n || $$('.options input:checked', fs).length === n; };
-  const premierManque = form => $$('fieldset[data-groupe]', form).find(fs => !groupeComplet(fs));
-  function marquerGroupe(fs, valide) {
-    const msg = $('[data-erreur]', fs);
-    if (msg) msg.hidden = valide;
-    fs.classList.toggle('invalide', !valide);
-    return valide;
+    const autre = id => ((form.querySelector(`[name="ch-${id}-autre"]`) || {}).value || '').trim();
+    return Object.fromEntries((p.choix || []).map(id =>
+      [id, $$(`input[name="ch-${id}"]:checked`, form).map(c => (c.value === 'Autre' && autre(id) ? autre(id) : c.value)).filter(Boolean)]
+    ).filter(([, v]) => v.length));
   }
   const allerA = (el, block = 'center') => el.scrollIntoView({ behavior: mouvementReduit ? 'auto' : 'smooth', block });
 
   /* ---------- La carte : rayons à gauche, plats au milieu ---------- */
   let recherche = '';
-  function rendreRail() {
+  function rendreRayons() {
+    /* La vitrine : tous les rayons en images, d'un seul coup d'œil */
+    $('[data-vitrine]').insertAdjacentHTML('afterbegin', T.categories.map(c =>
+      `<a class="rayon-tuile fond-${c.fond || 'ardoise'}" href="#rayon-${c.id}">${detour(c.photo, { alt: '', sizes: '(min-width: 700px) 180px, 110px' })}<span>${echap(c.nom)}</span></a>`).join(''));
     $('[data-rail]').innerHTML = T.categories.map(c =>
       `<a href="#rayon-${c.id}" data-rayon="${c.id}">${detour(c.photo, { alt: '', sizes: '56px' })}<span>${echap(c.nom)}</span></a>`).join('');
   }
@@ -203,21 +200,25 @@
     const prix = euros(prixDe(p));
     return `<article class="plat">
       <div class="plat-texte">
-        <h4><button class="plat-nom" type="button" data-plat="${p.id}">${echap(p.nom)}</button></h4>
+        <h4><button class="plat-nom" type="button" data-plat="${p.id}">${echap(nomAffiche(p))}</button></h4>
         ${badges(p)}
         <p>${echap(p.desc || catParId[p.cat].accroche)}</p>
         ${p.menu ? `<p class="plat-menu">En menu : <span class="prix">${euros(prixDe(p, 'menu'))}</span></p>` : ''}
         <p class="deja script" data-deja="${p.id}" hidden></p>
       </div>
-      <div class="plat-photo">${detour(detourPlat(p), { alt: '', sizes: '(min-width: 1024px) 128px, 92px' })}</div>
-      <button class="pastille" type="button" ${ajoutDirect(p) ? `data-ajout-direct="${p.id}"` : `data-plat="${p.id}"`} aria-label="Ajouter ${echap(p.nom)}, ${prix}"><span class="prix">${prix}</span>${icone('plus')}</button>
+      <div class="plat-photo">${detour(detourPlat(p), { alt: '', sizes: '(min-width: 1024px) 150px, 112px' })}</div>
+      <div class="plat-bas"><span class="etiquette-prix prix">${prix}</span><div class="plat-action"${ajoutDirect(p) ? ` data-action="${p.id}"` : ''}>${ajoutDirect(p) ? boutonDirect(p, 0) : `<button class="choisir" type="button" data-plat="${p.id}" aria-label="Choisir : ${echap(nomAffiche(p))}, ${prix}">Choisir</button>`}</div></div>
     </article>`;
   }
+  /* Plat sans question : « Ajouter », puis le compteur prend sa place */
+  const boutonDirect = (p, n) => (n
+    ? `<div class="quantite" role="group" aria-label="Quantité de ${echap(p.nom)}"><button type="button" data-direct="${p.id}" data-delta="-1" aria-label="Retirer un ${echap(p.nom)}">−</button><output>${n}</output><button type="button" data-direct="${p.id}" data-delta="1" aria-label="Ajouter un ${echap(p.nom)}">+</button></div>`
+    : `<button class="choisir" type="button" data-ajout-direct="${p.id}" aria-label="Ajouter : ${echap(p.nom)}, ${euros(prixDe(p))}">Ajouter</button>`);
 
   function rendreCarte() {
     const zone = $('[data-carte]');
     if (recherche) {
-      const liste = T.produits.filter(p => norm(p.nom + ' ' + p.desc + ' ' + catParId[p.cat].nom).includes(recherche));
+      const liste = T.produits.filter(p => norm(p.nom + ' ' + (p.affiche || '') + ' ' + p.desc + ' ' + catParId[p.cat].nom).includes(recherche));
       zone.innerHTML = `<div class="resultats" role="status">${liste.length ? `${liste.length} plat${liste.length > 1 ? 's' : ''} pour « ${echap($('[data-recherche]').value.trim())} »` : `Aucun plat pour « ${echap($('[data-recherche]').value.trim())} ». Essayez « poulet » ou « tacos ».`} <button class="lien" type="button" data-effacer-recherche>Revoir toute la carte</button></div>
         <div class="plats">${liste.map(lignePlat).join('')}</div>`;
     } else {
@@ -252,11 +253,21 @@
     });
   }
 
-  /* « 2 dans votre commande », écrit à la main sous le plat */
+  /* « 2 dans votre commande », écrit à la main sous le plat ; compteur sur les plats sans question */
+  let dernierDirect = '';
   function majDeja() {
     const nb = {};
     panier.forEach(l => { nb[l.id] = (nb[l.id] || 0) + l.qte; });
-    $$('[data-deja]').forEach(el => { const n = nb[el.dataset.deja] || 0; el.hidden = !n; el.textContent = n ? `${n} dans votre commande` : ''; });
+    $$('[data-deja]').forEach(el => { const n = ajoutDirect(parId[el.dataset.deja]) ? 0 : nb[el.dataset.deja] || 0; el.hidden = !n; el.textContent = n ? `${n} dans votre commande` : ''; });
+    $$('[data-action]').forEach(el => {
+      const n = nb[el.dataset.action] || 0;
+      if (Number(el.dataset.n || 0) === n) return;
+      const actif = el.contains(document.activeElement) && document.activeElement.dataset.delta;
+      el.dataset.n = n;
+      el.innerHTML = boutonDirect(parId[el.dataset.action], n);
+      if (el.isConnected && dernierDirect === el.dataset.action) ($(`[data-delta="${actif || 1}"]`, el) || $('button', el)).focus({ preventScroll: true });
+    });
+    dernierDirect = '';
   }
 
   function effacerRecherche() { recherche = ''; $('[data-recherche]').value = ''; rendreCarte(); }
@@ -265,73 +276,43 @@
     let minuteur;
     champ.addEventListener('input', () => {
       clearTimeout(minuteur);
-      minuteur = setTimeout(() => { recherche = norm(champ.value.trim()); rendreCarte(); }, 120);
+      minuteur = setTimeout(() => {
+        recherche = norm(champ.value.trim());
+        rendreCarte();
+        if (recherche && champ.getBoundingClientRect().top > innerHeight * .3) allerA(champ.closest('.recherche'), 'start');
+      }, 120);
     });
     /* Un rayon choisi pendant une recherche : on remet d'abord toute la carte, puis le lien y descend */
-    $('[data-rail]').addEventListener('click', e => { if (e.target.closest('[data-rayon]') && recherche) effacerRecherche(); });
+    document.addEventListener('click', e => { if (recherche && e.target.closest('a[href^="#rayon-"]')) effacerRecherche(); });
     $('[data-carte]').addEventListener('click', e => {
       if (e.target.closest('[data-effacer-recherche]')) { effacerRecherche(); return champ.focus({ preventScroll: true }); }
       const d = e.target.closest('[data-ajout-direct]');
       if (d) {
         const p = parId[d.dataset.ajoutDirect];
+        dernierDirect = p.id;
         ajouterAuPanier(p.id, { ...ligneVide });
-        toast(`${p.nom} ajouté`, { panier: true });
+        return toast(`${p.nom} : ajouté`);
+      }
+      const q = e.target.closest('[data-direct]');
+      if (q) {
+        const id = q.dataset.direct, i = panier.findIndex(l => l.id === id);
+        dernierDirect = id;
+        if (Number(q.dataset.delta) > 0) return ajouterAuPanier(id, { ...ligneVide });
+        if (i > -1) { panier[i].qte--; if (panier[i].qte <= 0) panier.splice(i, 1); }
+        sauver();
       }
     });
     let raf = 0;
     window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; majRayonActif(); }); }, { passive: true });
   }
 
-  /* ---------- Menu Jumeaux : les flèches font défiler les sandwichs et les burgers ---------- */
-  function brancherDuo() {
-    const reglage = T.menuJumeaux, zone = $('[data-duo]');
-    if (!zone || !reglage || !parId[reglage.produit]) { if (zone) zone.hidden = true; return; }
-    const plats = T.produits.filter(p => p.cat === 'burgers' || p.cat === 'sandwichs');
-    let i = Math.max(0, plats.findIndex(p => p.id === reglage.depart));
-    const montrer = sens => {
-      const p = plats[i];
-      $('[data-duo-photo]').innerHTML = detour(detourPlat(p), { alt: '', sizes: '(min-width: 1024px) 340px, 42vw' });
-      if (sens) $('[data-duo-photo] img').classList.add(sens > 0 ? 'vient-droite' : 'vient-gauche');
-      $('[data-duo-nom]').textContent = p.nom;
-    };
-    const avancer = pas => { i = (i + pas + plats.length) % plats.length; montrer(pas); };
-    zone.addEventListener('click', e => {
-      const b = e.target.closest('[data-duo-pas]');
-      if (b) return avancer(Number(b.dataset.duoPas));
-      if (e.target.closest('[data-duo-prendre]')) ouvrirFiche(reglage.produit, 'seul', { jumeaux: [plats[i].nom] });
-    });
-    // glisser du doigt sur la photo
-    let x0 = null;
-    const photo = $('.duo-choix');
-    photo.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
-    photo.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) avancer(dx < 0 ? 1 : -1); });
-    montrer(0);
-  }
-
-  /* ---------- Dessert à composer ---------- */
-  function brancherComposer() {
-    const form = $('[data-composer]'), p = parId['base-chantilly'];
-    if (!form || !p) return;
-    $('[data-composer-choix]').innerHTML = p.choix.map(id => blocChoix(id, 'c')).join('');
-    const enumere = l => (l.length > 1 ? l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1] : l[0]);
-    const maj = () => {
-      majGroupes(form);
-      const c = lireChoix(form, p);
-      const extras = [...(c.nappage || []), ...(c.glace || []).map(v => 'glace ' + v.toLowerCase()), ...(c.gourmandise || []), ...(c.fruits || []).map(minuscule)];
-      $('[data-composer-phrase]').textContent = c.base ? `${c.base[0]} et sa chantilly${extras.length ? ', avec ' + enumere(extras) : ''}` : 'Commencez par la base.';
-      $('[data-composer-total]').textContent = euros(prixDe(p) + prixChoix(p, c));
-      $('[data-composer-bouton]').textContent = c.base ? 'Ajouter ce dessert' : 'Choisir ma base';
-    };
-    form.addEventListener('change', maj);
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-      const manque = premierManque(form);
-      if (manque) { marquerGroupe(manque, false); allerA(manque); return $('input', manque).focus({ preventScroll: true }); }
-      ajouterAuPanier(p.id, { ...ligneVide, choix: lireChoix(form, p) });
-      toast('Votre dessert est ajouté', { panier: true });
-      form.reset(); maj();
-    });
-    maj();
+  /* ---------- Dessert à composer : on touche une base, les questions suivent ---------- */
+  function rendreDesserts() {
+    const zone = $('[data-bases]'), p = parId['base-chantilly'];
+    if (!zone || !p) return;
+    const g = CHOIX.base;
+    zone.innerHTML = g.liste.map(b => `<button class="tuile" type="button" data-base="${echap(b)}">${vue((g.vues || {})[b])}<b>${echap(b)}</b></button>`).join('');
+    zone.addEventListener('click', e => { const b = e.target.closest('[data-base]'); if (b) ouvrirFiche(p.id, '', { base: [b.dataset.base] }); });
   }
 
   /* ---------- Horaires et prix affichés ---------- */
@@ -353,127 +334,218 @@
     $$('[data-prix-de]').forEach(el => { const p = parId[el.dataset.prixDe]; if (p) el.textContent = euros(prixDe(p, el.dataset.formulePrix)); });
   }
 
-  /* ---------- Fiche produit ---------- */
+  /* ---------- Choisir un plat : une question par écran, puis « C'est bien ça ? » ---------- */
   const fiche = $('#fiche');
   const ficheForm = $('[data-fiche-form]');
   let ficheProduit = null;
+  let etape = 0;            // la question affichée
+  let depuisFin = false;    // vrai quand on revient changer un choix depuis le dernier écran
+  let auDoigt = false;      // au doigt ou à la souris, un choix terminé amène tout seul à la suite ; au clavier, non
 
   function ouvrirFiche(id, formule, dejaChoisi) {
     const p = parId[id]; if (!p) return;
     ficheProduit = p;
-    const enMenu = !!p.menu && formule === 'menu';
     const sucre = p.cat === 'desserts' || p.cat === 'boissons'; // pas de « sans oignons » pour un dessert ou une boisson
+    const photo = p.photo || catParId[p.cat].photo;
+    const prixFormule = f => euros(prixDe(p, f));
     ficheForm.innerHTML = `
       <div class="fiche-tete fond-${p.rose ? 'rose' : catParId[p.cat].fond || 'ardoise'}">
-        <h2 id="fiche-titre"><span class="use">${echap(p.nom)}</span></h2>
-        ${badges(p)}
-        ${p.desc ? `<p>${echap(p.desc)}</p>` : ''}
-        ${detour(detourPlat(p), { alt: '', lazy: false, sizes: '(min-width: 900px) 330px, 180px' })}
+        <div class="fiche-photo" data-fiche-photo></div>
+        <div class="fiche-nom">
+          <h2 id="fiche-titre"><span class="use" data-fiche-nom></span></h2>
+          ${badges(p)}
+          ${p.desc ? `<p class="fiche-desc" data-fiche-desc>${echap(p.desc)}</p>` : ''}
+          <p class="prix" data-fiche-prix></p>
+        </div>
         <button class="fermer" type="button" data-fermer-fiche aria-label="Fermer">${icone('fermer')}</button>
       </div>
-      <div class="fiche-corps" data-fiche-corps tabindex="-1">
-        ${p.menu ? `<fieldset class="champ">
-          <legend>Seul ou en menu</legend>
-          <div class="options">
-            <label class="option"><input type="radio" name="formule" value="seul"${enMenu ? '' : ' checked'}><span>${F.seul} <small class="prix">${euros(prixDe(p))}</small></span></label>
-            <label class="option"><input type="radio" name="formule" value="menu"${enMenu ? ' checked' : ''}><span>${F.menu} <small class="prix">${euros(prixDe(p, 'menu'))}</small></span></label>
+      <div class="avance" data-avance aria-hidden="true"></div>
+      <div class="fiche-corps" data-fiche-corps>
+        ${p.menu ? `<fieldset class="etape" data-etape="formule" data-nombre="1" hidden>
+          <legend tabindex="-1">Seul ou en menu ?</legend>
+          <div class="tuiles tuiles-2">${tuile({ type: 'radio', name: 'formule', valeur: 'seul', nom: F.seul, image: photo, prix: prixFormule('seul') })}${tuile({ type: 'radio', name: 'formule', valeur: 'menu', nom: F.menu, image: photo, prix: prixFormule('menu') })}</div>
+        </fieldset>` : ''}
+        ${(p.choix || []).map(question).join('')}
+        <section class="etape" data-etape="fin" aria-labelledby="fin-titre" hidden>
+          <h3 id="fin-titre" tabindex="-1">C’est bien ça ?</h3>
+          <ul class="bilan" data-bilan></ul>
+          <div class="combien"><b id="combien">Combien ?</b>
+            <div class="quantite" role="group" aria-labelledby="combien">
+              <button type="button" data-qte="-1" aria-label="Retirer un">−</button>
+              <output name="qte" aria-live="polite">1</output>
+              <button type="button" data-qte="1" aria-label="Ajouter un">+</button>
+            </div>
           </div>
-        </fieldset>
-        ${T.boissonsMenu.length ? `<fieldset class="champ" data-bloc-boisson hidden>
-          <legend>Boisson du menu</legend>
-          <div class="options">${T.boissonsMenu.map((b, i) => `<label class="option"><input type="radio" name="boisson" value="${echap(b)}"${i === 0 ? ' checked' : ''}><span>${echap(b)}</span></label>`).join('')}</div>
-        </fieldset>` : ''}` : ''}
-        ${(p.choix || []).map(id => blocChoix(id)).join('')}
-        ${p.base ? `<div class="champ"><label for="f-base">Base de la pizza <small>(obligatoire)</small></label><input class="saisie" id="f-base" name="base" placeholder="Ex. tomate ou crème fraîche" maxlength="60" required aria-describedby="err-base"><p class="erreur" id="err-base" hidden>Indiquez la base de votre pizza.</p></div>` : ''}
-        <div class="champ"><label for="f-note">Une précision ? <small>${sucre ? '(facultatif)' : '(sans oignons, bien cuit…)'}</small></label><textarea class="saisie" id="f-note" name="note" rows="2" maxlength="160"></textarea></div>
+          <button class="lien" type="button" data-deplier="note">Ajouter une précision${sucre ? '' : ' (sans oignons…)'}</button>
+          <div class="champ" data-pli="note" hidden><label for="f-note">Votre précision</label><textarea class="saisie" id="f-note" name="note" rows="2" maxlength="160"></textarea></div>
+        </section>
       </div>
       <div class="fiche-pied">
-        <div class="quantite" role="group" aria-label="Quantité">
-          <button type="button" data-qte="-1" aria-label="Retirer un">−</button>
-          <output name="qte" aria-live="polite">1</output>
-          <button type="button" data-qte="1" aria-label="Ajouter un">+</button>
-        </div>
-        <button class="btn btn-jaune" type="submit"><span data-fiche-bouton>Ajouter</span><span class="prix" data-fiche-total></span></button>
+        <button class="btn btn-retour" type="button" data-reculer>${icone('gauche')}Retour</button>
+        <p class="attente" data-attente aria-live="polite"></p>
+        <button class="btn btn-jaune" type="submit" data-suite><span data-suite-texte></span><span class="prix" data-suite-prix></span></button>
       </div>`;
+    if (p.menu && formule) $(`input[name="formule"][value="${formule}"]`, ficheForm).checked = true;
     Object.entries(dejaChoisi || {}).forEach(([groupe, vals]) => vals.forEach(v => {
       const c = $$(`input[name="ch-${groupe}"]`, ficheForm).find(x => x.value === v);
       if (c) c.checked = true;
     }));
-    majFiche();
+    depuisFin = false;
+    const l = etapes(), debut = l.findIndex(e => !repondu(e) || (!coches(e).length && e.dataset.etape !== 'fin'));
+    montrerEtape(debut < 0 ? 0 : debut, false);
     ouvrirDialog(fiche);
-    $('[data-fiche-corps]', ficheForm).scrollTop = 0;
+    titreEtape().focus({ preventScroll: true });
+  }
+
+  const coches = e => $$('.tuiles input:checked', e);
+  const milkshake = () => !!$('input[name="ch-base"][value="Milkshake"]:checked', ficheForm);
+  /* La carte dit : glace « sauf milkshake ». La question ne se pose donc pas */
+  const etapes = () => $$('[data-etape]', ficheForm).filter(e => !(e.dataset.etape === 'glace' && milkshake()));
+  const repondu = e => {
+    if (e.dataset.etape === 'fin') return true;
+    if (e.hasAttribute('data-oui-non')) return coches(e).length > 0;
+    const n = Number(e.dataset.nombre);
+    return !n || coches(e).length === n;
+  };
+  const etapeCourante = () => etapes()[etape];
+  const titreEtape = () => $('legend, h3', etapeCourante());
+
+  function montrerEtape(i, focus = true) {
+    const l = etapes();
+    etape = Math.max(0, Math.min(i, l.length - 1));
+    const e = l[etape];
+    $$('[data-etape]', ficheForm).forEach(x => { x.hidden = x !== e; });
+    if (e.dataset.etape === 'fin') { depuisFin = false; rendreBilan(); }
+    majFiche();
+    const corps = $('[data-fiche-corps]', ficheForm);
+    corps.scrollTop = 0;
+    /* Un double appui ne doit pas répondre à la question suivante */
+    corps.classList.add('pause');
+    setTimeout(() => corps.classList.remove('pause'), 250);
+    if (focus) titreEtape().focus({ preventScroll: true });
+    /* Les images de la question suivante se chargent pendant qu'on lit celle-ci */
+    if (l[etape + 1]) $$('img', l[etape + 1]).forEach(img => { img.loading = 'eager'; });
+  }
+  const avancer = () => montrerEtape(depuisFin ? etapes().length - 1 : etape + 1);
+
+  /* Dernier écran : ce qui a été choisi, avec « Changer » */
+  function rendreBilan() {
+    const o = lireFiche(), p = ficheProduit;
+    const lignes = [];
+    if (p.menu) lignes.push(['formule', 'Formule', o.formule === 'menu' ? F.menu : F.seul, '']);
+    etapes().forEach(e => {
+      const g = CHOIX[e.dataset.groupe];
+      if (!g) return;
+      const vals = o.choix[e.dataset.groupe];
+      const prem = coches(e)[0];
+      lignes.push([e.dataset.etape, g.etiquette || g.titre, vals ? vals.join(', ') : 'Sans', vals ? vue((g.vues || {})[prem.value]) : '']);
+    });
+    $('[data-bilan]', ficheForm).innerHTML = lignes.map(([id, nom, val, img]) =>
+      `<li>${img || '<span class="vue"></span>'}<span><small>${echap(nom)}</small><b>${echap(val)}</b></span><button class="lien" type="button" data-changer="${id}" aria-label="Changer : ${echap(nom)}">Changer</button></li>`).join('');
   }
 
   function lireFiche() {
     const f = ficheForm;
-    const formule = (f.querySelector('input[name="formule"]:checked') || {}).value || 'seul';
-    const val = n => ((f.querySelector(`[name="${n}"]`) || {}).value || '').trim();
     return {
-      formule,
-      boisson: formule === 'menu' ? (f.querySelector('input[name="boisson"]:checked') || {}).value || '' : '',
-      base: val('base'), viandes: val('viandes'), note: val('note'),
+      formule: (f.querySelector('input[name="formule"]:checked') || {}).value || 'seul',
+      boisson: '', base: '', viandes: '', note: f.note.value.trim(),
       choix: lireChoix(f, ficheProduit),
-      qte: Number(f.querySelector('output[name="qte"]').textContent) || 1,
+      qte: Number($('output[name="qte"]', f).textContent) || 1,
     };
   }
 
   function majFiche() {
-    majGroupes(ficheForm);
+    if (milkshake()) $$('input[name="ch-glace"]', ficheForm).forEach(c => { c.checked = false; });
+    const e = etapeCourante(), l = etapes(), fin = e.dataset.etape === 'fin';
+    const autre = $('.saisie-autre', e);
+    if (autre) autre.hidden = !$('input[value="Autre"]', e).checked;
     const o = lireFiche();
-    const bloc = $('[data-bloc-boisson]', ficheForm);
-    if (bloc) bloc.hidden = o.formule !== 'menu';
-    $('[data-fiche-total]', ficheForm).textContent = euros((prixDe(ficheProduit, o.formule) + prixChoix(ficheProduit, o.choix)) * o.qte);
-    /* Le bouton dit ce qu'il reste à choisir, puis « Ajouter » */
-    const manque = premierManque(ficheForm);
-    $('[data-fiche-bouton]', ficheForm).textContent = manque ? `Choisir ${minuscule(CHOIX[manque.dataset.groupe].titre.replace(/\s*\(.*\)/, ''))}` : 'Ajouter';
+    const unite = arrondi(prixDe(ficheProduit, o.formule) + prixChoix(ficheProduit, o.choix));
+    $('[data-fiche-nom]', ficheForm).textContent = nomAffiche(ficheProduit, o.choix);
+    $('[data-fiche-prix]', ficheForm).textContent = euros(unite);
+    const base = (o.choix.base || [''])[0], photo = $('[data-fiche-photo]', ficheForm);
+    if (photo.dataset.base !== base) {
+      photo.dataset.base = base;
+      photo.innerHTML = imagePlat(ficheProduit, o.choix, { lazy: false, sizes: '(min-width: 1024px) 330px, 90px' });
+      if (base) $('[data-fiche-desc]', ficheForm).hidden = true;
+    }
+    $('[data-avance]', ficheForm).innerHTML = l.map((x, i) => `<i${i <= etape ? ' class="fait"' : ''}></i>`).join('');
+    /* En bas : soit ce qu'il reste à faire, soit le bouton jaune */
+    const pret = repondu(e), n = Number(e.dataset.nombre), nb = coches(e).length;
+    const attente = $('[data-attente]', ficheForm);
+    $('[data-suite]', ficheForm).hidden = !pret;
+    attente.hidden = pret;
+    attente.textContent = pret ? '' : e.hasAttribute('data-oui-non') ? 'Touchez oui ou non' : n > 1 ? `Encore ${n - nb} à choisir` : 'Touchez votre choix';
+    $('[data-suite-texte]', ficheForm).textContent = fin ? 'Ajouter' : !n && !nb ? 'Non merci' : 'Continuer';
+    $('[data-suite-prix]', ficheForm).textContent = fin ? euros(arrondi(unite * o.qte)) : '';
     $('[data-qte="-1"]', ficheForm).disabled = o.qte <= 1;
   }
 
-  let auDoigt = false;
   ficheForm.addEventListener('pointerdown', () => { auDoigt = true; });
   ficheForm.addEventListener('keydown', () => { auDoigt = false; });
   ficheForm.addEventListener('change', e => {
-    const fs = e.target.closest('fieldset[data-groupe]');
-    const avant = fs && fs.dataset.fait;
-    majFiche();
-    /* Comme sur une borne : un choix terminé amène au suivant (au doigt ou à la souris, la première fois seulement) */
-    if (fs && Number(fs.dataset.nombre) && groupeComplet(fs) && !avant) {
-      fs.dataset.fait = '1';
-      const suivant = fs.nextElementSibling;
-      if (auDoigt && suivant && premierManque(ficheForm)) setTimeout(() => allerA(suivant, 'start'), 180);
+    const fs = e.target.closest('fieldset[data-etape]');
+    if (!fs) return;
+    /* « 2 viandes » : en toucher une troisième remplace la première */
+    const n = Number(fs.dataset.nombre);
+    if (n > 1) {
+      const ordre = (fs.ordre || []).filter(c => c.checked && c !== e.target);
+      if (e.target.checked) ordre.push(e.target);
+      while (ordre.length > n) ordre.shift().checked = false;
+      fs.ordre = ordre;
     }
+    majFiche();
+    if (e.target.value === 'Autre' && e.target.checked) $('.saisie-autre', fs).focus();
   });
   ficheForm.addEventListener('click', e => {
-    const b = e.target.closest('[data-qte]');
-    if (b) {
-      const out = $('output[name="qte"]', ficheForm);
-      out.textContent = Math.min(20, Math.max(1, Number(out.textContent) + Number(b.dataset.qte)));
-      majFiche();
+    /* Un choix terminé amène à la question suivante */
+    if (e.target.matches('.tuiles input') && auDoigt) {
+      const fs = e.target.closest('[data-etape]');
+      setTimeout(() => {
+        if (!fiche.open || fs !== etapeCourante() || !repondu(fs)) return;
+        if (e.target.type === 'checkbox' && !(Number(fs.dataset.nombre) > 1)) return;   // plusieurs suppléments possibles : on attend « Continuer »
+        if (e.target.value === 'Autre') return;
+        avancer();
+      }, mouvementReduit ? 120 : 280);
+      return;
     }
+    const q = e.target.closest('[data-qte]');
+    if (q) {
+      const out = $('output[name="qte"]', ficheForm);
+      out.textContent = Math.min(20, Math.max(1, Number(out.textContent) + Number(q.dataset.qte)));
+      return majFiche();
+    }
+    const c = e.target.closest('[data-changer]');
+    if (c) { montrerEtape(etapes().findIndex(x => x.dataset.etape === c.dataset.changer)); depuisFin = true; return; }
+    if (e.target.closest('[data-reculer]')) return etape ? montrerEtape(depuisFin ? etapes().length - 1 : etape - 1) : fermerDialog(fiche);
     if (e.target.closest('[data-fermer-fiche]')) fermerDialog(fiche);
   });
+  /* « Ajouter une précision », « Ajouter un mot » : le champ n'apparaît que si on le demande */
+  function deplier(e, dans) {
+    const b = e.target.closest('[data-deplier]');
+    if (!b) return false;
+    const pli = $(`[data-pli="${b.dataset.deplier}"]`, dans);
+    b.hidden = true; pli.hidden = false;
+    $('input, textarea', pli).focus();
+    return true;
+  }
+  ficheForm.addEventListener('click', e => { deplier(e, ficheForm); });
+
   /* Affiche ou efface l'erreur d'un champ ; renvoie true si le champ est valide */
   function verifierChamp(champ, valide) {
-    if (!champ) return true;
     const msg = document.getElementById(champ.getAttribute('aria-describedby'));
     if (valide) champ.removeAttribute('aria-invalid'); else champ.setAttribute('aria-invalid', 'true');
     if (msg) msg.hidden = valide;
     return valide;
   }
-  ficheForm.addEventListener('input', e => {
-    if (e.target.matches('[required]') && e.target.value.trim()) verifierChamp(e.target, true);
-  });
 
   ficheForm.addEventListener('submit', e => {
     e.preventDefault();
-    const champVide = $$('[required]', ficheForm).filter(c => !verifierChamp(c, c.value.trim().length > 0))[0];
-    const manque = premierManque(ficheForm);
-    if (manque) { marquerGroupe(manque, false); allerA(manque, 'start'); return $('input', manque).focus({ preventScroll: true }); }
-    if (champVide) return champVide.focus();
+    if (etapeCourante().dataset.etape !== 'fin') { if (repondu(etapeCourante())) avancer(); return; }
     const o = lireFiche();
     ajouterAuPanier(ficheProduit.id, o);
     fermerDialog(fiche);
-    toast(`${o.qte > 1 ? o.qte + ' × ' : ''}${ficheProduit.nom}${o.formule === 'menu' ? ' ' + F.court : ''} ajouté`, { panier: true });
+    toast(`${o.qte > 1 ? o.qte + ' × ' : ''}${nomAffiche(ficheProduit, o.choix)} : ajouté`);
   });
 
   /* ---------- Fenêtres ---------- */
@@ -500,6 +572,7 @@
   let commandeEnvoyee = false;
   let dernierRecap = { retrait: '', texte: '' };
   let panierOuvertA = Date.now();
+  let ecran = 'liste';      // la commande se passe en trois écrans : liste, heure, prenom
 
   const cleLigne = (id, o) => [id, o.formule, o.boisson, o.base, o.viandes, JSON.stringify(o.choix || {}), o.note].join('|');
   const ligneVide = { formule: 'seul', boisson: '', base: '', viandes: '', choix: {}, note: '', qte: 1 };
@@ -526,7 +599,7 @@
       el.classList.toggle('zero', n === 0);
     });
     majDeja();
-    $$('[data-total-nav]').forEach(el => { el.textContent = n > 0 ? euros(totalPanier()) : 'Panier'; });
+    $$('[data-total-nav]').forEach(el => { el.textContent = n > 0 ? euros(totalPanier()) : ''; });
     document.body.classList.toggle('panier-plein', n > 0);
   }
 
@@ -534,7 +607,7 @@
     const d = [];
     const p = parId[l.id];
     if (l.formule === 'menu') d.push(`${F.menu}${l.boisson ? ' · ' + l.boisson : ''}`);
-    else if (p.menu && T.boissonsMenu.length === 0) d.push(F.seul);
+    else if (p.menu) d.push(F.seul);
     (p.choix || []).forEach(id => {
       const g = CHOIX[id], vals = (l.choix || {})[id];
       if (g && vals && vals.length) d.push(`${g.etiquette || g.titre} : ${vals.join(', ')}`);
@@ -549,18 +622,16 @@
 
   function lignePanier(l, i) {
     const p = parId[l.id];
+    const nom = echap(nomAffiche(p, l.choix));
     return `<li class="ligne">
-      <div class="ligne-texte"><div class="ligne-nom">${echap(p.nom)}</div>${detailLigne(l).map(t => `<div class="ligne-detail">${echap(t)}</div>`).join('')}</div>
+      <div class="ligne-photo">${imagePlat(p, l.choix, { sizes: '72px' })}</div>
+      <div class="ligne-texte"><div class="ligne-nom">${nom}</div>${detailLigne(l).map(t => `<div class="ligne-detail">${echap(t)}</div>`).join('')}</div>
       <div class="ligne-prix prix">${euros(prixLigne(l))}</div>
-      <div class="ligne-actions">
-        <div class="quantite petite" role="group" aria-label="Quantité de ${echap(p.nom)}">
-          <button type="button" data-ligne-qte="${i}" data-delta="-1" aria-label="Retirer un ${echap(p.nom)}">−</button>
-          <output>${l.qte}</output>
-          <button type="button" data-ligne-qte="${i}" data-delta="1" aria-label="Ajouter un ${echap(p.nom)}">+</button>
-        </div>
-        <button class="lien" type="button" data-ligne-suppr="${i}" aria-label="Supprimer ${echap(p.nom)}">Supprimer</button>
+      <div class="quantite" role="group" aria-label="Quantité : ${nom}">
+        <button type="button" data-ligne-qte="${i}" data-delta="-1" aria-label="${l.qte > 1 ? 'Retirer un' : 'Supprimer'} ${nom}">${l.qte > 1 ? '−' : icone('corbeille')}</button>
+        <output>${l.qte}</output>
+        <button type="button" data-ligne-qte="${i}" data-delta="1" aria-label="Ajouter un ${nom}">+</button>
       </div>
-      ${propositionMenu(l, i)}
     </li>`;
   }
 
@@ -571,85 +642,118 @@
     t.innerHTML = `<h3><span class="use">Ma commande</span></h3>${panier.length ? `
       <ul class="lignes">${panier.map(lignePanier).join('')}</ul>
       <div class="total"><span>Total</span><strong class="prix">${euros(totalPanier())}</strong></div>
-      <button class="btn btn-jaune btn-plein" type="button" data-ouvrir-panier>Choisir l’heure et commander</button>`
+      <button class="btn btn-jaune btn-plein" type="button" data-ouvrir-panier="${apercu ? 'liste' : 'heure'}">Commander</button>`
       : `<p class="script">Elle s’écrit ici, plat après plat.</p>`}`;
+  }
+
+  /* L'heure en clair : « le plus vite possible, vers 18h55 » */
+  const heureEnClair = r => { const m = /^Dès que possible \((vers [^)]+)\)$/.exec(r); return m ? `le plus vite possible, ${m[1]}` : r.charAt(0).toLowerCase() + r.slice(1); };
+  /* Le temps passe : « dès que possible (vers 18h55) » devient « (vers 19h00) » ; un créneau dépassé est à choisir de nouveau */
+  function retraitChoisi() {
+    const options = creneauxRetrait();
+    if (options.includes(brouillon.retrait)) return brouillon.retrait;
+    if (/^Dès que possible/.test(brouillon.retrait) && /^Dès que possible/.test(options[0])) return (brouillon.retrait = options[0]);
+    return '';
   }
 
   function rendrePanier() {
     const corps = $('[data-panier-corps]'), pied = $('[data-panier-pied]');
-    if (commandeEnvoyee && !parWhatsApp) {
-      corps.innerHTML = `<div class="envoye">
-        <strong>Appelez-nous pour la passer</strong>
+    const rappelTel = R.telephone ? `<a href="tel:${R.telephoneIntl}">${R.telephone}</a>` : '';
+    const segments = n => `<div class="avance" aria-hidden="true">${[1, 2, 3].map(i => `<i${i <= n ? ' class="fait"' : ''}></i>`).join('')}</div>`;
+    if (!panier.length) ecran = 'liste';
+
+    if (commandeEnvoyee) {
+      corps.innerHTML = parWhatsApp ? `<div class="envoye">
+        <h3 tabindex="-1">Plus qu’un geste</h3>
+        <p>Dans WhatsApp, votre message est déjà écrit. Touchez le rond vert :</p>
+        <span class="rond-vert">${icone('envoyer')}</span>
+        <p>${rappelTel ? `WhatsApp ne s’est pas ouvert ? Appelez le ${rappelTel}.` : 'WhatsApp ne s’est pas ouvert ? Revenez à votre commande et recommencez.'}</p>
+      </div>` : `<div class="envoye">
+        <h3 tabindex="-1">Appelez-nous pour la passer</h3>
         <p>Votre commande est prête. Appelez le <b>${R.telephone}</b> et lisez-la : on la prépare pour <b>${echap(dernierRecap.retrait)}</b>.</p>
         <a class="btn btn-jaune btn-plein" href="tel:${R.telephoneIntl}">${icone('tel')}Appeler le ${R.telephone}</a>
         <div class="recap" aria-label="Votre commande">${echap(dernierRecap.texte)}</div>
       </div>`;
       corps.scrollTop = 0;
-      pied.innerHTML = `<button class="btn btn-jaune btn-plein" type="button" data-vider>C’est commandé, vider le panier</button>
-        <button class="lien" type="button" data-retour >Revenir à ma commande</button>`;
+      pied.innerHTML = `<button class="btn btn-jaune btn-plein" type="button" data-vider>${parWhatsApp ? 'C’est envoyé' : 'C’est commandé'}</button>
+        <button class="lien" type="button" data-retour>Revenir à ma commande</button>`;
       return;
     }
-    if (commandeEnvoyee) {
-      corps.innerHTML = `<div class="envoye">
-        <strong>Plus qu’une étape</strong>
-        <p>WhatsApp s’est ouvert avec votre commande déjà écrite. Appuyez sur <b>Envoyer</b> dans WhatsApp pour nous la transmettre.</p>
-        <p>${R.telephone ? `WhatsApp ne s’est pas ouvert ? Appelez-nous au <a href="tel:${R.telephoneIntl}"><b>${R.telephone}</b></a>.` : 'WhatsApp ne s’est pas ouvert ? Revenez à votre commande et appuyez à nouveau sur « Envoyer ».'}</p>
-      </div>`;
-      pied.innerHTML = `<button class="btn btn-jaune btn-plein" type="button" data-vider>C’est envoyé, vider le panier</button>
-        <button class="lien" type="button" data-retour >Revenir à ma commande</button>`;
-      return;
-    }
+
     if (!panier.length) {
-      corps.innerHTML = `${blocReprise('panier')}<div class="panier-vide"><p class="script">Rien pour l’instant.</p><p>Choisissez un plat sur la carte, il s’ajoute ici.</p><a class="btn btn-jaune" href="#carte" data-fermer-panier>Voir la carte</a></div>`;
+      corps.innerHTML = `${blocReprise('panier')}<div class="panier-vide"><p class="script">Rien pour l’instant.</p><a class="btn btn-jaune" href="#carte" data-fermer-panier>Choisir un plat</a></div>`;
       pied.innerHTML = R.uberEats ? `<p class="petit-texte">Envie d’être livré ? <a href="${R.uberEats}" target="_blank" rel="noopener">Commandez sur Uber Eats</a></p>`
-        : `<p class="petit-texte">${R.telephone ? `Une question ? Appelez le <a href="tel:${R.telephoneIntl}">${R.telephone}</a>` : `À emporter au ${R.adresse}, ${R.ville}`}</p>`;
+        : `<p class="petit-texte">${rappelTel ? `Une question ? Appelez le ${rappelTel}` : `À emporter au ${R.adresse}, ${R.ville}`}</p>`;
       return;
     }
-    const s = statut();
-    const options = creneauxRetrait();
-    const retraitChoisi = options.includes(brouillon.retrait) ? brouillon.retrait : options[0];
-    corps.innerHTML = `
-      <ul class="lignes">${panier.map(lignePanier).join('')}</ul>
-      ${suggestions()}
-      <form class="commande" data-commande novalidate>
-        <h3>Pour le retrait</h3>
-        ${options.differe ? `<p class="alerte">${s.ouvert ? 'Il est trop tard pour un retrait ce soir.' : 'Nous sommes fermés pour le moment.'} Votre commande sera préparée pour l’heure choisie.</p>` : ''}
-        <div class="champ"><label for="c-nom">Votre prénom <small>(obligatoire)</small></label><input class="saisie" id="c-nom" name="nom" autocomplete="given-name" required minlength="2" maxlength="40" value="${echap(brouillon.nom)}" placeholder="Pour vous appeler au comptoir" aria-describedby="err-nom"><p class="erreur" id="err-nom" hidden>Indiquez votre prénom (2 lettres minimum).</p></div>
+
+    const retour = `<button class="btn btn-retour" type="button" data-ecran="${ecran === 'prenom' ? 'heure' : 'liste'}">${icone('gauche')}Retour</button>`;
+
+    /* 1. Les plats */
+    if (ecran === 'liste') {
+      corps.innerHTML = `<ul class="lignes">${panier.map(lignePanier).join('')}</ul>${suggestions()}`;
+      const total = `<div class="total"><span>Total</span><strong class="prix">${euros(totalPanier())}</strong></div>`;
+      /* APERÇU : tant que le gérant n'a pas signé, pas de commande en ligne, seulement par téléphone
+         (sauf avec ?essai dans l'adresse, pour la démonstration au gérant) */
+      pied.innerHTML = apercu ? `${total}
+        <p class="apercu-panier">Ce site est un aperçu : la commande en ligne n’est pas encore ouverte. Pour commander, appelez le <b>${R.telephone}</b>.</p>
+        <a class="btn btn-jaune btn-plein" href="tel:${R.telephoneIntl}">Commander par téléphone</a>`
+        : `${total}
+        ${economie() > 0 ? `<p class="petit-texte">Vous économisez <b>${euros(economie())}</b> par rapport à la livraison Uber Eats</p>` : ''}
+        <button class="btn btn-jaune btn-plein" type="button" data-ecran="heure">Commander</button>
+        <button class="lien" type="button" data-fermer-panier>Ajouter autre chose</button>`;
+      return;
+    }
+
+    /* 2. L'heure */
+    if (ecran === 'heure') {
+      const s = statut(), options = creneauxRetrait(), choisi = retraitChoisi();
+      const vite = options.differe ? '' : options[0];
+      const plusTard = options.filter(o => o !== vite);
+      const deplie = !vite || (choisi && choisi !== vite);
+      /* « Demain 11h15 » → sous le titre « Demain », le bouton « 11h15 » ; une ligne par heure */
+      const jours = {};
+      plusTard.forEach(o => { const m = /^(?:(\S+) )?(\d+h\d\d|minuit)$/.exec(o); (jours[m[1] || ''] = jours[m[1] || ''] || []).push([o, m[2]]); });
+      const grille = Object.entries(jours).map(([j, l]) => `${j ? `<h4>${j}</h4>` : ''}<div class="heures">${l.map(([o, h]) => `<label class="heure"${/h(15|30|45)$/.test(h) && l[0][1] === h ? ` style="grid-column-start:${Number(h.slice(-2)) / 15 + 1}"` : ''}><input type="radio" name="retrait" value="${echap(o)}"${o === choisi ? ' checked' : ''}><b>${h}</b></label>`).join('')}</div>`).join('');
+      corps.innerHTML = `${segments(2)}<div class="etape" data-heures>
+        <h3 tabindex="-1">Vous venez quand ?</h3>
+        ${options.differe ? `<p class="alerte">${s.ouvert ? 'Il est trop tard pour un retrait ce soir.' : 'Nous sommes fermés pour le moment.'} On prépare votre commande pour l’heure choisie.</p>` : ''}
+        ${vite ? `<div class="tuiles tuiles-1"><label class="tuile"><input type="radio" name="retrait" value="${echap(vite)}"${vite === choisi ? ' checked' : ''}><b>Le plus vite possible</b><small>${echap((/\((.+)\)/.exec(vite) || [])[1] || '')}</small><span class="coche">${icone('check')}</span></label>
+        <button class="tuile" type="button" data-deplier="heures"${deplie ? ' hidden' : ''}><b>Plus tard</b><small>je choisis l’heure</small></button></div>` : ''}
+        <div class="plus-tard" data-pli="heures"${deplie ? '' : ' hidden'}>${grille}</div>
+      </div>`;
+      pied.innerHTML = `<div class="deux">${retour}${choisi ? `<button class="btn btn-jaune" type="button" data-ecran="prenom">Continuer</button>` : `<p class="attente">Touchez une heure</p>`}</div>`;
+      return;
+    }
+
+    /* 3. Le prénom, puis l'envoi */
+    corps.innerHTML = `${segments(3)}<form class="etape commande" data-commande novalidate>
+        <h3 tabindex="-1"><label for="c-nom">Votre prénom ?</label></h3>
+        <p class="etape-aide">Pour vous appeler au comptoir.</p>
+        <input class="saisie saisie-grande" id="c-nom" name="nom" autocomplete="given-name" enterkeyhint="done" required minlength="2" maxlength="40" value="${echap(brouillon.nom)}" aria-describedby="err-nom"><p class="erreur" id="err-nom" hidden>Écrivez votre prénom (2 lettres minimum).</p>
         <div class="piege" aria-hidden="true"><label for="c-site">Ne pas remplir</label><input id="c-site" name="site" tabindex="-1" autocomplete="off"></div>
-        <div class="champ"><label for="c-retrait">Heure de retrait</label>
-          <select class="saisie" id="c-retrait" name="retrait">${options.map(o => `<option${o === retraitChoisi ? ' selected' : ''}>${echap(o)}</option>`).join('')}</select>
-        </div>
-        <div class="champ"><label for="c-remarque">Un mot pour la cuisine ? <small>(facultatif)</small></label><input class="saisie" id="c-remarque" name="remarque" maxlength="140" value="${echap(brouillon.remarque)}" placeholder="Ex. couverts, sauces à part"></div>
+        <dl class="rappel"><div><dt>Retrait</dt><dd>${echap(heureEnClair(retraitChoisi()))}</dd></div><div><dt>À payer au comptoir</dt><dd class="prix">${euros(totalPanier())}</dd></div></dl>
+        <button class="lien" type="button" data-deplier="remarque"${brouillon.remarque ? ' hidden' : ''}>Ajouter un mot pour la cuisine</button>
+        <div class="champ" data-pli="remarque"${brouillon.remarque ? '' : ' hidden'}><label for="c-remarque">Un mot pour la cuisine</label><input class="saisie" id="c-remarque" name="remarque" maxlength="140" value="${echap(brouillon.remarque)}" placeholder="Ex. couverts, sauces à part"></div>
         <p class="erreur" id="err-envoi" role="alert" hidden></p>
       </form>`;
-    panierOuvertA = Date.now();
-    pied.innerHTML = `
-      <div class="total"><span>Total</span><strong class="prix">${euros(totalPanier())}</strong></div>
-      ${economie() > 0 ? `<p class="petit-texte">Vous économisez <b>${euros(economie())}</b> par rapport à la livraison Uber Eats</p>` : ''}
-      ${parWhatsApp ? `<button class="btn btn-whatsapp btn-plein" type="button" data-envoyer>${icone('whatsapp')}Envoyer ma commande</button>
-      <p class="petit-texte">WhatsApp s’ouvre avec votre commande déjà écrite : il suffit d’appuyer sur <b>Envoyer</b>. Vous payez au comptoir.</p>
-      ${R.telephone ? `<p class="petit-texte">Vous n’avez pas WhatsApp ? Appelez le <a href="tel:${R.telephoneIntl}">${R.telephone}</a></p>` : ''}`
-      : `<button class="btn btn-jaune btn-plein" type="button" data-envoyer>Commander par téléphone</button>
-      <p class="petit-texte">Votre commande s’affiche, prête à lire : vous appelez le ${R.telephone} et vous payez au comptoir.</p>`}`;
-    /* APERÇU : tant que le gérant n'a pas signé, pas de commande en ligne, seulement par téléphone
-       (sauf avec ?essai dans l'adresse, pour la démonstration au gérant) */
-    if (apercu) pied.innerHTML = `
-      <div class="total"><span>Total</span><strong class="prix">${euros(totalPanier())}</strong></div>
-      <p class="apercu-panier">Ce site est un aperçu : la commande en ligne n’est pas encore ouverte. Pour commander, appelez le <b>${R.telephone}</b>.</p>
-      <a class="btn btn-jaune btn-plein" href="tel:${R.telephoneIntl}">Commander par téléphone</a>`;
+    pied.innerHTML = `<div class="deux">${retour}${parWhatsApp ? `<button class="btn btn-whatsapp" type="button" data-envoyer>${icone('whatsapp')}Envoyer</button>` : `<button class="btn btn-jaune" type="button" data-envoyer>Commander par téléphone</button>`}</div>
+      <p class="petit-texte">${parWhatsApp ? `WhatsApp s’ouvre, votre commande est déjà écrite.${rappelTel ? ` Pas WhatsApp ? Appelez le ${rappelTel}` : ''}` : `Votre commande s’affiche, prête à lire : vous appelez le ${R.telephone}.`}</p>`;
   }
 
-  /* Panier → menu en un geste : le client choisit juste sa boisson */
-  function propositionMenu(l, i) {
-    const p = parId[l.id];
-    if (l.formule === 'menu' || !p.menu) return '';
-    const supplement = arrondi(prixDe(p, 'menu') - prixDe(p));
-    return `<div class="passer-menu">
-      ${T.boissonsMenu.length ? `<p><b>${F.menu} pour + ${euros(supplement)}${l.qte > 1 ? ' chacun' : ''}</b>${F.menuDetail ? ` : ${F.menuDetail}` : ''}. Votre boisson :</p>
-      <div class="passer-menu-choix">${T.boissonsMenu.map(bo => `<button type="button" data-menu-ligne="${i}" data-boisson="${echap(bo)}">${echap(bo)}</button>`).join('')}</div>`
-      : `<p><b>${F.menu} pour + ${euros(supplement)}${l.qte > 1 ? ' chacun' : ''}</b></p>
-      <div class="passer-menu-choix"><button type="button" data-menu-ligne="${i}">${F.bouton || `Ajouter les ${F.menuDetail}`}</button></div>`}
-    </div>`;
+  function allerEcran(e) {
+    ecran = e === 'prenom' && !retraitChoisi() ? 'heure' : e;
+    rendrePanier();
+    $('[data-panier-corps]').scrollTop = 0;
+    const nom = $('#c-nom');
+    (ecran === 'prenom' && !nom.value ? nom : $('[data-panier-corps] h3') || $('#panier-titre')).focus({ preventScroll: true });
+  }
+  function ouvrirPanier(e) {
+    panierOuvertA = Date.now();
+    ecran = panier.length && e ? e : 'liste';
+    rendrePanier();
+    ouvrirDialog(panierDlg);
+    $('[data-panier-corps]').scrollTop = 0;
   }
 
   /* Suggestions selon ce qu'il manque à la commande : boisson, dessert, accompagnement */
@@ -657,11 +761,9 @@
   function suggestions() {
     const dans = new Set(panier.map(l => l.id));
     const rayons = new Set(panier.map(l => parId[l.id].cat));
-    const enMenu = panier.some(l => l.formule === 'menu' || Object.keys(l.choix || {}).some(k => /boisson/i.test(k)));
-    /* Un plat qui peut passer en menu propose déjà sa boisson : on ne la propose pas deux fois */
-    const peutMenu = panier.some(l => l.formule !== 'menu' && parId[l.id].menu);
+    const boissonPrise = panier.some(l => l.formule === 'menu' || Object.keys(l.choix || {}).some(k => /boisson/i.test(k)));
     const manque = {
-      boisson: !rayons.has('boissons') && !enMenu && !peutMenu,
+      boisson: !rayons.has('boissons') && !boissonPrise,
       dessert: !rayons.has('desserts'),
       accompagnement: false,
     };
@@ -716,8 +818,7 @@
     if (!d) return;
     d.lignes.forEach(l => ajouterAuPanier(l.id, { formule: l.formule, boisson: l.boisson || '', base: l.base || '', viandes: l.viandes || '', choix: l.choix || {}, note: l.note || '', qte: l.qte }));
     suivre('recommander');
-    rendrePanier();
-    ouvrirDialog(panierDlg);
+    ouvrirPanier();
   }
   document.addEventListener('click', e => { if (e.target.closest('[data-recommander]')) recommander(); });
 
@@ -741,99 +842,111 @@
     ].filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n').replace(/\n{3,}/g, '\n\n');
   }
 
-  /* Quantités, suppression, passage en menu, suggestions : mêmes gestes dans le panier et dans le ticket */
+  /* Quantités et suggestions : mêmes gestes dans le panier et dans le ticket */
   function gererLignes(e) {
     const q = e.target.closest('[data-ligne-qte]');
     if (q) {
       const i = Number(q.dataset.ligneQte), l = panier[i];
       l.qte += Number(q.dataset.delta);
       if (l.qte <= 0) panier.splice(i, 1);
-      sauver(); return true;
-    }
-    const m = e.target.closest('[data-menu-ligne]');
-    if (m) {
-      const l = panier[Number(m.dataset.menuLigne)];
-      if (!l) return true;
-      panier.splice(panier.indexOf(l), 1);
-      ajouterAuPanier(l.id, { formule: 'menu', boisson: m.dataset.boisson || '', base: l.base, viandes: l.viandes, choix: l.choix || {}, note: l.note, qte: l.qte });
-      suivre('passage-menu');
-      toast(`${parId[l.id].nom} : ${F.court}`); return true;
+      const zone = e.currentTarget;
+      sauver();
+      const b = $(`[data-ligne-qte="${i}"][data-delta="${q.dataset.delta}"]`, zone) || $('.btn-jaune', zone);
+      if (b) b.focus({ preventScroll: true });
+      return true;
     }
     const sug = e.target.closest('[data-suggestion]');
     if (sug) {
       const p = parId[sug.dataset.suggestion];
       if (!ajoutDirect(p)) ouvrirFiche(p.id);
-      else { ajouterAuPanier(p.id, { ...ligneVide }); toast(`${p.nom} ajouté`); }
+      else { ajouterAuPanier(p.id, { ...ligneVide }); toast(`${p.nom} : ajouté`); }
       return true;
     }
-    const s = e.target.closest('[data-ligne-suppr]');
-    if (s) { panier.splice(Number(s.dataset.ligneSuppr), 1); sauver(); return true; }
     return false;
   }
   $('[data-ticket]').addEventListener('click', gererLignes);
   panierDlg.addEventListener('click', e => {
     if (gererLignes(e)) return;
+    if (deplier(e, panierDlg)) return;
+    const ec = e.target.closest('[data-ecran]');
+    if (ec) return allerEcran(ec.dataset.ecran);
     if (e.target.closest('[data-fermer-panier]')) return fermerDialog(panierDlg);
     if (e.target.closest('[data-vider]')) { panier = []; commandeEnvoyee = false; sauver(); fermerDialog(panierDlg); return toast('Merci, à tout de suite !'); }
-    if (e.target.closest('[data-retour]')) { commandeEnvoyee = false; return rendrePanier(); }
-    if (e.target.closest('[data-envoyer]')) {
-      const form = $('[data-commande]', panierDlg);
-      const errEnvoi = $('#err-envoi', panierDlg);
-      errEnvoi.hidden = true;
-      // Anti-robot : le champ piège doit rester vide et un humain met au moins 3 s à remplir
-      if (form.site.value || Date.now() - panierOuvertA < 3000) {
-        errEnvoi.textContent = 'Vérifiez votre commande puis appuyez à nouveau sur « Envoyer ».';
-        errEnvoi.hidden = false;
-        return;
-      }
-      const nom = form.nom.value.trim().replace(/\s+/g, ' ');
-      if (!verifierChamp(form.nom, /^[\p{L}][\p{L}' -]{1,39}$/u.test(nom))) { form.nom.focus(); return; }
-      // Une commande par minute au maximum
-      const derniere = Number(lire('grillhouse.dernier-envoi.v1', 0));
-      const attente = Math.ceil((60000 - (Date.now() - derniere)) / 1000);
-      if (attente > 0) {
-        errEnvoi.textContent = `Une commande vient d’être envoyée. Patientez ${attente} s avant d’en envoyer une autre${R.telephone ? ', ou appelez-nous' : ''}.`;
-        errEnvoi.hidden = false;
-        return;
-      }
-      const f = { nom, retrait: form.retrait.value, remarque: form.remarque.value.trim() };
-      ecrire('grillhouse.dernier-envoi.v1', Date.now());
-      if (parWhatsApp) {
-        window.open(`https://wa.me/${R.whatsapp}?text=${encodeURIComponent(messageWhatsApp(f))}`, '_blank', 'noopener');
-        suivre('commande-whatsapp');
-      } else {
-        dernierRecap = { retrait: f.retrait.replace(/^Dès que possible \((vers [^)]+)\)$/, 'dès que possible, $1'), texte: messageWhatsApp(f).split('\n').slice(2).join('\n') };
-        suivre('commande-telephone');
-      }
-      ecrire(CLE_DERNIERE, { date: Date.now(), lignes: panier.map(({ id, formule, boisson, base, viandes, choix, note, qte }) => ({ id, formule, boisson, base, viandes, choix, note, qte })) });
-      commandeEnvoyee = true;
-      rendrePanier();
-    }
+    if (e.target.closest('[data-retour]')) { commandeEnvoyee = false; return allerEcran('liste'); }
+    if (e.target.closest('[data-envoyer]')) envoyer();
   });
+  function envoyer() {
+    const form = $('[data-commande]', panierDlg);
+    const errEnvoi = $('#err-envoi', panierDlg);
+    errEnvoi.hidden = true;
+    // Anti-robot : le champ piège doit rester vide et un humain met au moins 3 s à remplir
+    if (form.site.value || Date.now() - panierOuvertA < 3000) {
+      errEnvoi.textContent = 'Vérifiez votre commande puis appuyez à nouveau sur « Envoyer ».';
+      errEnvoi.hidden = false;
+      return;
+    }
+    const nom = form.nom.value.trim().replace(/\s+/g, ' ');
+    if (!verifierChamp(form.nom, /^[\p{L}][\p{L}' -]{1,39}$/u.test(nom))) { form.nom.focus(); return; }
+    const retrait = retraitChoisi();
+    if (!retrait) return allerEcran('heure');
+    // Une commande par minute au maximum
+    const derniere = Number(lire('grillhouse.dernier-envoi.v1', 0));
+    const attente = Math.ceil((60000 - (Date.now() - derniere)) / 1000);
+    if (attente > 0) {
+      errEnvoi.textContent = `Une commande vient d’être envoyée. Patientez ${attente} s avant d’en envoyer une autre${R.telephone ? ', ou appelez-nous' : ''}.`;
+      errEnvoi.hidden = false;
+      return;
+    }
+    const f = { nom, retrait, remarque: form.remarque.value.trim() };
+    ecrire('grillhouse.dernier-envoi.v1', Date.now());
+    if (parWhatsApp) {
+      window.open(`https://wa.me/${R.whatsapp}?text=${encodeURIComponent(messageWhatsApp(f))}`, '_blank', 'noopener');
+      suivre('commande-whatsapp');
+    } else {
+      dernierRecap = { retrait: heureEnClair(f.retrait), texte: messageWhatsApp(f).split('\n').slice(2).join('\n') };
+      suivre('commande-telephone');
+    }
+    ecrire(CLE_DERNIERE, { date: Date.now(), lignes: panier.map(({ id, formule, boisson, base, viandes, choix, note, qte }) => ({ id, formule, boisson, base, viandes, choix, note, qte })) });
+    commandeEnvoyee = true;
+    rendrePanier();
+    $('.envoye h3', panierDlg).focus({ preventScroll: true });
+  }
+  panierDlg.addEventListener('submit', e => { e.preventDefault(); envoyer(); });
   panierDlg.addEventListener('input', e => {
     const form = e.target.closest('[data-commande]'); if (!form) return;
-    brouillon.nom = form.nom.value; brouillon.retrait = form.retrait.value; brouillon.remarque = form.remarque.value;
+    brouillon.nom = form.nom.value; brouillon.remarque = form.remarque.value;
     if (e.target.name === 'nom' && e.target.value.trim().length >= 2) verifierChamp(e.target, true);
     ecrire('grillhouse.client.v1', brouillon);
   });
-  panierDlg.addEventListener('change', e => { if (e.target.name === 'retrait') { brouillon.retrait = e.target.value; ecrire('grillhouse.client.v1', brouillon); } });
+  /* L'heure : au doigt, la toucher suffit ; au clavier, « Continuer » apparaît */
+  let heureAuDoigt = false;
+  panierDlg.addEventListener('pointerdown', () => { heureAuDoigt = true; });
+  panierDlg.addEventListener('keydown', () => { heureAuDoigt = false; });
+  panierDlg.addEventListener('click', e => {
+    if (!e.target.matches('input[name="retrait"]')) return;
+    brouillon.retrait = e.target.value;
+    ecrire('grillhouse.client.v1', brouillon);
+    if (heureAuDoigt) return void setTimeout(() => { if (panierDlg.open && ecran === 'heure') allerEcran('prenom'); }, mouvementReduit ? 120 : 280);
+    const attente = $('.attente', panierDlg);
+    if (attente) attente.outerHTML = '<button class="btn btn-jaune" type="button" data-ecran="prenom">Continuer</button>';
+  });
 
   /* ---------- Toast ---------- */
   let minuteurToast;
-  function toast(txt, { panier = false } = {}) {
+  function toast(txt) {
     const t = $('[data-toast]');
-    t.innerHTML = `${icone('check')}<span>${echap(txt)}</span>${panier ? '<button class="toast-action" type="button" data-ouvrir-panier>Voir le panier</button>' : ''}`;
-    t.classList.toggle('avec-action', panier);
+    t.innerHTML = `${icone('check')}<span>${echap(txt)}</span>`;
     t.classList.add('visible');
     clearTimeout(minuteurToast);
-    minuteurToast = setTimeout(() => t.classList.remove('visible'), panier ? 4500 : 2400);
+    minuteurToast = setTimeout(() => t.classList.remove('visible'), 2400);
   }
 
   /* ---------- Délégation globale ---------- */
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-plat]');
     if (b) { e.preventDefault(); return ouvrirFiche(b.dataset.plat, b.dataset.formule); }
-    if (e.target.closest('[data-ouvrir-panier]')) { suivre('ouverture-panier'); rendrePanier(); return ouvrirDialog(panierDlg); }
+    const o = e.target.closest('[data-ouvrir-panier]');
+    if (o) { suivre('ouverture-panier'); return ouvrirPanier(o.dataset.ouvrirPanier); }
   });
 
   /* En-tête : le petit logo prend la place des horaires quand la grande enseigne est passée */
@@ -842,10 +955,9 @@
   window.addEventListener('scroll', surDefilement, { passive: true });
 
   /* ---------- Démarrage ---------- */
-  brancherDuo();
-  rendreRail();
+  rendreRayons();
   rendreCarte();
-  brancherComposer();
+  rendreDesserts();
   rendreHoraires();
   majPrixAffiches();
   majStatut();
