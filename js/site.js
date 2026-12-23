@@ -39,15 +39,19 @@
   const detourDe = cle => DETOUR[cle] || cle;
   const detourPlat = p => detourDe(p.photo || catParId[p.cat].photo);
   /* Dimensions (version 420 px) de chaque plat détouré, pour réserver la place avant le chargement */
-  const DIMS = {"assiette":[420,171],"boisson":[352,420],"pide":[420,420],"sans-photo":[420,419]};
+  const DIMS = {"sans-photo":[420,419]};
   /* Photos propres à chaque plat (assets/img/plats/<id>-420.webp…) : utilisées en priorité */
-  const PLATS = {"americain":[420,265],"assiette-classique":[420,301],"assiette-mixte":[420,270],"base-chantilly":[420,315],"big-burger":[420,348],"boursin":[420,220],"bowl-ble":[420,368],"bubble-tea":[211,420],"bucket-kebab":[368,420],"cheese":[420,306],"chicken-curry":[420,218],"coca":[229,420],"cordon-bleu":[420,218],"double-big-burger":[420,386],"double-big-plus":[379,420],"double-cheese":[420,350],"double-croc":[420,253],"forma":[420,230],"jalapenos":[420,275],"kebab":[420,223],"kefta":[420,219],"mixte":[420,232],"nuggets":[420,288],"paprika":[420,202],"pizza-turque":[420,270],"salade-cesar":[420,310],"salade-nicoise":[420,299],"shempa":[420,223],"soupe-lentilles":[420,323],"soupe-poulet":[420,360],"tacos-l":[420,213],"tacos-xl":[420,263],"tarte-daim":[420,313],"tenders":[420,244],"tiramisu":[420,360],"touareg":[420,275],"zinger-burger":[420,268],"zinger-rolo":[420,230]};
-  function detour(cle, { alt = '', lazy = true, cls = '', sizes = '(min-width: 768px) 240px, 45vw' } = {}) {
+  const PLATS = {"americain":[420,259],"assiette-2":[420,273],"assiette-classique":[420,273],"assiette-mixte":[420,264],"assiette-tandoori":[420,273],"base-chantilly":[420,312],"big-burger":[420,347],"boursin":[420,212],"bouteille":[138,420],"bowl-ble":[420,366],"bubble-tea":[202,420],"bucket-kebab":[370,420],"cheese":[420,302],"chicken-curry":[420,211],"coca":[222,420],"cordon-bleu":[420,210],"double-big-burger":[420,385],"double-big-plus":[377,420],"double-cheese":[420,349],"double-croc":[420,246],"forma":[420,223],"jalapenos":[420,270],"kebab":[420,216],"kefta":[420,211],"lahmacun-viande":[420,264],"menu-jumeaux":[420,233],"mixte":[420,225],"nuggets":[420,284],"paprika":[420,194],"pizza-turque":[420,264],"salade-cesar":[420,306],"salade-nicoise":[420,293],"shempa":[420,216],"soupe-lentilles":[420,321],"soupe-poulet":[420,357],"tacos-l":[420,206],"tacos-xl":[420,257],"tarte-daim":[420,309],"tenders":[420,240],"tiramisu":[420,358],"touareg":[420,269],"zinger-burger":[420,265],"zinger-rolo":[420,222]};
+  /* Plats aussi fournis en 1200 px, pour les grands écrans (haut de page, gaufre) */
+  const GRANDS = new Set(['double-big-burger', 'tacos-xl', 'assiette-mixte', 'kebab', 'base-chantilly']);
+  function detour(cle, { alt = '', lazy = true, cls = '', sizes = '(min-width: 768px) 240px, 45vw', apres = false } = {}) {
     const c = detourDe(cle);
     const plat = c.startsWith('p:') ? c.slice(2) : null;
     const base = plat ? `assets/img/plats/${plat}` : `assets/img/cut/${c}`;
     const [w, h] = (plat ? PLATS[plat] : DIMS[c]) || [420, 420];
-    return `<img class="${cls}" src="${base}-420.webp" srcset="${base}-160.webp 160w, ${base}-420.webp 420w, ${base}-600.webp 600w, ${base}-840.webp 840w" sizes="${sizes}" width="${w}" height="${h}" alt="${echap(alt)}"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
+    /* Le nombre du fichier est son grand côté : pour une photo en hauteur (bouteille, bubble tea), on annonce sa vraie largeur */
+    const srcset = [160, 420, 600, 840, ...(GRANDS.has(plat) ? [1200] : [])].map(t => `${base}-${t}.webp ${Math.round(w * t / 420)}w`).join(', ');
+    return `<img class="${cls}" src="${base}-420.webp" srcset="${srcset}" sizes="${sizes}" width="${w}" height="${h}" alt="${echap(alt)}"${lazy ? ' loading="lazy" decoding="async"' : ''}${apres ? ' fetchpriority="low"' : ''}>`;
   }
 
   const BADGES = { n1: ['badge-n1', 'N°1 des ventes'], populaire: ['badge-populaire', 'Populaire'], maison: ['badge-maison', 'Signature'], vege: ['badge-vege', 'Végétarien'] };
@@ -60,6 +64,7 @@
   }
   const enMinutes = hhmm => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
   const enHeure = min => { if (min === 1440) return 'minuit'; const h = Math.floor(min / 60) % 24, m = min % 60; return `${h}h${String(m).padStart(2, '0')}`; };
+  const heureCourte = min => enHeure(min).replace(/h00$/, 'h');
   const creneaux = jour => (R.horaires[jour] || []).map(([a, b]) => [enMinutes(a), enMinutes(b)]);
 
   function statut() {
@@ -72,10 +77,10 @@
     return { ouvert: false };
   }
   function texteStatut(s) {
-    if (s.ouvert) return `Ouvert · jusqu’à ${enHeure(s.fermeA)}`;
+    if (s.ouvert) return `Ouvert · jusqu’à ${heureCourte(s.fermeA)}`;
     if (s.ouvreA == null) return 'Fermé';
     const quand = s.jourOffset === 0 ? '' : s.jourOffset === 1 ? 'demain ' : JOURS[s.jour].toLowerCase() + ' ';
-    return `Fermé · ouvre ${quand}à ${enHeure(s.ouvreA)}`;
+    return `Fermé · ouvre ${quand}à ${heureCourte(s.ouvreA)}`;
   }
   function majStatut() {
     const s = statut();
@@ -125,7 +130,7 @@
   /* ---------- Diaporama du haut ---------- */
   function prixBadge(n) {
     const [e, c] = euros(n).replace(/\s?€/, '').split(',');
-    return `${e}<sup>,${c} €</sup>`;
+    return `${e}<sup>,${c}\u00a0€</sup>`;
   }
   /* Titre avec la fin mise en valeur en jaune (champ « accent », sinon le dernier mot) */
   function titreDiapo(d) {
@@ -147,7 +152,7 @@
         </div>
         <div class="diapo-visuel">
           <span class="soleil" aria-hidden="true"></span>
-          ${detour(detourPlat(p), { alt: p.nom, lazy: i > 0, sizes: '(min-width: 768px) 560px, 300px' })}
+          ${detour(detourPlat(p), { alt: p.nom, lazy: i > 0, apres: i > 0, sizes: '(min-width: 1024px) 540px, (min-width: 768px) 45vw, 300px' })}
           <div class="badge-prix"><small>${d.formule === 'menu' ? 'Le menu' : 'Seulement'}</small><strong>${prixBadge(prixDe(p, d.formule))}</strong></div>
         </div>
       </div>`;
@@ -166,10 +171,14 @@
       btnPause.innerHTML = icone(pauseVoulue ? 'lecture' : 'pause');
     };
     const aller = i => {
+      const avant = courant;
       courant = (i + diapos.length) % diapos.length;
+      if (courant === avant) return;
+      hero.classList.toggle('recule', i < avant);
       $$('.diapo').forEach((el, k) => {
         const actif = k === courant;
         el.classList.toggle('active', actif);
+        el.classList.toggle('sort', k === avant);
         el.setAttribute('aria-hidden', String(!actif));
         $$('button', el).forEach(b => { b.tabIndex = actif ? 0 : -1; });
       });
@@ -186,9 +195,19 @@
     hero.addEventListener('focusout', e => { if (!hero.contains(e.relatedTarget)) { focusClavier = false; majLecture(); } });
     // glisser du doigt
     let x0 = null, y0 = 0;
+    const suivreDoigt = dx => {
+      hero.classList.toggle('au-doigt', dx !== 0);
+      hero.style.setProperty('--doigt', `${Math.round(dx * .45)}px`);
+    };
     hero.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
-    hero.addEventListener('touchcancel', () => { x0 = null; });
+    hero.addEventListener('touchmove', e => {
+      if (x0 == null || mouvementReduit) return;
+      const dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) suivreDoigt(dx);
+    }, { passive: true });
+    hero.addEventListener('touchcancel', () => { x0 = null; suivreDoigt(0); });
     hero.addEventListener('touchend', e => {
+      suivreDoigt(0);
       if (x0 == null) return;
       const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) aller(courant + (dx < 0 ? 1 : -1));
@@ -206,8 +225,17 @@
     $('[data-rayons]').innerHTML = T.categories.map(c =>
       `<button class="rayon" type="button" role="tab" data-rayon="${c.id}" aria-selected="false">${detour(c.photo, { alt: '', sizes: '(min-width: 768px) 74px, 60px' })}<span>${c.nom}</span></button>`).join('');
     $$('[data-defiler]').forEach(b => b.addEventListener('click', () => {
-      const l = $('[data-rayons]'); l.scrollBy({ left: Number(b.dataset.defiler) * l.clientWidth * .7, behavior: 'smooth' });
+      const l = $('[data-rayons]'); l.scrollBy({ left: Number(b.dataset.defiler) * l.clientWidth * .7, behavior: mouvementReduit ? 'auto' : 'smooth' });
     }));
+    const rail = $('[data-rayons]');
+    const majFleches = () => {
+      const debut = rail.scrollLeft > 4, fin = rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4;
+      rail.classList.toggle('suite-avant', debut); rail.classList.toggle('suite-apres', fin);
+      $('[data-defiler="-1"]').disabled = !debut; $('[data-defiler="1"]').disabled = !fin;
+    };
+    rail.addEventListener('scroll', majFleches, { passive: true });
+    window.addEventListener('resize', majFleches);
+    majFleches();
   }
 
   function rendreFiltres() {
@@ -322,6 +350,8 @@
 
   /* Le bouton du rayon qu'on est en train de regarder s'allume tout seul pendant qu'on fait défiler la carte */
   function majRayonActif(force) {
+    const barre = $('[data-filtres]');
+    barre.classList.toggle('colle', barre.getBoundingClientRect().top <= parseFloat(getComputedStyle(barre).top) + 1 && $('#carte').getBoundingClientRect().bottom > 160);
     if (enSections()) {
       const limiteHaut = ($('.filtres').getBoundingClientRect().bottom || 0) + 40;
       let actif = T.categories[0].id;
@@ -393,6 +423,7 @@
       if (d) {
         const p = parId[d.dataset.ajoutDirect];
         ajouterAuPanier(p.id, { ...ligneVide });
+        versPanier($('.plat-image img', d.closest('.plat')));
         toast(`${p.nom} ajouté au panier`, { panier: true });
       }
     });
@@ -423,7 +454,7 @@
     const auj = maintenantParis().jour;
     $('[data-horaires] tbody').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(j => {
       const c = creneaux(j);
-      const txt = c.length ? c.map(([a, b]) => `${enHeure(a)} – ${enHeure(b)}`).join(' · ') : 'Fermé';
+      const txt = c.length ? c.map(([a, b]) => `${heureCourte(a)} – ${heureCourte(b)}`).join(' · ') : 'Fermé';
       return `<tr class="${j === auj ? 'aujourdhui' : ''}"><td>${JOURS[j]}${j === auj ? ' (aujourd’hui)' : ''}</td><td>${txt}</td></tr>`;
     }).join('');
     const titres = R.titresRestaurant || [];
@@ -580,7 +611,9 @@
       return;
     }
     const o = lireFiche();
+    const photo = $('.fiche-visuel img', ficheForm);
     ajouterAuPanier(ficheProduit.id, o);
+    if (!panierDlg.open && versPanier(photo)) photo.style.visibility = 'hidden';
     fermerDialog(fiche);
     toast(`${o.qte > 1 ? o.qte + ' × ' : ''}${ficheProduit.nom}${o.formule === 'menu' ? ' ' + F.court : ''} ajouté`, { panier: !panierDlg.open });
   });
@@ -621,7 +654,9 @@
     if (d.open) return;
     retourFocus.set(d, document.activeElement);
     if (d === panierDlg) panierOuvertA = Date.now();
+    $('[data-toast]').classList.remove('visible');
     if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+    document.body.style.setProperty('--barre', `${window.innerWidth - document.documentElement.clientWidth}px`);
     document.body.classList.add('verrou');
     calerHistorique();
   }
@@ -640,6 +675,53 @@
     });
     d.addEventListener('click', e => { if (e.target === d) fermerDialog(d); });
   });
+
+  /* Téléphone : on tire la photo du plat vers le bas pour refermer la fiche */
+  {
+    let y0 = null, dy = 0, t0 = 0;
+    const petitEcran = window.matchMedia('(max-width: 639px)');
+    fiche.addEventListener('touchstart', e => {
+      y0 = petitEcran.matches && e.touches.length === 1 && e.target.closest('.fiche-visuel') && !e.target.closest('button') ? e.touches[0].clientY : null;
+      dy = 0; t0 = Date.now();
+    }, { passive: true });
+    fiche.addEventListener('touchmove', e => {
+      if (y0 == null) return;
+      dy = Math.max(0, e.touches[0].clientY - y0);
+      fiche.classList.add('tiree');
+      fiche.style.transform = `translateY(${dy}px)`;
+    }, { passive: true });
+    const lacher = () => {
+      if (y0 == null) return;
+      y0 = null;
+      void fiche.offsetHeight;
+      fiche.classList.remove('tiree');
+      fiche.style.transform = '';
+      if (dy > 110 || (dy > 40 && dy / (Date.now() - t0) > .6)) fermerDialog(fiche);
+    };
+    fiche.addEventListener('touchend', lacher);
+    fiche.addEventListener('touchcancel', () => { dy = 0; lacher(); });
+  }
+
+  /* La photo du plat ajouté file jusqu'au bouton du panier */
+  function versPanier(img) {
+    const cible = $$('.nav-panier-rond, .rond-panier').find(b => b.getClientRects().length);
+    if (mouvementReduit || !img || !cible || typeof img.animate !== 'function') return false;
+    const a = img.getBoundingClientRect(), b = cible.getBoundingClientRect();
+    if (!a.width || a.bottom < 0 || a.top > window.innerHeight) return false;
+    const vol = new Image();
+    vol.src = img.currentSrc || img.src; vol.alt = ''; vol.className = 'vol';
+    vol.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;
+    document.body.append(vol);
+    /* Au-dessus de la fiche qui se referme, là où le navigateur le permet */
+    if ('popover' in vol) { vol.popover = 'manual'; try { vol.showPopover(); } catch (e) { /* reste dans la page */ } }
+    const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2, k = Math.min(1, 30 / a.width);
+    vol.animate([
+      { transform: 'none', opacity: 1 },
+      { transform: `translate(${dx * .45}px, ${dy * .45 - 46}px) scale(${(1 + k) / 2})`, opacity: 1, offset: .5 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${k})`, opacity: .5 },
+    ], { duration: 560, easing: 'cubic-bezier(.45, .05, .35, 1)' }).finished.catch(() => {}).then(() => vol.remove());
+    return true;
+  }
 
   /* ---------- Panier ---------- */
   let panier = lire(CLE_PANIER, []).filter(l => parId[l.id]);
