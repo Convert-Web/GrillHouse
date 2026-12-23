@@ -1,5 +1,5 @@
 /* =====================================================================
-   LE TOUAREG · Feuille de style « mobile first »
+   JUMEAUX FACTORY · Feuille de style « mobile first »
    Les styles de base sont ceux du téléphone. Les écrans plus grands
    s'ajoutent par paliers :
      600 px  petite tablette
@@ -770,11 +770,14 @@ dialog::backdrop { background: rgba(29, 10, 10, .6); backdrop-filter: blur(3px);
 .toast {
   position: fixed; z-index: 80; left: 50%; bottom: calc(var(--nav-basse) + var(--bas-securite) + 16px); transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
   background: var(--noir); color: var(--blanc); padding: 12px 18px; border-radius: 999px; font-weight: 600; font-size: .88rem;
-  display: flex; align-items: center; gap: 10px; box-shadow: var(--ombre-forte); transition: all .25s ease; max-width: calc(100vw - 32px);
+  display: flex; align-items: center; gap: 10px; box-shadow: var(--ombre-forte); transition: all .25s ease; width: max-content; max-width: calc(100vw - 32px);
 }
 .toast svg { width: 18px; height: 18px; color: var(--jaune); flex: none; }
 .toast.visible { opacity: 1; transform: translate(-50%, 0); }
 @media (min-width: 1024px) { .toast { bottom: 32px; } }
+/* Une fenêtre est ouverte (fiche ou panier) : le message s'affiche dedans, juste au-dessus des boutons, au lieu de passer derrière */
+dialog > .toast { bottom: calc(var(--pied, 0px) + 12px); }
+@media (min-width: 640px) { .panier > .toast { left: auto; right: min(225px, 50vw); transform: translate(50%, 20px); } .panier > .toast.visible { transform: translate(50%, 0); } }
 
 /* ---------- Page légale ---------- */
 .page-legale { padding-bottom: 0; }
@@ -826,6 +829,14 @@ dialog::backdrop { background: rgba(29, 10, 10, .6); backdrop-filter: blur(3px);
 .page-texte li { margin-bottom: 6px; }
 .page-texte table { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 12px 0; }
 .page-texte th, .page-texte td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--trait); vertical-align: top; }
+/* Téléphone : chaque ligne du tableau devient un bloc, sinon les deux dernières colonnes sortaient de l'écran */
+@media (max-width: 640px) {
+  .page-texte thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .page-texte table, .page-texte tbody, .page-texte tr, .page-texte td { display: block; }
+  .page-texte tr { padding: 12px 0; border-bottom: 1px solid var(--trait); }
+  .page-texte td { padding: 4px 0; border: 0; overflow-wrap: anywhere; }
+  .page-texte td::before { content: attr(data-col) ' : '; font-weight: 700; }
+}
 .page-texte .maj { font-size: .85rem; color: var(--gris); }
 .pied-simple { background: var(--noir); color: rgba(255,255,255,.8); padding-block: 24px; font-size: .86rem; }
 .pied-simple .wrap { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; }
@@ -868,7 +879,7 @@ dialog::backdrop { background: rgba(29, 10, 10, .6); backdrop-filter: blur(3px);
 .suggestion:active { transform: scale(.96); }
 @media (hover: hover) { .suggestion:hover { border-color: var(--rouge); border-style: solid; } }
 @media (max-width: 1023px) {
-  .toast.avec-action { left: var(--gauche); right: var(--droite); max-width: none; transform: translateY(20px); justify-content: space-between; border-radius: 16px; }
+  .toast.avec-action { left: var(--gauche); right: auto; max-width: calc(100vw - var(--gauche) - var(--droite)); transform: translateY(20px); justify-content: space-between; border-radius: 16px; }
   .toast.avec-action.visible { transform: none; }
   .toast.avec-action span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
@@ -1179,6 +1190,9 @@ p, blockquote, q, h1, h2, h3 { hanging-punctuation: first; }
   }
   .rayon-titre { font-size: 2.6rem; margin-top: 40px; }
 }
+/* Fiche : questions en plus selon le plat choisi dans une formule */
+.suite { display: grid; gap: 18px; }
+.suite:empty { display: none; }
 /* Fiche : champ « Autre » sous les boutons, erreur sur un groupe de boutons */
 .saisie-autre { margin-top: 10px; }
 fieldset.invalide legend { color: var(--rouge-fonce); }
