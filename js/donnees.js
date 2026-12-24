@@ -141,9 +141,9 @@
 
       // Assiettes
       { id: 'assiette-3', cat: 'assiettes', nom: 'Assiette 3 viandes', desc: '3 viandes au choix : kebab, steak, tandoori, curry, merguez, kofte.', prix: 14.00, choix: ['assiette3'], tags: ['maison'], photo: 'p:assiette-mixte' },
-      { id: 'assiette-2', cat: 'assiettes', nom: 'Assiette 2 viandes', desc: '2 viandes au choix : kebab, steak, tandoori, curry, merguez, kofte.', prix: 13.00, choix: ['assiette2'], photo: 'assiette' },
+      { id: 'assiette-2', cat: 'assiettes', nom: 'Assiette 2 viandes', desc: '2 viandes au choix : kebab, steak, tandoori, curry, merguez, kofte.', prix: 13.00, choix: ['assiette2'], photo: 'p:assiette-2' },
       { id: 'assiette-ks', cat: 'assiettes', nom: 'Assiette kebab ou steak', desc: 'Une viande au choix : kebab ou steak.', prix: 11.00, choix: ['assietteKS'], photo: 'p:assiette-classique' },
-      { id: 'assiette-p',  cat: 'assiettes', nom: 'Assiette tandoori, curry, merguez ou kofte', desc: 'Une viande au choix : tandoori, curry, merguez ou kofte.', prix: 12.00, choix: ['assietteP'], photo: 'p:assiette-classique' },
+      { id: 'assiette-p',  cat: 'assiettes', nom: 'Assiette tandoori, curry, merguez ou kofte', desc: 'Une viande au choix : tandoori, curry, merguez ou kofte.', prix: 12.00, choix: ['assietteP'], photo: 'p:assiette-tandoori' },
 
       // Tex Mex
       { id: 'jalapenos-3', cat: 'tex-mex', nom: 'Jalapeños x3', desc: '3 jalapeños panés.', prix: 3.00, photo: 'p:jalapenos' },
@@ -155,11 +155,11 @@
 
       // Formules
       { id: 'riz-crousty', cat: 'formules', nom: 'Menu Riz Crousty', desc: 'Riz, tenders, oignons crispy, sauce maison et aigre-douce.', prix: 9.00, photo: 'p:tenders' },
-      { id: 'jumeaux',     cat: 'formules', nom: 'Menu Jumeaux',     desc: '1 sandwich ou 1 burger au choix + 1 cheese burger.', prix: 11.00, choix: ['jumeaux'], tags: ['populaire'], photo: 'p:cheese' },
+      { id: 'jumeaux',     cat: 'formules', nom: 'Menu Jumeaux',     desc: '1 sandwich ou 1 burger au choix + 1 cheese burger.', prix: 11.00, choix: ['jumeaux'], tags: ['populaire'], photo: 'p:menu-jumeaux' },
 
       // Lahmacuns
       { id: 'lahmacun-nature', cat: 'lahmacuns', nom: 'Lahmacun nature', desc: 'La pizza turque, pâte fine.', prix: 3.50, photo: 'p:pizza-turque' },
-      { id: 'lahmacun-viande', cat: 'lahmacuns', nom: 'Lahmacun viande', desc: 'La pizza turque, garnie de viande.', prix: 6.50, photo: 'pide' },
+      { id: 'lahmacun-viande', cat: 'lahmacuns', nom: 'Lahmacun viande', desc: 'La pizza turque, garnie de viande.', prix: 6.50, photo: 'p:lahmacun-viande' },
 
       // Wraps
       { id: 'wrap-poulet', cat: 'wraps', nom: 'Wrap poulet', desc: '2 tenders, cheddar, crudités.', prix: 5.00, menu: 7.50, photo: 'p:zinger-rolo' },
@@ -184,7 +184,7 @@
 
       // Boissons
       { id: 'boisson-33', cat: 'boissons', nom: 'Boisson 33 cl',  desc: 'Au choix : Coca-Cola, Fanta, Orangina, Sprite, Ice Tea, Oasis, Perrier…', prix: 1.50, choix: ['boisson33'], photo: 'p:coca' },
-      { id: 'boisson-15', cat: 'boissons', nom: 'Boisson 1,5 L',  desc: 'La bouteille au choix, pour partager.', prix: 3.50, choix: ['boisson15'], photo: 'boisson' },
+      { id: 'boisson-15', cat: 'boissons', nom: 'Boisson 1,5 L',  desc: 'La bouteille au choix, pour partager.', prix: 3.50, choix: ['boisson15'], photo: 'p:bouteille' },
       { id: 'bubble-tea', cat: 'boissons', rose: true, nom: 'Bubble tea',     desc: 'Thé vert ou noir, sirop et perles au choix.', prix: 5.00, choix: ['the', 'sirop', 'boba'], photo: 'p:bubble-tea' },
     ],
 

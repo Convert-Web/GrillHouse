@@ -1042,7 +1042,7 @@ body {
 
 /* Titres : capitales condensées, aspect usé comme sur la carte */
 .diapo h2, .titre-carte, .duo-titre, .faq-tete h2, .bj-texte h2 {
-  -webkit-mask-image: url('../img/grunge.png'); mask-image: url('../img/grunge.png');
+  -webkit-mask-image: url('../img/usure.webp'); mask-image: url('../img/usure.webp');
   -webkit-mask-size: 260px; mask-size: 260px;
 }
 .diapo h2 { font-family: var(--f-titre); font-weight: 400; letter-spacing: .01em; line-height: .92; font-size: clamp(2.9rem, 14vw, 3.7rem); text-shadow: none; }
@@ -1214,7 +1214,7 @@ fieldset.invalide legend { color: var(--rouge-fonce); }
 }
 /* Jumeaux Factory : l'aspect usé et l'écriture manuscrite de la carte, aussi sur les rayons, la fiche d'un plat et le panier */
 .rayon-titre, #fiche-titre, .panier-tete h2 {
-  -webkit-mask-image: url('../img/grunge.png'); mask-image: url('../img/grunge.png');
+  -webkit-mask-image: url('../img/usure.webp'); mask-image: url('../img/usure.webp');
   -webkit-mask-size: 260px; mask-size: 260px;
 }
 .rayon-titre { font-size: 2.4rem; letter-spacing: .02em; }
@@ -1256,3 +1256,124 @@ html.avec-apercu dialog { --haut-securite: env(safe-area-inset-top, 0px); }
 .etapes .wrap { display: block; text-align: center; }
 .etapes-titre { margin: 0 0 4px; }
 .etapes-texte { margin: 0 auto; max-width: 46em; font-size: .92rem; line-height: 1.5; color: var(--gris); }
+
+/* =====================================================================
+   Finitions du 22/12/2026 : même design, images plus nettes, mouvements
+   plus doux. « Réduire les animations » du téléphone coupe tout.
+   ===================================================================== */
+/* Couleur de la page, grain du papier compris */
+:root { --page: #f2f1ef; }
+/* En-tête : couleur pleine, plus de flou à recalculer pendant le défilement */
+.entete.plein { background: #26282f; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Lettres usées : mêmes éclats, redessinés finement. Plus petits sur les petits titres, pour que chaque lettre reste lisible */
+.duo-titre, .faq-tete h2, .rayon-titre, .bj-texte h2 { -webkit-mask-size: 200px; mask-size: 200px; }
+#fiche-titre, .panier-tete h2 { -webkit-mask-size: 150px; mask-size: 150px; }
+
+/* ---------- Haut de page ---------- */
+.hero { padding-bottom: 34px; min-height: calc(var(--entete) + var(--haut-securite) + 548px); }
+.diapo-visuel { height: 214px; }
+.soleil { width: 206px; height: 206px; }
+.diapo-visuel img { max-height: 184px; }
+.hero > .wrap { padding-bottom: 0; }
+@media (min-width: 768px) {
+  .hero { padding-bottom: 48px; min-height: calc(var(--entete) + var(--haut-securite) + 606px); }
+  .diapo-visuel { height: 450px; }
+  .soleil { width: min(424px, 40vw); height: min(424px, 40vw); }
+  .diapo-visuel img { width: min(100%, 540px); max-height: 392px; }
+}
+/* Changement de plat : le disque ne bouge pas, l'ancien plat part d'un côté, le nouveau arrive de l'autre */
+.diapo { transition: opacity 0s, visibility 0s; }
+.diapo.active { z-index: 1; transition: none; }
+.diapo.sort { z-index: 2; pointer-events: none; transition: opacity 0s .4s, visibility 0s .4s; }
+.diapo.sort .soleil { visibility: hidden; }
+.soleil, .diapo:not(.active) .soleil { transform: none; transition: none; }
+.diapo-visuel img, .diapo:not(.active) .diapo-visuel img { transition: transform .85s cubic-bezier(.22, 1, .36, 1), opacity .35s ease; }
+.diapo:not(.active) .diapo-visuel img { opacity: 0; transform: translateX(90px) rotate(7deg) scale(.94); }
+.diapo.sort .diapo-visuel img { transform: translateX(-90px) rotate(-7deg) scale(.94); transition-duration: .5s, .28s; transition-timing-function: cubic-bezier(.4, 0, .7, 1), ease-in; }
+.hero.recule .diapo:not(.active) .diapo-visuel img { transform: translateX(-90px) rotate(-7deg) scale(.94); }
+.hero.recule .diapo.sort .diapo-visuel img { transform: translateX(90px) rotate(7deg) scale(.94); }
+.diapo.active .diapo-visuel img { animation: flotte 7s ease-in-out 1.2s infinite; }
+.diapo:not(.active) .diapo-texte > * { transform: translateY(12px); }
+.diapo.sort .diapo-texte > * { transform: none; transition: opacity .15s ease; }
+.diapo.active .diapo-texte > * { transition-delay: .12s; }
+.diapo.active .diapo-texte > :nth-child(2) { transition-delay: .17s; }
+.diapo.active .diapo-texte > :nth-child(3) { transition-delay: .22s; }
+.diapo.active .diapo-texte > :nth-child(4) { transition-delay: .27s; }
+/* Le plat suit le doigt pendant qu'on le fait glisser */
+.hero.au-doigt .diapo.active .diapo-visuel img { transform: translateX(var(--doigt, 0px)); transition: none; animation-play-state: paused; }
+.points button { width: 44px; }
+/* Prix : euros en grand, centimes au-dessus, l'espace avant le signe € */
+.badge-prix strong { display: inline-flex; align-items: flex-start; justify-content: center; letter-spacing: -.03em; }
+.badge-prix strong sup { font-size: .5em; line-height: 1.25; margin-left: .06em; letter-spacing: 0; vertical-align: baseline; }
+
+/* ---------- Barre des rayons ---------- */
+.fleche { transition: opacity .2s ease, background-color .15s ease; }
+.fleche:disabled { opacity: .22; cursor: default; background: none; }
+@media (min-width: 768px) {
+  .rayons-liste { --g: 0px; --d: 0px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--g), #000 calc(100% - var(--d)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--g), #000 calc(100% - var(--d)), transparent); }
+  .rayons-liste.suite-avant { --g: 60px; }
+  .rayons-liste.suite-apres { --d: 60px; }
+}
+
+/* ---------- La carte ---------- */
+/* Barre des filtres : couleur de la page sur toute la largeur, fin trait quand elle est collée en haut */
+.filtres {
+  background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0 solid transparent;
+  border-image: linear-gradient(var(--page), var(--page)) fill 0 / 0 / 0 100vw;
+}
+.filtres.colle { border-image: linear-gradient(var(--page) calc(100% - 1px), #d9d8d4 0) fill 0 / 0 / 0 100vw; }
+@media (min-width: 1024px) { .filtres { gap: 6px; } .filtre { padding: 0 12px; } }
+.filtre { transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .15s ease; }
+/* « Populaire », « Signature » : dans le coin de la fiche, pour que tous les noms soient sur la même ligne */
+.plat-note { position: absolute; z-index: 1; top: 10px; left: 10px; min-height: 0; margin: 0; pointer-events: none; }
+.plat .plat-note { margin: 0; }
+.plat-image { margin-bottom: 12px; }
+.plat p { -webkit-line-clamp: 4; }
+.plat { padding-top: 24px; }
+.plat-image img { transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
+.coeur[aria-pressed="true"] svg { animation: saut .35s ease; }
+@media (min-width: 768px) { .plat { padding-top: 32px; } .plat-note { top: 14px; left: 14px; } .plat-image { margin-bottom: 16px; } }
+
+/* ---------- Desserts et bandeau ---------- */
+/* Coulures : même dessin sur tous les écrans, moins écrasé sur téléphone */
+.coulures { width: max(100%, 760px); }
+.bandeau-jaune { margin-top: 0; }
+
+/* ---------- Avis ---------- */
+.etoile-part { position: relative; display: block; width: 18px; height: 18px; }
+.etoile-part svg { position: absolute; inset: 0; }
+.etoile-part svg + svg { clip-path: inset(0 40% 0 0); }
+
+/* ---------- Questions fréquentes : la réponse se déplie en douceur ---------- */
+:root { interpolate-size: allow-keywords; }
+.faq details::details-content { height: 0; overflow: clip; transition: height .3s ease, content-visibility .3s allow-discrete; }
+.faq details[open]::details-content { height: auto; }
+
+/* ---------- Fenêtres : elles glissent à l'ouverture et à la fermeture ---------- */
+body.verrou { padding-right: var(--barre, 0px); }
+body.verrou .entete { padding-right: var(--barre, 0px); }
+html.avec-apercu body.verrou .apercu-bandeau { padding-right: calc(16px + var(--barre, 0px)); }
+dialog::backdrop { background: rgba(20, 21, 26, .64); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.fiche-visuel { touch-action: pan-x; }
+.fiche.tiree { transition: none !important; }
+@supports (transition-behavior: allow-discrete) {
+  .fiche, .panier { transition: transform .36s cubic-bezier(.22, 1, .36, 1), opacity .22s ease, overlay .36s allow-discrete, display .36s allow-discrete; }
+  .fiche:not([open]), .panier:not([open]) { pointer-events: none; transition-timing-function: cubic-bezier(.4, 0, .7, .2), ease, ease, ease; transition-duration: .24s; }
+  .fiche[open] .fiche-boite, .panier[open] .panier-boite { animation: none; }
+  .fiche, .panier { transform: translateY(100%); }
+  .fiche[open], .panier[open] { transform: none; }
+  @starting-style { .fiche[open], .panier[open] { transform: translateY(100%); } }
+  dialog::backdrop { background: rgba(20, 21, 26, 0); transition: background-color .28s ease, overlay .28s allow-discrete, display .28s allow-discrete; }
+  dialog[open]::backdrop { background: rgba(20, 21, 26, .64); }
+  @starting-style { dialog[open]::backdrop { background: rgba(20, 21, 26, 0); } }
+  @media (min-width: 640px) {
+    .fiche { transform: translateY(18px) scale(.985); opacity: 0; }
+    .fiche[open] { opacity: 1; }
+    .panier { transform: translateX(100%); }
+    @starting-style { .fiche[open] { transform: translateY(18px) scale(.985); opacity: 0; } .panier[open] { transform: translateX(100%); } }
+  }
+  @media (prefers-reduced-motion: reduce) { dialog::backdrop { transition: none; } }
+}
+/* La photo du plat ajouté, en route vers le panier */
+.vol { position: fixed; inset: auto; z-index: 60; margin: 0; padding: 0; border: 0; max-width: none; background: none; object-fit: contain; pointer-events: none; overflow: visible; }
