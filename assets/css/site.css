@@ -421,7 +421,6 @@ button { cursor: pointer; }
 }
 .filtre[aria-selected="true"] { background: var(--rouge); border-color: var(--rouge); color: var(--blanc); font-weight: 600; box-shadow: 0 8px 16px -8px rgba(163,38,42,.8); }
 .filtre:active { transform: scale(.96); }
-.filtre .coeur-mini { width: 13px; height: 13px; vertical-align: -2px; margin-right: 4px; fill: currentColor; }
 .recherche { position: relative; display: block; width: 100%; margin: 6px auto 18px; }
 .recherche svg { position: absolute; left: 16px; top: 50%; width: 17px; height: 17px; transform: translateY(-50%); color: var(--gris); pointer-events: none; }
 .recherche input { width: 100%; height: 48px; border-radius: 999px; border: 1.5px solid var(--trait); background: var(--creme); padding: 0 16px 0 44px; font-size: 16px; }
@@ -435,14 +434,6 @@ button { cursor: pointer; }
 }
 .plat-image { width: 100%; height: 108px; display: grid; place-items: center; margin-bottom: 8px; cursor: pointer; border: 0; background: none; padding: 0; }
 .plat-image img { max-width: 90%; max-height: 104px; object-fit: contain; filter: drop-shadow(0 10px 8px rgba(0,0,0,.18)); transition: transform .3s ease; }
-.coeur {
-  position: absolute; top: 2px; right: 2px; width: 44px; height: 44px; border: 0; background: none; padding: 0;
-  display: grid; place-items: center; color: #cfcac4; transition: color .15s ease, transform .15s ease;
-}
-.coeur svg { width: 21px; height: 21px; fill: none; }
-.coeur:active { transform: scale(1.2); }
-.coeur[aria-pressed="true"] { color: var(--jaune-fonce); }
-.coeur[aria-pressed="true"] svg { fill: currentColor; }
 .plat-note { display: inline-flex; align-items: center; gap: 4px; min-height: 18px; margin-bottom: 2px; font-size: .75rem; font-weight: 600; color: var(--gris); }
 .plat-note .etoiles svg { width: 13px; height: 13px; }
 .plat-note .badge { font-size: .75rem; padding: 3px 7px; }
@@ -477,8 +468,6 @@ button { cursor: pointer; }
   .plat { border-radius: 12px; padding: 22px 16px 18px; }
   .plat-image { height: 150px; margin-bottom: 14px; }
   .plat-image img { max-width: 88%; max-height: 150px; filter: drop-shadow(0 12px 10px rgba(0,0,0,.18)); }
-  .coeur { top: 6px; right: 6px; }
-  .coeur svg { width: 22px; height: 22px; }
   .plat-note { font-size: .75rem; margin-bottom: 4px; }
   .plat-note .etoiles svg { width: 14px; height: 14px; }
   .plat-note .badge { font-size: .75rem; padding: 3px 8px; }
@@ -512,7 +501,6 @@ button { cursor: pointer; }
   .plat:hover .btn-ajouter, .btn-ajouter:focus-visible { background: var(--noir); color: var(--blanc); }
   .plat:hover .btn-oeil { background: var(--rouge); color: var(--blanc); }
   .btn-ajouter:hover { background: var(--rouge) !important; border-color: var(--rouge); }
-  .coeur:hover { color: var(--rouge); transform: scale(1.12); }
 }
 .badge { display: inline-flex; align-items: center; gap: 4px; font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
 .badge svg { width: 11px; height: 11px; }
@@ -1135,20 +1123,20 @@ body {
   .dr-plus { grid-column: 1 / -1; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 }
 
-/* ---------- Finitions (17 conseils de finition avant publication) ---------- */
-/* 9. Le texte sélectionné ressort aux couleurs de la maison */
+/* ---------- Finitions ---------- */
+/* Le texte sélectionné ressort aux couleurs de la maison */
 ::selection { background: var(--jaune); color: var(--noir); }
-/* 11. Toujours un anneau de focus visible, champs de saisie compris */
+/* Toujours un anneau de focus visible, champs de saisie compris */
 .saisie:focus-visible, .zone:focus-visible, .recherche input:focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
-/* 16. Ombres teintées : ardoise sur l'ardoise, rose sur le rose */
+/* Ombres teintées : ardoise sur l'ardoise, rose sur le rose */
 .hero .soleil { box-shadow: 0 0 0 14px rgba(245, 197, 24, .14), 0 0 0 30px rgba(245, 197, 24, .07), 0 30px 60px -20px rgba(8, 9, 14, .7); }
 @media (min-width: 768px) { .hero .soleil { box-shadow: 0 0 0 26px rgba(245, 197, 24, .12), 0 0 0 56px rgba(245, 197, 24, .06), 0 50px 90px -30px rgba(8, 9, 14, .75); } }
 .diapo-visuel img { filter: drop-shadow(0 22px 18px rgba(8, 9, 14, .55)); }
 .offre-rose .offre-rond img { filter: drop-shadow(0 14px 14px rgba(120, 10, 60, .35)); }
 .desserts-rose .btn-faim { box-shadow: 0 12px 26px -12px rgba(110, 10, 50, .7); }
-/* 13. Pas de petit texte trop fin */
+/* Pas de petit texte trop fin */
 .petit-texte, .carte-pied, .plat p { font-weight: 500; }
-/* 5 et 12. Très petits téléphones (320 px) : rien ne déborde, les boutons restent sur une ligne */
+/* Très petits téléphones (320 px) : rien ne déborde, les boutons restent sur une ligne */
 @media (max-width: 359px) {
   .infos-contenu { padding: 16px; }
   .horaires { font-size: .8rem; }
@@ -1157,12 +1145,12 @@ body {
   .infos-boutons { grid-template-columns: 1fr; }
 }
 
-/* ---------- Finitions (17 conseils de finition avant publication) ---------- */
-/* 7. Zéros barrés dans le code, s'il y en a un jour sur le site */
+/* ---------- Finitions ---------- */
+/* Zéros barrés dans le code, s'il y en a un jour sur le site */
 code, kbd, samp, pre { font-variant-numeric: slashed-zero; }
-/* 8. Les éléments superposés s'effacent en groupe : seule la diapositive entière change d'opacité */
+/* Les éléments superposés s'effacent en groupe : seule la diapositive entière change d'opacité */
 .diapo:not(.active) .diapo-visuel img { opacity: 1; }
-/* 17. Guillemets en retrait : chaque ligne d'une citation commence sur le même bord */
+/* Guillemets en retrait : chaque ligne d'une citation commence sur le même bord */
 p, blockquote, q, h1, h2, h3 { hanging-punctuation: first; }
 
 /* Petits téléphones : « Jumeaux » au-dessus de « FACTORY » pour laisser la place au statut d’ouverture */
@@ -1171,7 +1159,7 @@ p, blockquote, q, h1, h2, h3 { hanging-punctuation: first; }
   .entete .logo-le { margin: .05em 0 0 .9em; font-size: .62em; letter-spacing: .32em; }
 }
 
-/* ---------- Parcours de commande simplifié (déc. 2026) ---------- */
+/* ---------- Parcours de commande ---------- */
 /* Carte affichée rayon par rayon, chaque rayon avec son titre */
 .rayon-titre {
   grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin: 26px 0 4px;
@@ -1233,10 +1221,8 @@ html.avec-apercu dialog { --haut-securite: env(safe-area-inset-top, 0px); }
 .apercu-mention { background: #fff; border-left: 4px solid var(--rouge); padding: 12px 14px; border-radius: 6px; }
 
 /* =====================================================================
-   Plus « fait main », moins « fait par une IA » (21/12/2026)
-   Ni étincelles, ni halo, ni rayons qui tournent, ni vague décorative,
-   ni pastilles partout, ni petites capitales espacées, ni flèche sur
-   les boutons. L'écriture manuscrite et les lettres usées restent.
+   Style épuré : fond clair, infos en texte simple, boutons sobres.
+   L'écriture manuscrite et les lettres usées restent.
    ===================================================================== */
 /* Fond clair neutre au lieu du crème */
 :root { --creme: #f5f5f3; --creme-2: #ebebe8; --papier: #f4f4f2; }
@@ -1258,8 +1244,8 @@ html.avec-apercu dialog { --haut-securite: env(safe-area-inset-top, 0px); }
 .etapes-texte { margin: 0 auto; max-width: 46em; font-size: .92rem; line-height: 1.5; color: var(--gris); }
 
 /* =====================================================================
-   Finitions du 22/12/2026 : même design, images plus nettes, mouvements
-   plus doux. « Réduire les animations » du téléphone coupe tout.
+   Finitions : images nettes, mouvements doux.
+   « Réduire les animations » du téléphone coupe tout.
    ===================================================================== */
 /* Couleur de la page, grain du papier compris */
 :root { --page: #f2f1ef; }
@@ -1332,7 +1318,6 @@ html.avec-apercu dialog { --haut-securite: env(safe-area-inset-top, 0px); }
 .plat p { -webkit-line-clamp: 4; }
 .plat { padding-top: 24px; }
 .plat-image img { transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
-.coeur[aria-pressed="true"] svg { animation: saut .35s ease; }
 @media (min-width: 768px) { .plat { padding-top: 32px; } .plat-note { top: 14px; left: 14px; } .plat-image { margin-bottom: 16px; } }
 
 /* ---------- Desserts et bandeau ---------- */
@@ -1377,3 +1362,27 @@ dialog::backdrop { background: rgba(20, 21, 26, .64); -webkit-backdrop-filter: n
 }
 /* La photo du plat ajouté, en route vers le panier */
 .vol { position: fixed; inset: auto; z-index: 60; margin: 0; padding: 0; border: 0; max-width: none; background: none; object-fit: contain; pointer-events: none; overflow: visible; }
+
+/* =====================================================================
+   Parcours de commande : des mots simples, une coche quand une
+   question est réglée, « Ajouter » partout.
+   ===================================================================== */
+.fait-coche { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 6px; border-radius: 50%; background: var(--vert); color: var(--blanc); vertical-align: -4px; }
+.fait-coche[hidden] { display: none; }
+.fait-coche svg { width: 13px; height: 13px; }
+.fiche-corps { scroll-padding-top: 10px; }
+@media (max-width: 379px) { .fiche-pied .btn .au-panier { display: none; } }
+/* Les incontournables : le même bouton « Ajouter » que sur la carte */
+@media (max-width: 420px) {
+  .fav { gap: 10px; padding-right: 10px; }
+  .fav .btn-ajouter span { display: inline; }
+  .fav .btn-ajouter { width: auto; padding: 0 12px; }
+  .fav-note { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+}
+@media (max-width: 359px) { .fav-note { display: none; } }
+/* Titres usés : un peu de place au-dessus pour que les accents (À, Ê, É) ne soient plus coupés */
+#fiche-titre { padding-top: .2em; margin-top: calc(6px - .2em); }
+.faq-tete h2 { padding-top: .2em; margin-top: -.2em; }
+/* Maximum atteint (ex. 2 sauces) : la phrase apparaît sous les boutons, sans les déplacer */
+.aide-max { margin: 10px 0 0; font-size: .9rem; font-weight: 600; line-height: 1.35; color: var(--noir); }
+.aide-max:empty { display: none; }
