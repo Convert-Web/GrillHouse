@@ -1123,20 +1123,20 @@ body {
   .dr-plus { grid-column: 1 / -1; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 }
 
-/* ---------- Finitions (17 conseils de finition avant publication) ---------- */
-/* 9. Le texte sélectionné ressort aux couleurs de la maison */
+/* ---------- Finitions ---------- */
+/* Le texte sélectionné ressort aux couleurs de la maison */
 ::selection { background: var(--jaune); color: var(--noir); }
-/* 11. Toujours un anneau de focus visible, champs de saisie compris */
+/* Toujours un anneau de focus visible, champs de saisie compris */
 .saisie:focus-visible, .zone:focus-visible, .recherche input:focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
-/* 16. Ombres teintées : ardoise sur l'ardoise, rose sur le rose */
+/* Ombres teintées : ardoise sur l'ardoise, rose sur le rose */
 .hero .soleil { box-shadow: 0 0 0 14px rgba(245, 197, 24, .14), 0 0 0 30px rgba(245, 197, 24, .07), 0 30px 60px -20px rgba(8, 9, 14, .7); }
 @media (min-width: 768px) { .hero .soleil { box-shadow: 0 0 0 26px rgba(245, 197, 24, .12), 0 0 0 56px rgba(245, 197, 24, .06), 0 50px 90px -30px rgba(8, 9, 14, .75); } }
 .diapo-visuel img { filter: drop-shadow(0 22px 18px rgba(8, 9, 14, .55)); }
 .offre-rose .offre-rond img { filter: drop-shadow(0 14px 14px rgba(120, 10, 60, .35)); }
 .desserts-rose .btn-faim { box-shadow: 0 12px 26px -12px rgba(110, 10, 50, .7); }
-/* 13. Pas de petit texte trop fin */
+/* Pas de petit texte trop fin */
 .petit-texte, .carte-pied, .plat p { font-weight: 500; }
-/* 5 et 12. Très petits téléphones (320 px) : rien ne déborde, les boutons restent sur une ligne */
+/* Très petits téléphones (320 px) : rien ne déborde, les boutons restent sur une ligne */
 @media (max-width: 359px) {
   .infos-contenu { padding: 16px; }
   .horaires { font-size: .8rem; }
@@ -1145,12 +1145,12 @@ body {
   .infos-boutons { grid-template-columns: 1fr; }
 }
 
-/* ---------- Finitions (17 conseils de finition avant publication) ---------- */
-/* 7. Zéros barrés dans le code, s'il y en a un jour sur le site */
+/* ---------- Finitions ---------- */
+/* Zéros barrés dans le code, s'il y en a un jour sur le site */
 code, kbd, samp, pre { font-variant-numeric: slashed-zero; }
-/* 8. Les éléments superposés s'effacent en groupe : seule la diapositive entière change d'opacité */
+/* Les éléments superposés s'effacent en groupe : seule la diapositive entière change d'opacité */
 .diapo:not(.active) .diapo-visuel img { opacity: 1; }
-/* 17. Guillemets en retrait : chaque ligne d'une citation commence sur le même bord */
+/* Guillemets en retrait : chaque ligne d'une citation commence sur le même bord */
 p, blockquote, q, h1, h2, h3 { hanging-punctuation: first; }
 
 /* Petits téléphones : « Jumeaux » au-dessus de « FACTORY » pour laisser la place au statut d’ouverture */
@@ -1159,7 +1159,7 @@ p, blockquote, q, h1, h2, h3 { hanging-punctuation: first; }
   .entete .logo-le { margin: .05em 0 0 .9em; font-size: .62em; letter-spacing: .32em; }
 }
 
-/* ---------- Parcours de commande simplifié (déc. 2026) ---------- */
+/* ---------- Parcours de commande ---------- */
 /* Carte affichée rayon par rayon, chaque rayon avec son titre */
 .rayon-titre {
   grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin: 26px 0 4px;
@@ -1221,10 +1221,8 @@ html.avec-apercu dialog { --haut-securite: env(safe-area-inset-top, 0px); }
 .apercu-mention { background: #fff; border-left: 4px solid var(--rouge); padding: 12px 14px; border-radius: 6px; }
 
 /* =====================================================================
-   Plus « fait main », moins « fait par une IA » (21/12/2026)
-   Ni étincelles, ni halo, ni rayons qui tournent, ni vague décorative,
-   ni pastilles partout, ni petites capitales espacées, ni flèche sur
-   les boutons. L'écriture manuscrite et les lettres usées restent.
+   Style épuré : fond clair, infos en texte simple, boutons sobres.
+   L'écriture manuscrite et les lettres usées restent.
    ===================================================================== */
 /* Fond clair neutre au lieu du crème */
 :root { --creme: #f5f5f3; --creme-2: #ebebe8; --papier: #f4f4f2; }
@@ -1246,8 +1244,8 @@ html.avec-apercu dialog { --haut-securite: env(safe-area-inset-top, 0px); }
 .etapes-texte { margin: 0 auto; max-width: 46em; font-size: .92rem; line-height: 1.5; color: var(--gris); }
 
 /* =====================================================================
-   Finitions du 22/12/2026 : même design, images plus nettes, mouvements
-   plus doux. « Réduire les animations » du téléphone coupe tout.
+   Finitions : images nettes, mouvements doux.
+   « Réduire les animations » du téléphone coupe tout.
    ===================================================================== */
 /* Couleur de la page, grain du papier compris */
 :root { --page: #f2f1ef; }
@@ -1366,8 +1364,8 @@ dialog::backdrop { background: rgba(20, 21, 26, .64); -webkit-backdrop-filter: n
 .vol { position: fixed; inset: auto; z-index: 60; margin: 0; padding: 0; border: 0; max-width: none; background: none; object-fit: contain; pointer-events: none; overflow: visible; }
 
 /* =====================================================================
-   Parcours plus simple (25/12/2026) : même design, des mots simples,
-   une coche quand une question est réglée, « Ajouter » partout.
+   Parcours de commande : des mots simples, une coche quand une
+   question est réglée, « Ajouter » partout.
    ===================================================================== */
 .fait-coche { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 6px; border-radius: 50%; background: var(--vert); color: var(--blanc); vertical-align: -4px; }
 .fait-coche[hidden] { display: none; }

@@ -291,7 +291,7 @@
     return suite ? [id, ...((choix || {})[id] || []).flatMap(v => suite[v] || [])] : [id];
   });
 
-  /* Un seul geste par plat : « Ajouter ». Le cœur des favoris a été retiré (on le prenait pour « Ajouter au panier ») */
+  /* Un seul geste par plat : « Ajouter » */
   function cartePlat(p) {
     const note = p.avis
       ? `<span class="etoiles">${icone('etoile')}</span><span title="% de clients Uber Eats qui recommandent ce plat">${p.avis[0]} % · ${p.avis[1]} avis</span>`

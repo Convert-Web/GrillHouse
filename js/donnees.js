@@ -1,16 +1,14 @@
 /* =====================================================================
    JUMEAUX FACTORY · Réglages du restaurant + carte
    C'est le seul fichier à modifier au quotidien (prix, horaires, plats).
-   Carte recopiée des photos de la carte du restaurant (signée « Jumeaux Factory »)
-   publiées sur Google : prix à faire valider par le gérant.
    ===================================================================== */
 
 (function () {
   /* Viandes au choix (tacos, bowls, Mix) et viandes des assiettes, d'après la carte */
   const VIANDES = ['Kebab', 'Steak', 'Escalope', 'Chicken curry', 'Chicken tandoori', 'Cordon bleu', 'Tenders', 'Nuggets', 'Merguez', 'Kofte'];
-  /* Boissons au choix (menu Uber Eats du restaurant, déc. 2026) */
+  /* Boissons au choix */
   const BOISSONS_33 = ['Coca-Cola', 'Coca-Cola Cherry', 'Coca-Cola Zéro', 'Fanta Orange', 'Orangina', 'Sprite', 'Ice Tea pêche', 'Fuze Tea', 'Oasis Tropical', 'Oasis Pomme Poire', 'Oasis Cassis Framboise', 'Perrier', 'Cristalline'];
-  /* Sauces (menu Uber Eats du restaurant, déc. 2026) */
+  /* Sauces au choix */
   const SAUCES = ['Blanche', 'Algérienne', 'Samouraï', 'Harissa', 'Brésilienne', 'Curry', 'Chili Thaï', 'Barbecue', 'Burger', 'Ketchup', 'Mayonnaise'];
   const VIANDES_ASSIETTE = ['Kebab', 'Steak', 'Tandoori', 'Curry', 'Merguez', 'Kofte'];
 
@@ -22,7 +20,7 @@
       adresse: '24 rue Fleur Bégné',
       codePostal: '77130',
       ville: 'Montereau-Fault-Yonne',
-      telephone: '06 74 77 96 39',      // téléphone du restaurant (celui de sa fiche Uber Eats)
+      telephone: '06 74 77 96 39',      // téléphone du restaurant
       telephoneIntl: '+33674779639',    // le même au format international
       /* Numéro qui reçoit les commandes sur WhatsApp (format international, sans +).
          Pour la démonstration : numéro de ConvertWEB. À la signature : le mobile du restaurant. */
