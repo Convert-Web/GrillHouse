@@ -271,17 +271,21 @@
     if (g.texte != null) {
       return `<div class="champ"><label for="ch-${id}">${echap(g.titre)} <small>(${g.facultatif ? 'si vous voulez' : 'à remplir'})</small></label><input class="saisie" id="ch-${id}" name="ch-${id}" placeholder="${echap(g.texte)}" maxlength="60" autocomplete="off"${g.facultatif ? '' : ` required aria-describedby="err-${id}"`}>${g.facultatif ? '' : `<p class="erreur" id="err-${id}" hidden>Indiquez ${echap(minuscule(g.titre))}.</p>`}</div>`;
     }
-    const multiple = g.facultatif || n > 1;
+    /* Entre « nombre » et « max » choix (ex. 1 ou 2 sauces) */
+    const plage = !g.facultatif && g.max > n;
+    const multiple = g.facultatif || n > 1 || plage;
     /* Des mots simples : combien en choisir, et si c'est obligatoire ou non */
-    const aide = g.facultatif ? (g.prix ? `si vous voulez · + ${euros(g.prix)} par choix` : 'si vous voulez') : `choisissez-en ${n}`;
-    const max = g.facultatif ? (g.max || g.liste.length) : n;
+    const aide = g.facultatif ? (g.prix ? `si vous voulez · + ${euros(g.prix)} par choix` : 'si vous voulez')
+      : plage ? `choisissez-en ${n} ${g.max - n === 1 ? 'ou' : 'à'} ${g.max}` : `choisissez-en ${n}`;
+    const max = g.facultatif ? (g.max || g.liste.length) : plage ? g.max : n;
     return `<fieldset class="champ" data-groupe="${id}" data-nombre="${g.facultatif ? 0 : n}" data-max="${max}">
           <legend>${echap(g.titre)} <small>(${aide})</small>${g.facultatif ? '' : `<span class="fait-coche" hidden>${icone('check')}<span class="sr">choisi</span></span>`}</legend>
-          ${g.facultatif ? '' : `<p class="erreur" id="err-${id}" hidden>${n > 1 ? `Choisissez ${n} ${echap((g.etiquette || 'choix').toLowerCase())}.` : `Choisissez ${echap(minuscule(g.titre))}.`}</p>`}
+          ${g.facultatif ? '' : `<p class="erreur" id="err-${id}" hidden>${g.erreur ? echap(g.erreur) : n > 1 ? `Choisissez ${n} ${echap((g.etiquette || 'choix').toLowerCase())}.` : `Choisissez ${echap(minuscule(g.titre))}.`}</p>`}
           <div class="pastilles-choix">${g.liste.map(v => {
             const nom = nomChoix(v), px = typeof v === 'object' ? v.prix : 0;
             return `<label class="option"><input type="${multiple ? 'checkbox' : 'radio'}" name="ch-${id}" value="${echap(nom)}"><span>${echap(nom)}${px ? ` <small class="prix">+ ${euros(px)}</small>` : ''}</span></label>`;
           }).join('')}${g.autre ? `<label class="option"><input type="${multiple ? 'checkbox' : 'radio'}" name="ch-${id}" value="Autre"><span>Autre</span></label>` : ''}</div>
+          ${plage && g.maxAtteint ? `<p class="aide-max" aria-live="polite" data-texte="${echap(g.maxAtteint)}"></p>` : ''}
           ${g.autre ? `<input class="saisie saisie-autre" name="ch-${id}-autre" aria-label="${echap(g.titre)} : laquelle ?" placeholder="${echap(g.autre)}" maxlength="40" autocomplete="off" aria-describedby="err-${id}-autre" hidden><p class="erreur" id="err-${id}-autre" hidden>${echap(g.autre)}.</p>` : ''}
         </fieldset>${g.suite ? `<div class="suite" data-suite="${id}"></div>` : ''}`;
   }
@@ -541,10 +545,13 @@
       const cases = $$('input[type="checkbox"], input[type="radio"]', fs), coches = cases.filter(c => c.checked).length;
       const max = Number(fs.dataset.max), voulu = Number(fs.dataset.nombre);
       if (cases[0] && cases[0].type === 'checkbox') cases.forEach(c => { c.disabled = exclus.has(fs.dataset.groupe) || (!c.checked && coches >= max); });
-      if (voulu && coches === voulu) marquerGroupe(fs, true);
+      if (voulu && coches >= voulu) marquerGroupe(fs, true);
       /* Question réglée : une coche à côté du titre */
       const coche = $('.fait-coche', fs);
-      if (coche) coche.hidden = !(voulu && coches === voulu);
+      if (coche) coche.hidden = !(voulu && coches >= voulu);
+      /* Maximum atteint (ex. 2 sauces) : les autres boutons sont grisés, une phrase dit quoi faire */
+      const aideMax = $('.aide-max', fs);
+      if (aideMax) aideMax.textContent = coches >= max ? aideMax.dataset.texte : '';
     });
     $('[data-qte="-1"]', ficheForm).disabled = o.qte <= 1;
   }
@@ -564,8 +571,8 @@
     const fs = e.target.closest('fieldset[data-groupe]');
     /* Au clavier ou avec un lecteur d'écran, la fiche ne bouge pas toute seule */
     if (!fs || !fiche.open || Date.now() - dernierToucher > 1500 || questionsPassees.has(fs.dataset.groupe) || e.target.value === 'Autre') return;
-    const voulu = Number(fs.dataset.nombre);
-    if (!voulu || $$('input:checked', fs).length !== voulu) return;
+    /* Question réglée jusqu'au bout : le nombre maximum est choisi (ex. 2 viandes, 2 sauces) */
+    if (!Number(fs.dataset.nombre) || $$('input:checked', fs).length !== Number(fs.dataset.max)) return;
     questionsPassees.add(fs.dataset.groupe);
     const champs = $$('.fiche-corps .champ', ficheForm).filter(c => c.getClientRects().length);
     const suivante = champs[champs.indexOf(fs) + 1];
@@ -582,6 +589,10 @@
       majFiche();
     }
     if (e.target.closest('[data-fermer-fiche]')) fermerDialog(fiche);
+    /* Une sauce grisée touchée alors que le maximum est atteint : on montre la phrase qui explique quoi faire */
+    const grise = e.target.closest('.option');
+    const aideMax = grise && grise.querySelector('input:disabled') && $('.aide-max', grise.closest('fieldset'));
+    if (aideMax && aideMax.textContent) aideMax.scrollIntoView({ block: 'nearest', behavior: mouvementReduit ? 'auto' : 'smooth' });
   });
   /* Affiche ou efface l'erreur d'un champ ; renvoie true si le champ est valide */
   function verifierChamp(champ, valide) {
@@ -609,7 +620,7 @@
     $$('[required]', ficheForm).forEach(c => { if (!c.value.trim()) manques.push({ el: c, marquer: v => verifierChamp(c, v) }); });
     $$('fieldset[data-groupe]', ficheForm).forEach(fs => {
       const voulu = Number(fs.dataset.nombre);
-      if (voulu && $$('input:checked', fs).length !== voulu) manques.push({ el: $('input', fs), marquer: v => marquerGroupe(fs, v) });
+      if (voulu && $$('input:checked', fs).length < voulu) manques.push({ el: $('input', fs), marquer: v => marquerGroupe(fs, v) });
       const autre = $('.saisie-autre', fs);
       if (autre && !autre.hidden && !autre.value.trim()) manques.push({ el: autre, marquer: v => verifierChamp(autre, v) });
     });
@@ -777,7 +788,7 @@
     else if (p.menu && T.boissonsMenu.length === 0) d.push(F.seul);
     choixDe(p, l.choix).forEach(id => {
       const g = CHOIX[id], vals = (l.choix || {})[id];
-      if (g && vals && vals.length) d.push(`${g.etiquette || g.titre} : ${vals.join(', ')}`);
+      if (g && vals && vals.length) d.push(`${(vals.length > 1 && g.pluriel) || g.etiquette || g.titre} : ${vals.join(', ')}`);
     });
     if (l.base) d.push('Base : ' + l.base);
     if (l.viandes) d.push('Viande : ' + l.viandes);

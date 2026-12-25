@@ -55,6 +55,9 @@
 
     /* ---------- Choix proposés dans la fiche d'un plat ----------
        liste : un choix obligatoire (ou « nombre » choix exactement)
+       liste + max : entre « nombre » (1 par défaut) et « max » choix (ex. 1 ou 2 sauces) ;
+         erreur : message s'il n'y a rien de choisi ; maxAtteint : phrase affichée une fois le maximum atteint ;
+         pluriel : mot du panier et de WhatsApp quand il y a plusieurs choix
        facultatif + prix : suppléments à cocher, chacun ajoute son prix
        texte : champ libre (obligatoire sauf « facultatif ») ; autre : ajoute un bouton « Autre » avec un champ pour écrire
        sauf : { autre choix: [valeurs] } = choix impossible avec ces valeurs (ex. pas de glace avec le milkshake)
@@ -71,7 +74,9 @@
       assietteP: { titre: 'Votre viande', etiquette: 'Viande', liste: ['Tandoori', 'Curry', 'Merguez', 'Kofte'] },
       viandes2: { titre: 'Vos 2 viandes', etiquette: 'Viandes', liste: VIANDES, nombre: 2 },
       viandes3: { titre: 'Vos 3 viandes', etiquette: 'Viandes', liste: VIANDES, nombre: 3 },
-      sauce:    { titre: 'Votre sauce', etiquette: 'Sauce', liste: SAUCES },
+      sauce:    { titre: 'Vos sauces', etiquette: 'Sauce', pluriel: 'Sauces', liste: SAUCES, max: 2,
+                  erreur: 'Choisissez au moins une sauce.',
+                  maxAtteint: 'C’est le maximum : 2 sauces. Pour en prendre une autre, enlevez-en une.' },
       country:  { titre: 'Votre garniture', etiquette: 'Garniture', liste: ['2 tenders', '1 steak 45 g'] },
       jumeaux:  { titre: 'Votre sandwich ou burger', etiquette: 'Sandwich ou burger', liste: [] },   // rempli plus bas
       base:     { titre: 'Votre base', etiquette: 'Base', liste: ['Waffle cone (cornet gaufre)', 'Waffle cup (coupe gaufre)', '15 mini pancakes', 'Crêpe', 'Milkshake', 'Croffle (croissant gaufré)'] },

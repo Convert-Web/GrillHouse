@@ -1383,3 +1383,6 @@ dialog::backdrop { background: rgba(20, 21, 26, .64); -webkit-backdrop-filter: n
 /* Titres usés : un peu de place au-dessus pour que les accents (À, Ê, É) ne soient plus coupés */
 #fiche-titre { padding-top: .2em; margin-top: calc(6px - .2em); }
 .faq-tete h2 { padding-top: .2em; margin-top: -.2em; }
+/* Maximum atteint (ex. 2 sauces) : la phrase apparaît sous les boutons, sans les déplacer */
+.aide-max { margin: 10px 0 0; font-size: .9rem; font-weight: 600; line-height: 1.35; color: var(--noir); }
+.aide-max:empty { display: none; }
