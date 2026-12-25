@@ -1210,7 +1210,7 @@ fieldset.invalide legend { color: var(--rouge-fonce); }
 .rayon-accroche::before { content: '↳ '; color: var(--rouge); }
 @media (min-width: 1024px) { .rayon-titre { font-size: 3rem; } }
 
-/* ---------- Aperçu avant signature (à retirer à la signature du gérant) ----------
+/* ---------- APERÇU : bandeau du site d’aperçu ----------
    Bandeau discret en haut de chaque page ; sur l'accueil il reste fixe et pousse l'en-tête vers le bas. */
 .apercu-bandeau { position: relative; z-index: 50; background: var(--noir); color: #fff; font-size: .8rem; line-height: 1.3; text-align: center; padding: 7px 16px; }
 .apercu-bandeau a { color: inherit; font-weight: 700; text-underline-offset: 2px; }

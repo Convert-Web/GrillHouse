@@ -22,8 +22,7 @@
       ville: 'Montereau-Fault-Yonne',
       telephone: '06 74 77 96 39',      // téléphone du restaurant
       telephoneIntl: '+33674779639',    // le même au format international
-      /* Numéro qui reçoit les commandes sur WhatsApp (format international, sans +).
-         Pour la démonstration : numéro de ConvertWEB. À la signature : le mobile du restaurant. */
+      /* Numéro qui reçoit les commandes sur WhatsApp (format international, sans +) */
       whatsapp: '33763676191',
       email: null,
       uberEats: '',
@@ -43,7 +42,7 @@
       },
       delaiPreparation: 15,             // minutes, pour le premier créneau de retrait proposé
       diviseurPrix: 1,
-      apercu: true,                     // APERÇU avant signature : bandeau + commande par téléphone seulement. À la signature : false.
+      apercu: true,                     // APERÇU : bandeau + commande par téléphone seulement (false = site normal)
 
       /* Mesure d'audience GoatCounter (gratuite, sans cookie). Vide = aucune mesure. */
       analytics: { goatcounter: '' },
