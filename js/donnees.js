@@ -63,7 +63,7 @@
        suite : { valeur: [choix] } = questions en plus quand cette valeur est prise (ex. Menu Jumeaux avec Le Mix) */
     choix: {
       viande:   { titre: 'Votre viande', etiquette: 'Viande', liste: VIANDES },
-      boissonIncluse: { titre: 'Votre boisson (incluse)', etiquette: 'Boisson', liste: BOISSONS_33 },
+      boissonIncluse: { titre: 'Votre boisson comprise', etiquette: 'Boisson', liste: BOISSONS_33 },
       suppViande: { titre: 'Supplément', etiquette: 'Supplément', liste: [{ nom: 'Viande en plus', prix: 2 }], facultatif: true },
       gratine:  { titre: 'Gratiné', etiquette: 'Option', liste: [{ nom: 'Gratiné', prix: 1 }], facultatif: true },
       gratine3: { titre: 'Gratiné', etiquette: 'Option', liste: [{ nom: 'Gratiné', prix: 1.5 }], facultatif: true },
@@ -76,9 +76,9 @@
       sauce:    { titre: 'Votre sauce', etiquette: 'Sauce', liste: SAUCES },
       country:  { titre: 'Votre garniture', etiquette: 'Garniture', liste: ['2 tenders', '1 steak 45 g'] },
       jumeaux:  { titre: 'Votre sandwich ou burger', etiquette: 'Sandwich ou burger', liste: [] },   // rempli plus bas
-      base:     { titre: 'Votre base', etiquette: 'Base', liste: ['Waffle cone', 'Waffle cup', '15 mini pancakes', 'Crêpe', 'Milkshake', 'Croffle'] },
+      base:     { titre: 'Votre base', etiquette: 'Base', liste: ['Waffle cone (cornet gaufre)', 'Waffle cup (coupe gaufre)', '15 mini pancakes', 'Crêpe', 'Milkshake', 'Croffle (croissant gaufré)'] },
       nappage:  { titre: 'Nappage', etiquette: 'Nappage', liste: ['Nutella', 'Nella', 'Caramel', 'Spéculoos', 'Pistache', 'Chocolat blanc'], prix: 1, facultatif: true },
-      glace:    { titre: 'Glace (sauf milkshake)', etiquette: 'Glace', liste: ['Vanille', 'Fraise', 'Pistache', 'Cookies', 'Macadamia', 'Caramel'], prix: 1.5, facultatif: true, sauf: { base: ['Milkshake'] } },
+      glace:    { titre: 'Glace, sauf avec le milkshake', etiquette: 'Glace', liste: ['Vanille', 'Fraise', 'Pistache', 'Cookies', 'Macadamia', 'Caramel'], prix: 1.5, facultatif: true, sauf: { base: ['Milkshake'] } },
       gourmandise: { titre: 'Gourmandise', etiquette: 'Gourmandise', prix: 1, facultatif: true,
         liste: ['Kinder Bueno', 'Kinder Bueno White', 'Kinder Maxi', 'Kinder Country', 'Kit Kat', 'M&M’s', 'Snickers', 'Daim', 'Twix', 'Oreo', 'Galak', 'Smarties', 'Raffaello', 'Ferrero Rocher', 'Bounty', 'Nutella B-ready', 'Lotus'] },
       fruits:   { titre: 'Fruits', etiquette: 'Fruits', liste: [{ nom: 'Fruit frais', prix: 1 }, { nom: 'Fruit sec', prix: 0.5 }], facultatif: true },
@@ -87,7 +87,7 @@
       boisson15: { titre: 'Votre bouteille', etiquette: 'Boisson', liste: ['Coca-Cola'], autre: 'Écrivez votre boisson' },
       the:      { titre: 'Votre thé', etiquette: 'Thé', liste: ['Thé vert', 'Thé noir'] },
       sirop:    { titre: 'Votre sirop', etiquette: 'Sirop', liste: ['Citron', 'Mangue', 'Raisin', 'Grenade', 'Pomme', 'Melon', 'Passion', 'Framboise', 'Litchi', 'Fraise'] },
-      boba:     { titre: 'Vos perles (boba)', etiquette: 'Boba', liste: ['Melon', 'Cerise', 'Myrtille', 'Grenade', 'Litchi', 'Mangue', 'Pomme verte', 'Kiwi', 'Fraise', 'Framboise', 'Citron', 'Passion'] },
+      boba:     { titre: 'Vos perles', etiquette: 'Perles', liste: ['Melon', 'Cerise', 'Myrtille', 'Grenade', 'Litchi', 'Mangue', 'Pomme verte', 'Kiwi', 'Fraise', 'Framboise', 'Citron', 'Passion'] },
     },
 
     /* ---------- Catégories (ordre d'affichage) ---------- */
@@ -103,8 +103,8 @@
       { id: 'bowls',       nom: 'Bowls',       photo: 'p:bucket-kebab',      accroche: 'Blé ou frites, viande et sauce au choix. Seuls ou en menu.' },
       { id: 'salades',     nom: 'Salades',     photo: 'p:salade-cesar',      accroche: 'Fraîches et complètes.' },
       { id: 'soupes',      nom: 'Soupes',      photo: 'p:soupe-lentilles',          accroche: 'Bien chaudes.' },
-      { id: 'desserts',    nom: 'Desserts',    photo: 'p:tiramisu',          accroche: 'Gaufres, crêpes, pancakes à composer, et bubble tea.' },
-      { id: 'boissons',    nom: 'Boissons',    photo: 'p:coca',              accroche: 'Fraîches, et bubble tea.' },
+      { id: 'desserts',    nom: 'Desserts',    photo: 'p:tiramisu',          accroche: 'Gaufres et crêpes à composer, tiramisu et tarte au Daim.' },
+      { id: 'boissons',    nom: 'Boissons',    photo: 'p:coca',              accroche: 'Canettes, bouteilles et bubble tea.' },
     ],
 
     /* ---------- Produits ----------
@@ -178,7 +178,7 @@
       { id: 'soupe-poulet',    cat: 'soupes', nom: 'Soupe au poulet',    desc: 'Servie bien chaude.', prix: 5.00, photo: 'p:soupe-poulet' },
 
       // Desserts
-      { id: 'base-chantilly', cat: 'desserts', nom: 'Base + chantilly', desc: 'Waffle cone, waffle cup, 15 mini pancakes, crêpe, milkshake ou croffle, avec chantilly. Ajoutez nappage, glace, gourmandise ou fruits.', prix: 3.50, choix: ['base', 'nappage', 'glace', 'gourmandise', 'fruits'], tags: ['maison'], photo: 'p:base-chantilly' },
+      { id: 'base-chantilly', cat: 'desserts', nom: 'Dessert à composer', desc: 'Une base avec chantilly : gaufre, pancakes, crêpe, milkshake ou croffle. Ajoutez ce que vous voulez.', prix: 3.50, choix: ['base', 'nappage', 'glace', 'gourmandise', 'fruits'], tags: ['maison'], photo: 'p:base-chantilly' },
       { id: 'tarte-daim',     cat: 'desserts', nom: 'Tarte au Daim',    desc: 'La part.', prix: 2.50, photo: 'p:tarte-daim' },
       { id: 'tiramisu',       cat: 'desserts', nom: 'Tiramisu',         desc: 'Le pot. Nutella et spéculoos, Oreo et Nutella, ou caramel et spéculoos.', prix: 3.00, choix: ['tiramisu'], photo: 'p:tiramisu' },
 

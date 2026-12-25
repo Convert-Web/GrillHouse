@@ -86,7 +86,7 @@
     const s = statut();
     $$('[data-statut]').forEach(el => { el.textContent = texteStatut(s); el.classList.toggle('ouvert', s.ouvert); el.classList.toggle('ferme', !s.ouvert); });
     const delai = R.delaiPreparation || 20;
-    $$('[data-delai]').forEach(el => { el.textContent = s.ouvert && statutPermetImmediat(s, delai) ? `Prêt en ~${delai} min` : 'Précommande'; });
+    $$('[data-delai]').forEach(el => { el.textContent = s.ouvert && statutPermetImmediat(s, delai) ? `Prêt en ${delai} min environ` : 'Commande à l’avance'; });
     return s;
   }
 
@@ -219,7 +219,6 @@
   /* ---------- Rayons, filtres et grille de plats ---------- */
   const PAR_PAGE = 12;
   let filtre = 'tout', limite = PAR_PAGE, recherche = '';
-  let favoris = new Set(lire('grillhouse.favoris.v1', []).filter(id => parId[id]));
 
   function rendreRayons() {
     $('[data-rayons]').innerHTML = T.categories.map(c =>
@@ -240,7 +239,6 @@
 
   function rendreFiltres() {
     const pilules = T.categories.map(c => [c.id, c.nom]);
-    if (favoris.size) pilules.push(['favoris', `<svg class="coeur-mini" aria-hidden="true"><use href="#i-coeur"/></svg>Mes favoris (${favoris.size})`]);
     $('[data-filtres]').innerHTML = pilules.map(([id, nom]) =>
       `<button class="filtre" type="button" role="tab" data-filtre="${id}" aria-selected="${enSections() ? id === rayonActif : id === filtre && !recherche}">${nom}</button>`).join('');
   }
@@ -271,13 +269,14 @@
     if (!g) return '';
     const n = g.nombre || 1;
     if (g.texte != null) {
-      return `<div class="champ"><label for="ch-${id}">${echap(g.titre)} <small>(${g.facultatif ? 'facultatif' : 'obligatoire'})</small></label><input class="saisie" id="ch-${id}" name="ch-${id}" placeholder="${echap(g.texte)}" maxlength="60" autocomplete="off"${g.facultatif ? '' : ` required aria-describedby="err-${id}"`}>${g.facultatif ? '' : `<p class="erreur" id="err-${id}" hidden>Indiquez ${echap(minuscule(g.titre))}.</p>`}</div>`;
+      return `<div class="champ"><label for="ch-${id}">${echap(g.titre)} <small>(${g.facultatif ? 'si vous voulez' : 'à remplir'})</small></label><input class="saisie" id="ch-${id}" name="ch-${id}" placeholder="${echap(g.texte)}" maxlength="60" autocomplete="off"${g.facultatif ? '' : ` required aria-describedby="err-${id}"`}>${g.facultatif ? '' : `<p class="erreur" id="err-${id}" hidden>Indiquez ${echap(minuscule(g.titre))}.</p>`}</div>`;
     }
     const multiple = g.facultatif || n > 1;
-    const aide = g.facultatif ? (g.prix ? `facultatif · + ${euros(g.prix)} l’unité` : 'facultatif') : (n > 1 ? `${n} au choix` : 'obligatoire');
+    /* Des mots simples : combien en choisir, et si c'est obligatoire ou non */
+    const aide = g.facultatif ? (g.prix ? `si vous voulez · + ${euros(g.prix)} par choix` : 'si vous voulez') : `choisissez-en ${n}`;
     const max = g.facultatif ? (g.max || g.liste.length) : n;
     return `<fieldset class="champ" data-groupe="${id}" data-nombre="${g.facultatif ? 0 : n}" data-max="${max}">
-          <legend>${echap(g.titre)} <small>(${aide})</small></legend>
+          <legend>${echap(g.titre)} <small>(${aide})</small>${g.facultatif ? '' : `<span class="fait-coche" hidden>${icone('check')}<span class="sr">choisi</span></span>`}</legend>
           ${g.facultatif ? '' : `<p class="erreur" id="err-${id}" hidden>${n > 1 ? `Choisissez ${n} ${echap((g.etiquette || 'choix').toLowerCase())}.` : `Choisissez ${echap(minuscule(g.titre))}.`}</p>`}
           <div class="pastilles-choix">${g.liste.map(v => {
             const nom = nomChoix(v), px = typeof v === 'object' ? v.prix : 0;
@@ -292,13 +291,12 @@
     return suite ? [id, ...((choix || {})[id] || []).flatMap(v => suite[v] || [])] : [id];
   });
 
+  /* Un seul geste par plat : « Ajouter ». Le cœur des favoris a été retiré (on le prenait pour « Ajouter au panier ») */
   function cartePlat(p) {
-    const fav = favoris.has(p.id);
     const note = p.avis
       ? `<span class="etoiles">${icone('etoile')}</span><span title="% de clients Uber Eats qui recommandent ce plat">${p.avis[0]} % · ${p.avis[1]} avis</span>`
       : badges({ tags: (p.tags || []).slice(0, 1) });
     return `<article class="plat" data-plat-ligne="${p.id}" data-cat="${p.cat}"${p.cat === 'desserts' || p.rose ? ' data-rose' : ''}>
-      <button class="coeur" type="button" data-favori="${p.id}" aria-pressed="${fav}" aria-label="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${echap(p.nom)}">${icone('coeur')}</button>
       <button class="plat-image" type="button" data-plat="${p.id}" tabindex="-1" aria-hidden="true">${detour(detourPlat(p), { alt: p.nom, sizes: '(min-width: 1100px) 230px, (min-width: 768px) 210px, 150px' })}</button>
       <div class="plat-note">${note}</div>
       <h3>${echap(p.nom)}</h3>
@@ -320,12 +318,11 @@
       /* Rien dans les noms ni les descriptions : on cherche dans les choix (Kinder, Orangina, sauce samouraï…) */
       return trouves.length ? trouves : avec(p => `${fiche(p)} ${(p.choix || []).map(id => (CHOIX[id].liste || []).map(nomChoix).join(' ')).join(' ')}`);
     }
-    if (filtre === 'favoris') return T.produits.filter(p => favoris.has(p.id));
     if (filtre === 'tout') return melange;
     return T.produits.filter(p => p.cat === filtre);
   }
 
-  /* Sans recherche ni favoris : toute la carte, rayon par rayon, chaque rayon avec son titre */
+  /* Sans recherche : toute la carte, rayon par rayon, chaque rayon avec son titre */
   let rayonActif = T.categories[0].id;
   const enSections = () => filtre === 'tout' && !recherche;
   function rendreCarte() {
@@ -369,7 +366,7 @@
   window.addEventListener('scroll', () => { if (!rafRayon) rafRayon = requestAnimationFrame(() => { rafRayon = 0; majRayonActif(); majNavBasse(); }); }, { passive: true });
 
   function choisirFiltre(id) {
-    if (id !== 'favoris' && id !== 'tout' && !catParId[id]) return;
+    if (id !== 'tout' && !catParId[id]) return;
     const avant = enSections();
     recherche = ''; limite = PAR_PAGE;
     $('[data-recherche]').value = '';
@@ -400,25 +397,6 @@
     $('[data-voir-plus]').addEventListener('click', () => { limite += PAR_PAGE; rendreCarte(); });
     $('[data-filtres]').addEventListener('click', e => { const f = e.target.closest('[data-filtre]'); if (f) choisirFiltre(f.dataset.filtre); });
     $('[data-carte]').addEventListener('click', e => {
-      const c = e.target.closest('[data-favori]');
-      if (c) {
-        const id = c.dataset.favori;
-        if (favoris.has(id)) favoris.delete(id); else favoris.add(id);
-        ecrire('grillhouse.favoris.v1', [...favoris]);
-        const aime = favoris.has(id);
-        if (filtre === 'favoris' && !recherche) {
-          const rang = $$('[data-favori]').indexOf(c);
-          if (!favoris.size) filtre = 'tout';
-          rendreCarte();
-          const coeurs = $$('[data-carte] [data-favori]');
-          if (coeurs.length) coeurs[Math.min(rang, coeurs.length - 1)].focus({ preventScroll: true });
-        } else {
-          c.setAttribute('aria-pressed', String(aime));
-          c.setAttribute('aria-label', `${aime ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${parId[id].nom}`);
-          rendreFiltres();
-        }
-        return toast(favoris.has(id) ? `${parId[id].nom} ajouté aux favoris` : 'Retiré des favoris');
-      }
       const d = e.target.closest('[data-ajout-direct]');
       if (d) {
         const p = parId[d.dataset.ajoutDirect];
@@ -446,7 +424,7 @@
         <span class="fav-note">${p.avis ? `${icone('etoile')}${p.avis[0]} % recommandé · ${p.avis[1]} avis` : echap(p.desc || '')}</span>
         <span class="fav-prix prix">${euros(prixDe(p))}${p.menu ? ` · ${F.court} ${euros(prixDe(p, 'menu'))}` : ''}</span>
       </span>
-      <button class="btn-ajouter" type="button" data-plat="${p.id}" aria-label="Ajouter au panier : ${echap(p.nom)}">${icone('plus')}<span>Ajouter</span></button>
+      <button class="btn-ajouter" type="button" data-plat="${p.id}" aria-label="Ajouter au panier : ${echap(p.nom)}">${icone('sac')}<span>Ajouter</span></button>
     </li>`).join('');
   }
 
@@ -473,6 +451,7 @@
   function ouvrirFiche(id, formule) {
     const p = parId[id]; if (!p) return;
     ficheProduit = p;
+    questionsPassees = new Set();
     fiche.toggleAttribute('data-rose', p.cat === 'desserts' || !!p.rose);
     const enMenu = !!p.menu && formule === 'menu';
     const sucre = p.cat === 'desserts' || p.cat === 'boissons'; // pas de « sans oignons » pour un dessert ou une boisson
@@ -500,7 +479,7 @@
         </fieldset>` : ''}` : ''}
         ${(p.choix || []).map(blocChoix).join('')}
         ${p.base ? `<div class="champ"><label for="f-base">Base de la pizza <small>(obligatoire)</small></label><input class="saisie" id="f-base" name="base" placeholder="Ex. tomate ou crème fraîche" maxlength="60" required aria-describedby="err-base"><p class="erreur" id="err-base" hidden>Indiquez la base de votre pizza.</p></div>` : ''}
-        <div class="champ"><label for="f-note">Une précision ? ${sucre ? '<small>(facultatif)</small>' : '<small>(sans oignons, bien cuit…)</small>'}</label><textarea class="zone" id="f-note" name="note" maxlength="160" placeholder="${sucre ? 'Écrivez ici si besoin' : 'Ex. sans oignons, bien cuit'}"></textarea></div>
+        <div class="champ"><label for="f-note">Une précision ? <small>(si vous voulez)</small></label><textarea class="zone" id="f-note" name="note" maxlength="160" placeholder="${sucre ? 'Écrivez ici si besoin' : 'Ex. sans oignons, bien cuit'}"></textarea></div>
       </div>
       <div class="fiche-pied">
         <div class="quantite" role="group" aria-label="Quantité">
@@ -508,7 +487,7 @@
           <output name="qte" aria-live="polite">1</output>
           <button type="button" data-qte="1" aria-label="Ajouter un">+</button>
         </div>
-        <button class="btn" type="submit"><span>Ajouter</span><span class="prix" data-fiche-total></span></button>
+        <button class="btn" type="submit"><span>Ajouter<span class="au-panier"> au panier</span></span><span class="prix" data-fiche-total></span></button>
       </div>`;
     majFiche();
     ouvrirDialog(fiche);
@@ -563,11 +542,38 @@
       const max = Number(fs.dataset.max), voulu = Number(fs.dataset.nombre);
       if (cases[0] && cases[0].type === 'checkbox') cases.forEach(c => { c.disabled = exclus.has(fs.dataset.groupe) || (!c.checked && coches >= max); });
       if (voulu && coches === voulu) marquerGroupe(fs, true);
+      /* Question réglée : une coche à côté du titre */
+      const coche = $('.fait-coche', fs);
+      if (coche) coche.hidden = !(voulu && coches === voulu);
     });
     $('[data-qte="-1"]', ficheForm).disabled = o.qte <= 1;
   }
 
-  ficheForm.addEventListener('change', majFiche);
+  /* Fait monter une question en haut de la fiche, sous la photo */
+  function montrerQuestion(champ) {
+    const corps = $('.fiche-corps', ficheForm);
+    if (!champ || !corps) return;
+    const haut = champ.getBoundingClientRect().top - corps.getBoundingClientRect().top + corps.scrollTop - 10;
+    corps.scrollTo({ top: Math.max(0, haut), behavior: mouvementReduit ? 'auto' : 'smooth' });
+  }
+  /* Une question réglée : la fiche glisse toute seule jusqu'à la suivante (une seule fois par question) */
+  let questionsPassees = new Set(), dernierToucher = 0;
+  ficheForm.addEventListener('pointerdown', () => { dernierToucher = Date.now(); });
+  ficheForm.addEventListener('change', e => {
+    majFiche();
+    const fs = e.target.closest('fieldset[data-groupe]');
+    /* Au clavier ou avec un lecteur d'écran, la fiche ne bouge pas toute seule */
+    if (!fs || !fiche.open || Date.now() - dernierToucher > 1500 || questionsPassees.has(fs.dataset.groupe) || e.target.value === 'Autre') return;
+    const voulu = Number(fs.dataset.nombre);
+    if (!voulu || $$('input:checked', fs).length !== voulu) return;
+    questionsPassees.add(fs.dataset.groupe);
+    const champs = $$('.fiche-corps .champ', ficheForm).filter(c => c.getClientRects().length);
+    const suivante = champs[champs.indexOf(fs) + 1];
+    const corps = $('.fiche-corps', ficheForm);
+    setTimeout(() => {
+      if (suivante && document.contains(suivante) && suivante.getBoundingClientRect().top > corps.getBoundingClientRect().top + 20) montrerQuestion(suivante);
+    }, 260);
+  });
   ficheForm.addEventListener('click', e => {
     const b = e.target.closest('[data-qte]');
     if (b) {
@@ -598,16 +604,21 @@
 
   ficheForm.addEventListener('submit', e => {
     e.preventDefault();
-    const obligatoires = $$('[required]', ficheForm);
-    const invalides = obligatoires.filter(c => !verifierChamp(c, c.value.trim().length > 0));
+    /* Ce qui manque, dans l'ordre de la fiche. Un seul message à la fois : celui de la première question à régler */
+    const manques = [];
+    $$('[required]', ficheForm).forEach(c => { if (!c.value.trim()) manques.push({ el: c, marquer: v => verifierChamp(c, v) }); });
     $$('fieldset[data-groupe]', ficheForm).forEach(fs => {
       const voulu = Number(fs.dataset.nombre);
-      if (voulu && !marquerGroupe(fs, $$('input:checked', fs).length === voulu)) invalides.push($('input', fs));
+      if (voulu && $$('input:checked', fs).length !== voulu) manques.push({ el: $('input', fs), marquer: v => marquerGroupe(fs, v) });
       const autre = $('.saisie-autre', fs);
-      if (autre && !autre.hidden && !verifierChamp(autre, autre.value.trim().length > 0)) invalides.push(autre);
+      if (autre && !autre.hidden && !autre.value.trim()) manques.push({ el: autre, marquer: v => verifierChamp(autre, v) });
     });
-    if (invalides.length) {
-      invalides.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))[0].focus();
+    if (manques.length) {
+      /* On montre la question, avec son message, en haut de la fiche */
+      const premier = manques.sort((a, b) => (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))[0];
+      premier.marquer(false);
+      premier.el.focus({ preventScroll: true });
+      montrerQuestion(premier.el.closest('.champ'));
       return;
     }
     const o = lireFiche();
@@ -811,7 +822,7 @@
         <div class="recap" aria-label="Votre commande">${echap(dernierRecap.texte)}</div>
       </div>`;
       corps.scrollTop = 0;
-      pied.innerHTML = `<button class="btn btn-plein" type="button" data-vider>${icone('check')}C’est commandé, vider le panier</button>
+      pied.innerHTML = `<button class="btn btn-plein" type="button" data-vider>${icone('check')}C’est commandé</button>
         <button class="lien-discret" type="button" data-retour style="justify-self:center">Revenir à ma commande</button>`;
       return;
     }
@@ -819,10 +830,10 @@
       corps.innerHTML = `<div class="envoye">
         <div class="envoye-icone">${icone('whatsapp')}</div>
         <strong>Plus qu’une étape</strong>
-        <p>WhatsApp s’est ouvert avec votre commande déjà écrite. Appuyez sur <b>Envoyer</b> dans WhatsApp pour nous la transmettre.</p>
+        <p>Dans WhatsApp, appuyez sur <b>Envoyer</b> pour que votre commande nous arrive.</p>
         <p>${R.telephone ? `WhatsApp ne s’est pas ouvert ? Appelez-nous au <a href="tel:${R.telephoneIntl}"><b>${R.telephone}</b></a>.` : 'WhatsApp ne s’est pas ouvert ? Revenez à votre commande et appuyez à nouveau sur « Envoyer ».'}</p>
       </div>`;
-      pied.innerHTML = `<button class="btn btn-plein" type="button" data-vider>${icone('check')}C’est envoyé, vider le panier</button>
+      pied.innerHTML = `<button class="btn btn-plein" type="button" data-vider>${icone('check')}C’est envoyé</button>
         <button class="lien-discret" type="button" data-retour style="justify-self:center">Revenir à ma commande</button>`;
       return;
     }
@@ -854,23 +865,23 @@
           ${propositionMenu(l, i)}
         </li>`;
       }).join('')}</ul>
-      ${suggestions()}
       <form class="commande" data-commande novalidate>
         <h3 class="etape-panier"><span aria-hidden="true">2</span>Votre prénom et l’heure</h3>
         ${options.differe ? `<p class="alerte">${s.ouvert ? 'Il est trop tard pour un retrait ce soir.' : 'Nous sommes fermés pour le moment.'} Votre commande sera préparée pour l’heure choisie.</p>` : ''}
-        <div class="champ"><label for="c-nom">Votre prénom <small>(obligatoire)</small></label><input class="saisie" id="c-nom" name="nom" autocomplete="given-name" required minlength="2" maxlength="40" value="${echap(brouillon.nom)}" placeholder="Pour vous appeler au comptoir" aria-describedby="err-nom"><p class="erreur" id="err-nom" hidden>Indiquez votre prénom (2 lettres minimum).</p></div>
+        <div class="champ"><label for="c-nom">Votre prénom</label><input class="saisie" id="c-nom" name="nom" autocomplete="given-name" required minlength="2" maxlength="40" value="${echap(brouillon.nom)}" placeholder="Pour vous appeler au comptoir" aria-describedby="err-nom"><p class="erreur" id="err-nom" hidden>Indiquez votre prénom (2 lettres minimum).</p></div>
         <div class="piege" aria-hidden="true"><label for="c-site">Ne pas remplir</label><input id="c-site" name="site" tabindex="-1" autocomplete="off"></div>
         <div class="champ"><label for="c-retrait">Heure de retrait</label>
           <select class="saisie" id="c-retrait" name="retrait">${options.map(o => `<option${o === retraitChoisi ? ' selected' : ''}>${echap(o)}</option>`).join('')}</select>
         </div>
-        <div class="champ"><label for="c-remarque">Un mot pour la cuisine ? <small>(facultatif)</small></label><input class="saisie" id="c-remarque" name="remarque" maxlength="140" value="${echap(brouillon.remarque)}" placeholder="Ex. couverts, sauces à part"></div>
+        <div class="champ"><label for="c-remarque">Un mot pour la cuisine ? <small>(si vous voulez)</small></label><input class="saisie" id="c-remarque" name="remarque" maxlength="140" value="${echap(brouillon.remarque)}" placeholder="Ex. couverts, sauces à part"></div>
         <p class="erreur" id="err-envoi" role="alert" hidden></p>
-      </form>`;
+      </form>
+      ${suggestions()}`;
     pied.innerHTML = `
       <div class="total"><span>Total</span><strong class="prix">${euros(totalPanier())}</strong></div>
       ${economie() > 0 ? `<p class="economie">${icone('check')}Vous économisez <b>${euros(economie())}</b> par rapport à la livraison Uber Eats</p>` : ''}
       ${parWhatsApp ? `<button class="btn btn-whatsapp btn-plein" type="button" data-envoyer>${icone('whatsapp')}Envoyer ma commande</button>
-      <p class="petit-texte">WhatsApp s’ouvre avec votre commande déjà écrite : il suffit d’appuyer sur <b>Envoyer</b>. Vous payez au comptoir.</p>
+      <p class="petit-texte">WhatsApp va s’ouvrir avec votre commande déjà écrite : appuyez sur <b>Envoyer</b>. Vous payez au comptoir.</p>
       ${R.telephone ? `<p class="petit-texte">Vous n’avez pas WhatsApp ? Appelez le <a href="tel:${R.telephoneIntl}">${R.telephone}</a></p>` : ''}`
       : `<button class="btn btn-plein" type="button" data-envoyer>${icone('tel')}Commander par téléphone</button>
       <p class="petit-texte">Votre commande s’affiche, prête à lire : vous appelez le ${R.telephone} et vous payez au comptoir.</p>`}`;
@@ -1025,7 +1036,7 @@
       errEnvoi.hidden = true;
       // Anti-robot : le champ piège doit rester vide et un humain met au moins 3 s à remplir
       if (form.site.value || Date.now() - panierOuvertA < 3000) {
-        errEnvoi.textContent = 'Vérifiez votre commande puis appuyez à nouveau sur « Envoyer ».';
+        errEnvoi.textContent = 'Appuyez encore une fois sur « Envoyer ma commande ».';
         errEnvoi.hidden = false;
         return;
       }
