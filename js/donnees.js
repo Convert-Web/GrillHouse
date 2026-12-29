@@ -99,11 +99,12 @@
        fond : décor du rayon, comme sur la carte papier (bois, table, tableau, claire, papier, ardoise, rose)
        vue : « grand » = de grandes photos, puis une ligne par plat sans photo · « vitrine » = une grande photo pour tout le rayon
        boisson : « avec boisson 33 cl » à côté du titre · plus : l'étiquette bordeaux à droite du titre
+       suite : le titre de la liste des plats sans photo, posée sur une feuille de papier
        rang : les rayons courts qui portent le même numéro se suivent sur une même ligne (ordinateur) */
     categories: [
       { id: 'formules',    nom: 'Menus',       fond: 'bois',    vue: 'grand', photo: 'p:menu-jumeaux' },
       { id: 'burgers',     nom: 'Burgers',     fond: 'table',   vue: 'grand', photo: 'p:burger-double-cheese', boisson: true, plus: ['Supplément viande', 2] },
-      { id: 'sandwichs',   nom: 'Sandwichs',   fond: 'tableau', vue: 'grand', photo: 'p:kebab', boisson: true },
+      { id: 'sandwichs',   nom: 'Sandwichs',   fond: 'tableau', vue: 'grand', photo: 'p:kebab', boisson: true, suite: 'Les autres sandwichs' },
       { id: 'tacos',       nom: 'Tacos',       fond: 'claire',  vue: 'tacos', photo: 'p:tacos', boisson: true, accroche: 'Garnis de frites et de sauce fromagère.' },
       { id: 'assiettes',   nom: 'Assiettes',   fond: 'papier',  vue: 'grand', photo: 'p:assiette' },
       { id: 'lahmacuns',   nom: 'Lahmacuns',   fond: 'papier',  rang: 1, vue: 'vitrine', photo: 'p:lahmacun' },

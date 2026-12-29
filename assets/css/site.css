@@ -355,8 +355,8 @@ body, .filtres { background: var(--papier) url('../img/papier.webp') 0 0 / 420px
 /* Tacos : le titre finit l'ardoise des sandwichs, le tacos est posé sur du bois clair */
 .fond-claire { --titre: 178px; margin-top: -1px; padding-block: 0 56px; }
 .fond-claire::before { z-index: -3; background: url('../img/table-claire.webp') 50% 100% / auto 100% repeat-x, #caa680; }
-.fond-claire::after { content: ''; position: absolute; inset: 0 0 auto; height: calc(var(--titre) + 26px); z-index: -1; background: var(--noir) url('../img/ardoise.webp') 0 0 / 560px; -webkit-mask: var(--dechire-bas); mask: var(--dechire-bas); }
-.fond-claire .rayon-tete { height: var(--titre); margin: 0; align-content: center; }
+.fond-claire .rayon-tete::after { content: ''; position: absolute; top: 0; bottom: -26px; left: 50%; width: 100vw; translate: -50%; z-index: -1; background: var(--noir) url('../img/ardoise.webp') 0 0 / 560px; -webkit-mask: var(--dechire-bas); mask: var(--dechire-bas); }
+.fond-claire .rayon-tete { position: relative; min-height: var(--titre); margin: 0; padding-block: 16px 4px; align-content: center; }
 .fond-claire .rayon-tete::before { content: ''; width: 100%; height: 10px; background: radial-gradient(circle, var(--jaune) 0 3px, transparent 3.6px) 50% 0 / 19px 10px repeat-x; }
 .fond-ardoise { padding-block: 62px 66px; }
 .fond-ardoise, .bandeau-jaune { --dechire: url('../img/dechire-haut.svg') 50% 0 / 1400px 26px repeat-x, linear-gradient(#000 0 0) 0 25px / 100% calc(100% - 50px) no-repeat, url('../img/dechire-bas.svg') 50% 100% / 1400px 26px repeat-x; }
@@ -379,8 +379,11 @@ html:not(.decors) :is(.fond-table, .fond-claire, .fond-rose > .wrap)::before { b
 .fond-tableau .rayon-titre, .fond-claire .rayon-titre, .fond-ardoise .rayon-titre { color: var(--jaune); }
 .fond-tableau .rayon-titre { font-size: clamp(3.2rem, 17vw, 4.6rem); }
 .rayon-accroche { text-wrap: balance; margin: 0; font-size: 1.4rem; line-height: 1.25; }
-.avec-boisson { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 1.5rem; line-height: 1.15; }
-.avec-boisson svg { width: 42px; height: 22px; flex: none; margin-top: 20px; transform: scaleY(-1) rotate(152deg); }
+/* La canette, et le texte dont la flèche la montre */
+.avec-boisson { margin: 0; display: grid; grid-template-columns: auto auto; align-items: center; justify-content: start; gap: 0 10px; margin-bottom: 4px; font-size: 1.5rem; line-height: 1.15; }
+.avec-boisson img { grid-row: 1 / 3; width: 46px; height: auto; rotate: -7deg; }
+.avec-boisson .script { align-self: end; }
+.avec-boisson svg { width: 46px; height: 23px; align-self: start; margin: 5px 0 0 4px; }
 .rayon-plus { margin: 0; background: var(--rouge); color: var(--blanc); border-radius: 12px; padding: 6px 14px 4px; font-family: var(--f-titre); font-size: 1.24rem; line-height: 1.15; }
 .rayon-plus b { font-family: var(--f-script); font-weight: 400; margin-left: 4px; }
 @media (min-width: 768px) {
@@ -388,8 +391,9 @@ html:not(.decors) :is(.fond-table, .fond-claire, .fond-rose > .wrap)::before { b
   .rayon-titre { font-size: 5rem; }
   .fond-table .rayon-titre { font-size: 7.5rem; }
   .fond-tableau .rayon-titre { font-size: 6.4rem; }
-  .avec-boisson { font-size: 1.9rem; }
-  .avec-boisson svg { width: 56px; height: 28px; }
+  .avec-boisson { font-size: 1.9rem; gap: 0 14px; }
+  .avec-boisson img { width: 56px; }
+  .avec-boisson svg { width: 58px; height: 29px; }
   .rayon-accroche { font-size: 1.6rem; }
   .rayon-plus { margin-left: auto; font-size: 1.5rem; }
 }
@@ -479,6 +483,27 @@ html:not(.decors) :is(.fond-table, .fond-claire, .fond-rose > .wrap)::before { b
   .simple .plat-nom { font-size: 1.95rem; }
   .plat.simple p { font-size: 1rem; }
   .simple .pinceau { font-size: 1.25rem; }
+}
+/* Une longue liste : la feuille du flyer, déchirée en haut et en bas, posée sur l'ardoise */
+.feuille { position: relative; isolation: isolate; margin: 40px calc(var(--droite) * -1) 0 calc(var(--gauche) * -1); padding: 44px var(--droite) 40px var(--gauche); color: var(--noir); }
+.feuille::before { --dechire: url('../img/dechire-haut.svg') 20% 0 / 1400px 26px repeat-x, linear-gradient(#000 0 0) 0 25px / 100% calc(100% - 50px) no-repeat, url('../img/dechire-bas.svg') 80% 100% / 1400px 26px repeat-x; content: ''; position: absolute; inset: 0; z-index: -1; background: var(--papier) url('../img/papier.webp') 0 0 / 420px; -webkit-mask: var(--dechire); mask: var(--dechire); }
+.feuille-titre { margin: 0 0 10px; font-size: 2rem; line-height: 1.2; color: var(--rouge); rotate: -2deg; }
+.feuille .plat.simple { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; padding: 16px 0 12px; border-top: 0; background: radial-gradient(circle, var(--rouge) 0 1.6px, transparent 2.2px) 0 0 / 11px 5px repeat-x; }
+.feuille .simple-texte { display: contents; }
+.fond .feuille .plat-nom { align-self: center; font-size: clamp(1.7rem, 8.6vw, 2.1rem); color: var(--rouge); }
+.feuille .pinceau { justify-self: end; font-size: 1.4rem; }
+.fond .feuille .plat p { align-self: start; font-size: 1rem; line-height: 1.4; color: #35322f; }
+.fond .feuille .btn-ajouter { grid-column: 2; grid-row: 2; background: var(--noir); border-color: var(--noir); color: var(--blanc); }
+.fond-tableau:has(.feuille) { padding-bottom: 46px; }
+@media (min-width: 768px) {
+  .feuille { margin: 64px 0 0; padding: 60px 32px 56px; }
+  .feuille-titre { grid-column: 1 / -1; font-size: 2.6rem; margin-bottom: 18px; }
+  .fond .feuille .plat-nom { font-size: 1.76rem; }
+}
+@media (min-width: 1024px) {
+  .feuille { padding-inline: 56px; column-gap: 72px; }
+  .fond .feuille .plat-nom { font-size: 2.4rem; }
+  .fond .feuille .plat p { font-size: 1.05rem; }
 }
 
 /* Recherche : une ligne par plat trouvé, avec sa petite photo */

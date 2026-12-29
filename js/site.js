@@ -39,7 +39,7 @@
   /* La photo d'un plat, sinon celle de son rayon */
   const photoDe = p => p.photo || catParId[p.cat].photo;
   /* Photos des plats (assets/img/plats/<nom>-420.webp…) et leurs dimensions, pour réserver la place avant le chargement */
-  const PLATS = {"assiette-kebab":[385,420],"assiette-kofte":[420,220],"assiette":[420,297],"bouteille":[147,420],"bowl-ble":[420,369],"bowl-frites":[372,420],"bubble-tea":[323,420],"burger-180":[420,366],"burger-big-m":[420,351],"burger-cheese":[420,341],"burger-country":[252,420],"burger-double-cheese":[420,305],"burger-supreme":[420,389],"canette":[226,420],"cornet-gaufre":[208,420],"gaufre":[288,420],"jalapenos":[420,273],"kebab":[386,420],"lahmacun":[420,420],"menu-jumeaux":[420,293],"nuggets":[420,288],"riz-crousty":[420,372],"salade-poulet":[420,345],"salade-thon":[420,420],"sandwich-curry":[420,189],"sandwich-kefta":[420,305],"soupe-lentilles":[420,420],"soupe-poulet":[420,270],"tacos":[420,374],"tarte-daim":[420,272],"tenders":[420,261],"tiramisu":[279,420],"wrap-poulet":[367,420]};
+  const PLATS = {"assiette-kebab":[385,420],"assiette-kofte":[420,220],"assiette":[420,297],"bouteille":[147,420],"bowl-ble":[420,369],"bowl-frites":[372,420],"bubble-tea":[323,420],"burger-180":[420,366],"burger-big-m":[420,351],"burger-cheese":[420,341],"burger-country":[252,420],"burger-double-cheese":[420,305],"burger-supreme":[420,389],"canette":[225,420],"cornet-gaufre":[208,420],"gaufre":[288,420],"jalapenos":[420,273],"kebab":[386,420],"lahmacun":[420,420],"menu-jumeaux":[420,293],"nuggets":[420,288],"riz-crousty":[420,372],"salade-poulet":[420,345],"salade-thon":[420,420],"sandwich-curry":[420,189],"sandwich-kefta":[420,305],"soupe-lentilles":[420,420],"soupe-poulet":[420,270],"tacos":[420,374],"tarte-daim":[420,272],"tenders":[420,261],"tiramisu":[279,420],"wrap-poulet":[367,420]};
   /* Photos prises de très près, coupées d'un côté : elles se posent contre ce bord */
   const BORDS = { 'burger-country': 'gauche', tacos: 'gauche', 'salade-poulet': 'droite' };
   /* Plats aussi fournis en 1200 px, pour les photos qui prennent toute la largeur */
@@ -218,6 +218,8 @@
     const lignes = plats.filter(p => !p.photo || p.ligne), photos = plats.filter(p => !lignes.includes(p));
     const vedettes = photos.filter(p => p.vedette);
     const broche = c.fond === 'tableau' ? '<img class="broche" src="assets/img/broche-780.webp" srcset="assets/img/broche-780.webp 780w, assets/img/broche-1170.webp 1170w" sizes="(min-width: 768px) 560px, 100vw" width="780" height="867" alt="" loading="lazy" decoding="async">' : '';
+    /* Une longue liste passe sur une feuille de papier, avec son propre titre */
+    const feuille = !!c.suite && lignes.length > 4;
     let cote = 0;
     return `<div class="grands">${[...vedettes, ...photos.filter(p => !p.vedette)].map(p => `<article class="plat grand ${p.vedette ? 'grand-vedette' : cote++ % 2 ? 'a-gauche' : 'a-droite'}" data-plat-ligne="${p.id}" data-cat="${p.cat}">
         <button class="grand-photo" type="button" data-plat="${p.id}" tabindex="-1" aria-hidden="true">${p.vedette ? broche : ''}${detour(p.photo, { alt: p.nom, cls: 'plat-photo', sizes: p.vedette ? '(min-width: 768px) 620px, 108vw' : '(min-width: 768px) 340px, 62vw' })}</button>
@@ -226,10 +228,10 @@
           <p>${phrase(p.desc)}</p>
           <div class="grand-achat">${prixPlat(p, clair(c) ? '' : 'blanc')}${boutonAjouter(p)}</div>
         </div>
-      </article>`).join('')}</div>${lignes.length ? `<div class="simples">${lignes.map(p => ligneSimple(p, c)).join('')}</div>` : ''}`;
+      </article>`).join('')}</div>${lignes.length ? `<div class="simples${feuille ? ' feuille' : ''}">${feuille ? `<p class="feuille-titre script">${echap(c.suite)}</p>` : ''}${lignes.map(p => ligneSimple(p, clair(c) || feuille)).join('')}</div>` : ''}`;
   }
-  const ligneSimple = (p, c) => `<article class="plat simple" data-plat-ligne="${p.id}" data-cat="${p.cat}">
-        <div class="simple-texte"><h4 class="plat-nom">${echap(p.court || p.nom)}</h4>${prixPlat(p, clair(c) ? '' : 'blanc')}<p>${phrase(p.desc)}</p></div>
+  const ligneSimple = (p, papier) => `<article class="plat simple" data-plat-ligne="${p.id}" data-cat="${p.cat}">
+        <div class="simple-texte"><h4 class="plat-nom">${echap(p.court || p.nom)}</h4>${prixPlat(p, papier ? '' : 'blanc')}<p>${phrase(p.desc)}</p></div>
         ${boutonAjouter(p)}
       </article>`;
   /* Un plat trouvé par la recherche : sa petite photo, son nom complet et son prix, sur une ligne */
@@ -304,7 +306,7 @@
       <div class="rayon-tete">
         <h3 class="rayon-titre" id="titre-${c.id}">${echap(c.nom)}</h3>
         ${c.accroche ? `<p class="rayon-accroche script">${phrase(c.accroche)}</p>` : ''}
-        ${c.boisson ? `<p class="avec-boisson"><span class="script">avec boisson 33 cl</span>${icone('fleche-main')}</p>` : ''}
+        ${c.boisson ? `<p class="avec-boisson">${detour('p:canette', { sizes: '56px' })}<span class="script">avec boisson 33 cl</span>${icone('fleche-main')}</p>` : ''}
         ${c.plus ? `<p class="rayon-plus">${echap(c.plus[0])} <b>+ ${euroRond(c.plus[1])}</b></p>` : ''}
       </div>
       ${corps}
