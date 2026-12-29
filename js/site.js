@@ -27,6 +27,8 @@
   const arrondi = n => Math.round(n * 100) / 100;
   const prixDe = (p, formule) => arrondi(((formule === 'menu' ? p.menu : p.prix) || 0) / (R.diviseurPrix || 1));
   const echap = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /* Phrases : un prix, une quantité ou un « : » ne passe jamais seul à la ligne */
+  const phrase = s => echap(s).replace(/ ([:;!?€%])/g, '\u00a0$1').replace(/(\+) (\d)/g, '$1\u00a0$2').replace(/(\d) (g|cl|€|steaks?|tenders|viandes?)(?![\p{L}])/gu, '$1\u00a0$2');
   /* Pour la recherche : sans accents, « œ » = « oe », apostrophes droites ou courbes */
   const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/['’]/g, ' ');
   const icone = (id, cls = '') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
@@ -41,7 +43,7 @@
   /* Dimensions (version 420 px) de chaque plat détouré, pour réserver la place avant le chargement */
   const DIMS = {"sans-photo":[420,419]};
   /* Photos propres à chaque plat (assets/img/plats/<id>-420.webp…) : utilisées en priorité */
-  const PLATS = {"americain":[420,259],"assiette-2":[420,273],"assiette-classique":[420,273],"assiette-mixte":[420,264],"assiette-tandoori":[420,273],"base-chantilly":[420,312],"big-burger":[420,347],"boursin":[420,212],"bouteille":[138,420],"bowl-ble":[420,366],"bubble-tea":[202,420],"bucket-kebab":[370,420],"cheese":[420,302],"chicken-curry":[420,211],"coca":[222,420],"cordon-bleu":[420,210],"double-big-burger":[420,385],"double-big-plus":[377,420],"double-cheese":[420,349],"double-croc":[420,246],"forma":[420,223],"jalapenos":[420,270],"kebab":[420,216],"kefta":[420,211],"lahmacun-viande":[420,264],"menu-jumeaux":[420,233],"mixte":[420,225],"nuggets":[420,284],"paprika":[420,194],"pizza-turque":[420,264],"salade-cesar":[420,306],"salade-nicoise":[420,293],"shempa":[420,216],"soupe-lentilles":[420,321],"soupe-poulet":[420,357],"tacos-l":[420,206],"tacos-xl":[420,257],"tarte-daim":[420,309],"tenders":[420,240],"tiramisu":[420,358],"touareg":[420,269],"zinger-burger":[420,265],"zinger-rolo":[420,222]};
+  const PLATS = {"americain":[420,259],"assiette-2":[420,273],"assiette-classique":[420,273],"assiette-mixte":[420,264],"assiette-tandoori":[420,273],"base-chantilly":[420,312],"big-burger":[420,347],"boursin":[420,212],"bouteille":[138,420],"bowl-ble":[420,366],"bubble-tea":[202,420],"bucket-kebab":[370,420],"cheese":[420,302],"chicken-curry":[420,211],"coca":[222,420],"cordon-bleu":[420,210],"double-big-burger":[420,385],"double-big-plus":[377,420],"double-cheese":[420,349],"double-croc":[420,246],"forma":[420,223],"jalapenos":[420,270],"kebab":[420,216],"kefta":[420,211],"lahmacun-viande":[420,264],"menu-jumeaux":[420,233],"mixte":[420,225],"nuggets":[420,284],"paprika":[420,194],"pizza-turque":[420,264],"riz-crousty":[420,418],"salade-cesar":[420,306],"salade-nicoise":[420,293],"shempa":[420,216],"soupe-lentilles":[420,321],"soupe-poulet":[420,357],"tacos-l":[420,206],"tacos-xl":[420,257],"tarte-daim":[420,309],"tenders":[420,240],"tiramisu":[420,358],"touareg":[420,269],"zinger-burger":[420,265],"zinger-rolo":[420,222]};
   /* Plats aussi fournis en 1200 px, pour les grands écrans (haut de page, gaufre) */
   const GRANDS = new Set(['double-big-burger', 'tacos-xl', 'assiette-mixte', 'kebab', 'base-chantilly']);
   function detour(cle, { alt = '', lazy = true, cls = '', sizes = '(min-width: 768px) 240px, 45vw', apres = false } = {}) {
@@ -54,8 +56,14 @@
     return `<img class="${cls}" src="${base}-420.webp" srcset="${srcset}" sizes="${sizes}" width="${w}" height="${h}" alt="${echap(alt)}"${lazy ? ' loading="lazy" decoding="async"' : ''}${apres ? ' fetchpriority="low"' : ''}>`;
   }
 
-  const BADGES = { n1: ['badge-n1', 'N°1 des ventes'], populaire: ['badge-populaire', 'Populaire'], maison: ['badge-maison', 'Signature'], vege: ['badge-vege', 'Végétarien'] };
-  const badges = p => (p.tags || []).map(t => BADGES[t] ? `<span class="badge ${BADGES[t][0]}">${BADGES[t][1]}</span>` : '').join('');
+  /* Prix sur un coup de pinceau : euros en grand, centimes au-dessus */
+  const prixCourt = n => { const [e, c] = euros(n).replace(/\s?€/, '').split(','); return `${e}<sup>,${c}\u00a0€</sup>`; };
+  const pinceau = (n, mot = '', cls = '') => `<span class="pinceau${cls ? ' ' + cls : ''}">${mot ? `<small>${mot}</small> ` : ''}<b class="prix">${prixCourt(n)}</b></span>`;
+  /* « + 2 € », « + 1,50 € » */
+  const euroRond = n => (Number.isInteger(n) ? `${n}\u00a0€` : euros(n));
+  /* Les frites dans leur cornet, derrière les burgers et les sandwichs, comme sur la carte papier */
+  const cornet = (p, sizes = '80px', lazy = true) => (p.cat === 'burgers' || p.cat === 'sandwichs' || p.id === 'jumeaux'
+    ? `<img class="cornet" src="assets/img/cut/cornet-420.webp" srcset="assets/img/cut/cornet-160.webp 113w, assets/img/cut/cornet-420.webp 297w, assets/img/cut/cornet-840.webp 594w" sizes="${sizes}" width="297" height="420" alt=""${lazy ? ' loading="lazy" decoding="async"' : ''}>` : '');
 
   /* ---------- Horaires (heure de Paris) ---------- */
   function maintenantParis() {
@@ -84,7 +92,8 @@
   }
   function majStatut() {
     const s = statut();
-    $$('[data-statut]').forEach(el => { el.textContent = texteStatut(s); el.classList.toggle('ouvert', s.ouvert); el.classList.toggle('ferme', !s.ouvert); });
+    const [etat, suite] = texteStatut(s).split(' · ');
+    $$('[data-statut]').forEach(el => { el.innerHTML = `<span>${etat}</span>${suite ? ` <i>·</i> <span>${suite}</span>` : ''}`; el.classList.toggle('ouvert', s.ouvert); el.classList.toggle('ferme', !s.ouvert); });
     const delai = R.delaiPreparation || 20;
     $$('[data-delai]').forEach(el => { el.textContent = s.ouvert && statutPermetImmediat(s, delai) ? `Prêt en ${delai} min environ` : 'Commande à l’avance'; });
     return s;
@@ -128,32 +137,20 @@
   }
 
   /* ---------- Diaporama du haut ---------- */
-  function prixBadge(n) {
-    const [e, c] = euros(n).replace(/\s?€/, '').split(',');
-    return `${e}<sup>,${c}\u00a0€</sup>`;
-  }
-  /* Titre avec la fin mise en valeur en jaune (champ « accent », sinon le dernier mot) */
-  function titreDiapo(d) {
-    const accent = d.accent && d.titre.endsWith(d.accent) ? d.accent : d.titre.split(' ').pop();
-    const debut = d.titre.slice(0, d.titre.length - accent.length).trim();
-    return `${debut ? echap(debut) + ' ' : ''}<span class="accent">${echap(accent)}</span>`;
-  }
-  /* Grand bandeau du haut : la barre jaune du point actif sert de minuteur (fin de l'animation = plat suivant) */
+  /* La barre du point actif sert de minuteur (fin de l'animation = plat suivant) */
   function rendreDiapos() {
     const diapos = T.diaporama.filter(d => parId[d.id]);
     $('[data-diapos]').innerHTML = diapos.map((d, i) => {
       const p = parId[d.id];
       return `<div class="diapo${i === 0 ? ' active' : ''}" id="diapo-${i}" role="tabpanel" aria-roledescription="diapositive" aria-label="${i + 1} sur ${diapos.length}"${i ? ' aria-hidden="true"' : ''}>
-        <div class="diapo-texte">
-          <span class="diapo-sur">${echap(d.surtitre)}</span>
-          <h2>${titreDiapo(d)}</h2>
-          <p>${echap(d.texte)}</p>
-          <button class="btn btn-faim btn-hero" type="button" data-plat="${p.id}" data-formule="${d.formule}"${i ? ' tabindex="-1"' : ''}>Commander</button>
-        </div>
         <div class="diapo-visuel">
-          <span class="soleil" aria-hidden="true"></span>
-          ${detour(detourPlat(p), { alt: p.nom, lazy: i > 0, apres: i > 0, sizes: '(min-width: 1024px) 540px, (min-width: 768px) 45vw, 300px' })}
-          <div class="badge-prix"><small>${d.formule === 'menu' ? 'Le menu' : 'Seulement'}</small><strong>${prixBadge(prixDe(p, d.formule))}</strong></div>
+          ${cornet(p, '(min-width: 768px) 210px, 110px', i > 0)}
+          ${detour(detourPlat(p), { alt: p.nom, lazy: i > 0, apres: i > 0, cls: 'diapo-plat', sizes: '(min-width: 1024px) 540px, (min-width: 768px) 45vw, 300px' })}
+        </div>
+        <div class="diapo-texte">
+          <div class="diapo-titre"><h2 class="plaque"><span>${echap(d.titre)}</span></h2>${pinceau(prixDe(p, d.formule), '', 'blanc')}</div>
+          <p class="script">${phrase(d.texte)}</p>
+          <button class="btn btn-faim btn-hero" type="button" data-plat="${p.id}" data-formule="${d.formule}"${i ? ' tabindex="-1"' : ''}>Commander</button>
         </div>
       </div>`;
     }).join('');
@@ -243,14 +240,6 @@
       `<button class="filtre" type="button" role="tab" data-filtre="${id}" aria-selected="${enSections() ? id === rayonActif : id === filtre && !recherche}">${nom}</button>`).join('');
   }
 
-  // Vue « Tout » : un plat de chaque rayon à tour de rôle, pour une grille variée
-  const melange = (() => {
-    const files = T.categories.map(c => T.produits.filter(p => p.cat === c.id));
-    const out = [];
-    for (let i = 0; out.length < T.produits.length; i++) files.forEach(f => { if (f[i]) out.push(f[i]); });
-    return out;
-  })();
-
   // Plat sans option à choisir : il part directement au panier
   const ajoutDirect = p => !p.menu && !(p.choix && p.choix.length) && !p.base;
   /* Choix d'une fiche : liste (un ou plusieurs choix), suppléments payants, champ libre */
@@ -295,22 +284,94 @@
     return suite ? [id, ...((choix || {})[id] || []).flatMap(v => suite[v] || [])] : [id];
   });
 
-  /* Un seul geste par plat : « Ajouter » */
-  function cartePlat(p) {
-    const note = p.avis
-      ? `<span class="etoiles">${icone('etoile')}</span><span title="% de clients Uber Eats qui recommandent ce plat">${p.avis[0]} % · ${p.avis[1]} avis</span>`
-      : badges({ tags: (p.tags || []).slice(0, 1) });
+  /* Bouton d'un plat : il part au panier, ou il ouvre sa fiche s'il y a quelque chose à choisir */
+  /* « Vanille / Fraise / Pistache » : les choix à la suite, comme sur la carte papier */
+  const enListe = id => CHOIX[id].liste.map(v => `<span class="un">${echap(nomChoix(v))}</span>`).join(' <i>/</i> ');
+  const versPlat = p => (ajoutDirect(p) ? `data-ajout-direct="${p.id}"` : `data-plat="${p.id}"`);
+  const boutonAjouter = (p, texte = 'Ajouter') => `<button class="btn-ajouter" type="button" ${versPlat(p)} aria-label="${texte} au panier : ${echap(p.nom)}">${texte}</button>`;
+
+  /* Un seul geste par plat : « Ajouter ». Dans son rayon, le plat porte le nom court de la carte papier */
+  function cartePlat(p, auRayon) {
+    const h = auRayon ? 'h4' : 'h3';
     return `<article class="plat" data-plat-ligne="${p.id}" data-cat="${p.cat}"${p.cat === 'desserts' || p.rose ? ' data-rose' : ''}>
-      <button class="plat-image" type="button" data-plat="${p.id}" tabindex="-1" aria-hidden="true">${detour(detourPlat(p), { alt: p.nom, sizes: '(min-width: 1100px) 230px, (min-width: 768px) 210px, 150px' })}</button>
-      <div class="plat-note">${note}</div>
-      <h3>${echap(p.nom)}</h3>
-      <p>${echap(p.desc || catParId[p.cat].accroche)}</p>
-      <div class="plat-prix"><strong class="prix">${euros(prixDe(p))}</strong>${p.menu ? `<small class="prix">ou ${euros(prixDe(p, 'menu'))} ${F.court}</small>` : ''}</div>
-      <div class="plat-actions">
-        <button class="btn-oeil" type="button" data-plat="${p.id}" aria-label="Voir le détail : ${echap(p.nom)}">${icone('oeil')}</button>
-        <button class="btn-ajouter" type="button" ${ajoutDirect(p) ? `data-ajout-direct="${p.id}"` : `data-plat="${p.id}"`} aria-label="Ajouter au panier : ${echap(p.nom)}">${icone('sac')}Ajouter</button>
+      <${h} class="plat-nom">${echap((auRayon && p.court) || p.nom)}</${h}>
+      <div class="plat-visuel">
+        <button class="plat-image" type="button" data-plat="${p.id}" tabindex="-1" aria-hidden="true">${cornet(p)}${detour(detourPlat(p), { alt: p.nom, cls: 'plat-photo', sizes: '(min-width: 1100px) 230px, (min-width: 768px) 210px, 150px' })}</button>
+        <div class="plat-prix">${p.menu ? pinceau(prixDe(p), 'seul') + pinceau(prixDe(p, 'menu'), 'menu') : pinceau(prixDe(p))}</div>
       </div>
+      <p>${phrase(p.desc || catParId[p.cat].accroche)}</p>
+      ${boutonAjouter(p)}
     </article>`;
+  }
+
+  /* Un même plat en plusieurs quantités (nuggets x4 ou x8) : un bouton par quantité */
+  function carteLot(plats) {
+    const [p] = plats;
+    return `<article class="plat plat-lot" data-plat-ligne="${p.id}" data-cat="${p.cat}">
+      <h4 class="plat-nom">${echap(p.lot[0])}</h4>
+      <div class="plat-image">${detour(detourPlat(p), { alt: '', cls: 'plat-photo', sizes: '(min-width: 768px) 170px, 110px' })}</div>
+      <div class="lot-tailles">${plats.map(q => `<button class="lot-taille" type="button" ${versPlat(q)} aria-label="Ajouter au panier : ${echap(q.nom)} ${euros(prixDe(q))}"><b>${echap(q.lot[1])}</b> <span class="prix">${euros(prixDe(q))}</span>${icone('plus')}</button>`).join('')}</div>
+    </article>`;
+  }
+
+  /* Tacos : 1, 2 ou 3 viandes côte à côte, puis la liste des viandes */
+  function rayonTacos(plats) {
+    const gratine = p => { const id = (p.choix || []).find(c => c.startsWith('gratine')); return id ? prixUnite(CHOIX[id], nomChoix(CHOIX[id].liste[0])) : 0; };
+    return `<div class="tacos">
+      <div class="tacos-photo">${detour(detourPlat(plats[plats.length - 1]), { alt: 'Tacos coupé en deux, garni de viande et de frites', sizes: '(min-width: 768px) 420px, 260px' })}</div>
+      <div class="tacos-tailles">${plats.map(p => `<article class="plat plat-tacos" data-plat-ligne="${p.id}" data-cat="${p.cat}">
+        <h4 class="plat-nom">${echap(p.court || p.nom)}</h4>
+        <p>au choix${gratine(p) ? `<span class="script">gratiné + ${euroRond(gratine(p))}</span>` : ''}</p>
+        <span class="prix-rond"><b class="prix">${prixCourt(prixDe(p))}</b></span>
+        ${boutonAjouter(p)}
+      </article>`).join('')}</div>
+      <p class="viandes"><span class="script">Viandes au choix</span> ${enListe('viande')}</p>
+    </div>`;
+  }
+
+  /* Desserts : la page rose de la carte papier, dans l'ordre 1 à 6 */
+  function rayonDesserts(plats) {
+    const [compo, ...autres] = plats;
+    const etapes = [['base', 'Base + chantilly', prixDe(compo)], ['nappage', 'Nappage', CHOIX.nappage.prix], ['glace', 'Glace', CHOIX.glace.prix, 'sauf milkshake'], ['gourmandise', 'Gourmandise', CHOIX.gourmandise.prix], ['fruitFrais', 'Fruit frais', CHOIX.fruitFrais.prix], ['fruitSec', 'Fruit sec', CHOIX.fruitSec.prix]];
+    const detail = p => (p.choix || []).map(id => `<span class="dessert-choix"><b>${echap(CHOIX[id].etiquette)}</b> ${enListe(id)}</span>`).join('') || phrase(p.desc);
+    return `<div class="compo">
+        <div class="compo-photo">${detour(detourPlat(compo), { alt: 'Gaufre avec chantilly et chocolat', sizes: '(min-width: 900px) 420px, 240px' })}</div>
+        <ol class="compo-etapes">${etapes.map(([id, nom, prix, sauf], i) => `<li><span class="compo-num" aria-hidden="true">${i + 1}</span><div><b class="compo-nom">${nom}${sauf ? ` <small>(${sauf})</small>` : ''}</b> ${pinceau(prix, '', 'bleu')}<span class="script">${enListe(id)}</span></div></li>`).join('')}</ol>
+        <button class="btn btn-faim compo-bouton" type="button" data-plat="${compo.id}">Composer mon dessert</button>
+      </div>
+      <div class="desserts-plus">${autres.map(p => `<article class="plat dessert" data-plat-ligne="${p.id}" data-cat="${p.cat}" data-rose>
+        <button class="plat-image" type="button" data-plat="${p.id}" tabindex="-1" aria-hidden="true">${detour(detourPlat(p), { alt: p.nom, cls: 'plat-photo', sizes: '130px' })}</button>
+        <div class="dessert-texte"><h4 class="plat-nom">${echap(p.nom)}</h4> ${pinceau(prixDe(p), '', 'bleu')}<p class="script">${detail(p)}</p></div>
+        ${boutonAjouter(p)}
+      </article>`).join('')}</div>`;
+  }
+
+  /* Un rayon : son titre comme sur la carte papier, puis ses plats */
+  function rayon(c) {
+    const plats = c.id === 'desserts' ? [...T.produits.filter(p => p.cat === c.id && p.choix && p.choix.includes('base')), ...T.produits.filter(p => p.rose), ...T.produits.filter(p => p.cat === c.id && !(p.choix && p.choix.includes('base')))]
+      : T.produits.filter(p => p.cat === c.id && !p.rose);
+    if (!plats.length) return '';
+    const lots = [...new Set(plats.filter(p => p.lot).map(p => p.lot[0]))];
+    const corps = c.id === 'desserts' ? rayonDesserts(plats) : c.id === 'tacos' ? rayonTacos(plats)
+      : `<div class="rayon-plats">${lots.map(nom => carteLot(plats.filter(p => p.lot && p.lot[0] === nom))).join('')}${plats.filter(p => !p.lot).map(p => cartePlat(p, true)).join('')}</div>`;
+    return `<section class="rayon-bloc" id="rayon-${c.id}" data-section="${c.id}" aria-labelledby="titre-${c.id}">
+      <div class="rayon-tete">
+        <h3 class="rayon-titre" id="titre-${c.id}">${echap(c.nom)}</h3>
+        ${c.accroche && !(c.boisson && /boisson/.test(c.accroche)) ? `<p class="rayon-accroche script">${phrase(c.accroche)}</p>` : ''}
+        ${c.boisson ? `<p class="avec-boisson"><img src="assets/img/plats/coca-160.webp" width="85" height="160" alt="" loading="lazy" decoding="async">${icone('fleche-main')}<span class="script">avec boisson 33 cl</span></p>` : ''}
+        ${c.plus ? `<p class="rayon-plus">${echap(c.plus[0])} <b>+ ${euroRond(c.plus[1])}</b></p>` : ''}
+      </div>
+      ${corps}
+    </section>`;
+  }
+  /* Les rayons courts qui portent le même « rang » se suivent sur une ligne */
+  function carteEntiere() {
+    const lignes = [];
+    T.categories.forEach(c => {
+      const d = lignes[lignes.length - 1];
+      if (c.rang && d && d[0].rang === c.rang) d.push(c); else lignes.push([c]);
+    });
+    return lignes.map(cs => `<div class="fond fond-${cs[0].fond}${cs[0].bandeau ? ' fond-bandeau' : ''}" data-ligne="${cs.map(c => c.id).join(' ')}"><div class="wrap${cs.length > 1 ? ` rang rang-${cs[0].rang}` : ''}">${cs.map(rayon).join('')}</div></div>`).join('');
   }
 
   function platsVisibles() {
@@ -322,25 +383,22 @@
       /* Rien dans les noms ni les descriptions : on cherche dans les choix (Kinder, Orangina, sauce samouraï…) */
       return trouves.length ? trouves : avec(p => `${fiche(p)} ${(p.choix || []).map(id => (CHOIX[id].liste || []).map(nomChoix).join(' ')).join(' ')}`);
     }
-    if (filtre === 'tout') return melange;
     return T.produits.filter(p => p.cat === filtre);
   }
 
-  /* Sans recherche : toute la carte, rayon par rayon, chaque rayon avec son titre */
-  let rayonActif = T.categories[0].id;
+  /* Sans recherche : toute la carte, rayon par rayon. Avec une recherche : les plats trouvés, côte à côte */
+  let rayonActif = T.categories[0].id, rayonVoulu = '';
   const enSections = () => filtre === 'tout' && !recherche;
   function rendreCarte() {
-    const plus = $('[data-voir-plus]');
+    const plus = $('[data-voir-plus]'), zone = $('[data-carte]');
+    zone.classList.toggle('en-liste', !enSections());
     if (enSections()) {
-      $('[data-carte]').innerHTML = T.categories.map(c => {
-        const plats = T.produits.filter(p => p.cat === c.id);
-        return plats.length ? `<h3 class="rayon-titre" id="rayon-${c.id}" data-section="${c.id}">${echap(c.nom)}</h3>${c.accroche ? `<p class="rayon-accroche">${echap(c.accroche)}</p>` : ''}${plats.map(cartePlat).join('')}` : '';
-      }).join('');
+      zone.innerHTML = carteEntiere();
       $('[data-vide]').hidden = true;
       plus.hidden = true;
     } else {
       const liste = platsVisibles();
-      $('[data-carte]').innerHTML = liste.slice(0, limite).map(cartePlat).join('');
+      zone.innerHTML = `<div class="wrap grille-plats">${liste.slice(0, limite).map(p => cartePlat(p)).join('')}</div>`;
       $('[data-vide]').hidden = liste.length > 0;
       plus.hidden = liste.length <= limite;
       plus.textContent = `Voir plus (${liste.length - Math.min(limite, liste.length)})`;
@@ -355,8 +413,11 @@
     barre.classList.toggle('colle', barre.getBoundingClientRect().top <= parseFloat(getComputedStyle(barre).top) + 1 && $('#carte').getBoundingClientRect().bottom > 160);
     if (enSections()) {
       const limiteHaut = ($('.filtres').getBoundingClientRect().bottom || 0) + 40;
-      let actif = T.categories[0].id;
-      $$('[data-section]').forEach(h => { if (h.getBoundingClientRect().top <= limiteHaut) actif = h.dataset.section; });
+      /* Plusieurs rayons peuvent être sur la même ligne (ordinateur) : on garde celui qui a été choisi, sinon le premier */
+      const hauts = $$('[data-section]').map(h => [h.dataset.section, h.getBoundingClientRect().top]);
+      const ligne = hauts.reduce((y, [, h]) => (h <= limiteHaut && h > y ? h : y), hauts[0][1]);
+      const memes = hauts.filter(([, h]) => Math.abs(h - ligne) < 4).map(([id]) => id);
+      const actif = memes.includes(rayonVoulu) ? rayonVoulu : memes[0];
       if (actif === rayonActif && !force) return;
       rayonActif = actif;
     }
@@ -378,7 +439,7 @@
       /* Un rayon : on descend jusqu'à son titre dans la carte */
       filtre = 'tout';
       if (!avant) rendreCarte();
-      rayonActif = id;
+      rayonActif = rayonVoulu = id;
       majRayonActif(true);
       const titre = document.getElementById('rayon-' + id);
       if (titre) titre.scrollIntoView({ behavior: mouvementReduit ? 'auto' : 'smooth', block: 'start' });
@@ -405,7 +466,7 @@
       if (d) {
         const p = parId[d.dataset.ajoutDirect];
         ajouterAuPanier(p.id, { ...ligneVide });
-        versPanier($('.plat-image img', d.closest('.plat')));
+        versPanier($('.plat-photo', d.closest('.plat')));
         toast(`${p.nom} ajouté au panier`, { panier: true });
       }
     });
@@ -413,22 +474,16 @@
   }
 
   /* ---------- Avis, horaires, prix affichés ---------- */
-  /* Les plats les mieux notés (au moins 4 avis), 2 par rayon au maximum, hors boissons */
+  /* Quelques idées pour qui ne sait pas quoi prendre (liste « incontournables ») */
   function rendrePalmares() {
-    const parRayon = {};
-    const avecAvis = T.produits.some(p => p.avis);
-    const liste = avecAvis ? T.produits.filter(p => p.avis && p.avis[1] >= 4 && p.cat !== 'boissons')
-      .sort((a, b) => b.avis[0] - a.avis[0] || b.avis[1] - a.avis[1])
-      .filter(p => (parRayon[p.cat] = (parRayon[p.cat] || 0) + 1) <= 2)
-      .slice(0, 5) : (T.incontournables || []).map(id => parId[id]).filter(Boolean).slice(0, 5);
-    $('[data-palmares]').innerHTML = liste.map(p => `<li class="fav">
-      <span class="fav-img">${detour(detourPlat(p), { alt: '', sizes: '64px' })}</span>
+    $('[data-palmares]').innerHTML = (T.incontournables || []).map(id => parId[id]).filter(Boolean).slice(0, 5).map(p => `<li class="fav plat-fav">
+      <span class="fav-img">${detour(detourPlat(p), { alt: '', cls: 'plat-photo', sizes: '64px' })}</span>
       <span class="fav-texte">
         <b>${echap(p.nom)}</b>
-        <span class="fav-note">${p.avis ? `${icone('etoile')}${p.avis[0]} % recommandé · ${p.avis[1]} avis` : echap(p.desc || '')}</span>
-        <span class="fav-prix prix">${euros(prixDe(p))}${p.menu ? ` · ${F.court} ${euros(prixDe(p, 'menu'))}` : ''}</span>
+        <span class="fav-note">${phrase(p.desc || '')}</span>
+        <span class="fav-prix prix">${euros(prixDe(p))}</span>
       </span>
-      <button class="btn-ajouter" type="button" data-plat="${p.id}" aria-label="Ajouter au panier : ${echap(p.nom)}">${icone('sac')}<span>Ajouter</span></button>
+      <button class="btn-ajouter" type="button" data-plat="${p.id}" aria-label="Ajouter au panier : ${echap(p.nom)}">Ajouter</button>
     </li>`).join('');
   }
 
@@ -461,14 +516,13 @@
     const sucre = p.cat === 'desserts' || p.cat === 'boissons'; // pas de « sans oignons » pour un dessert ou une boisson
     ficheForm.innerHTML = `
       <div class="fiche-visuel">
-        ${detour(detourPlat(p), { alt: p.nom, lazy: false, sizes: '(min-width: 640px) 390px, 280px' })}
+        ${cornet(p, '110px', false)}${detour(detourPlat(p), { alt: p.nom, lazy: false, cls: 'fiche-photo', sizes: '(min-width: 640px) 390px, 280px' })}
         <button class="rond" type="button" data-fermer-fiche aria-label="Fermer">${icone('fermer')}</button>
       </div>
       <div class="fiche-corps">
         <div>
-          <div class="plat-badges">${badges(p)}</div>
           <h2 id="fiche-titre">${echap(p.nom)}</h2>
-          ${p.desc ? `<p class="desc">${echap(p.desc)}</p>` : ''}
+          ${p.desc ? `<p class="desc">${phrase(p.desc)}</p>` : ''}
         </div>
         ${p.menu ? `<fieldset class="champ">
           <legend>Formule</legend>
@@ -633,7 +687,7 @@
       return;
     }
     const o = lireFiche();
-    const photo = $('.fiche-visuel img', ficheForm);
+    const photo = $('.fiche-photo', ficheForm);
     ajouterAuPanier(ficheProduit.id, o);
     if (!panierDlg.open && versPanier(photo)) photo.style.visibility = 'hidden';
     fermerDialog(fiche);
@@ -851,7 +905,7 @@
     if (!panier.length) {
       corps.innerHTML = `${blocReprise('panier')}<div class="panier-vide"><img src="assets/img/plats/double-cheese-420.webp" width="420" height="350" alt="" loading="lazy"><strong>Votre panier est vide</strong><p>Ajoutez un plat depuis la carte pour commencer votre commande.</p><a class="btn" href="#carte" data-fermer-panier>Voir la carte</a></div>`;
       pied.innerHTML = R.uberEats ? `<p class="petit-texte">Envie d’être livré ? <a href="${R.uberEats}" target="_blank" rel="noopener">Commandez sur Uber Eats</a></p>`
-        : `<p class="petit-texte">${R.telephone ? `Une question ? Appelez le <a href="tel:${R.telephoneIntl}">${R.telephone}</a>` : `À emporter au ${R.adresse}, ${R.ville}`}</p>`;
+        : `<p class="petit-texte">${R.telephone ? `${R.livraison ? `Livraison : ${euroRond(R.livraison.prixVille)} à ${R.livraison.ville}, ${euroRond(R.livraison.prixLoin)} ${R.livraison.loin}. Pour être livré, appelez` : 'Une question ? Appelez'} le <a href="tel:${R.telephoneIntl}">${R.telephone}</a>` : `À emporter au ${R.adresse}, ${R.ville}`}</p>`;
       return;
     }
     const s = statut();
