@@ -101,7 +101,7 @@
        rang : les rayons courts qui portent le même numéro se suivent sur une même ligne (ordinateur) */
     categories: [
       { id: 'formules',    nom: 'Menus',       fond: 'bois',    photo: 'p:menu-jumeaux',      accroche: 'Le Menu Jumeaux et le Menu Riz Crousty.' },
-      { id: 'burgers',     nom: 'Burgers',     fond: 'papier',  photo: 'p:double-big-burger', boisson: true, plus: ['Supplément viande', 2], accroche: 'Avec une boisson 33 cl.' },
+      { id: 'burgers',     nom: 'Burgers',     fond: 'table', grand: true, photo: 'p:burger-big-m', boisson: true, plus: ['Supplément viande', 2], accroche: 'Avec une boisson 33 cl.' },
       { id: 'sandwichs',   nom: 'Sandwichs',   fond: 'papier',  photo: 'p:kebab',             boisson: true, bandeau: true, accroche: 'Avec une boisson 33 cl.' },
       { id: 'tacos',       nom: 'Tacos',       fond: 'ardoise', photo: 'p:tacos-xl',          boisson: true, accroche: 'Garnis de frites et de sauce fromagère.' },
       { id: 'assiettes',   nom: 'Assiettes',   fond: 'papier',  photo: 'p:assiette-mixte',    accroche: 'Une, deux ou trois viandes au choix.' },
@@ -122,12 +122,12 @@
        lot : [nom, quantité] = plusieurs tailles du même plat, réunies sur une seule fiche */
     produits: [
       // Burgers
-      { id: 'cheese',        cat: 'burgers', nom: 'Cheese',        desc: '1 steak 45 g, cornichons, cheddar.', prix: 5.50, choix: ['boissonIncluse', 'suppViande'], photo: 'p:cheese' },
-      { id: 'double-cheese', cat: 'burgers', nom: 'Double Cheese', desc: '2 steaks 45 g, cornichons, 2 cheddar.', prix: 7.00, choix: ['boissonIncluse', 'suppViande'], photo: 'p:double-cheese' },
-      { id: 'country',       cat: 'burgers', nom: 'Country',       desc: '2 tenders ou 1 steak 45 g, rösti, bacon, cheddar.', prix: 8.50, choix: ['country', 'boissonIncluse', 'suppViande'], photo: 'p:zinger-burger' },
-      { id: 'burger-180',    cat: 'burgers', nom: 'Burger 180', court: '180',    desc: '1 steak 180 g, cheddar.', prix: 8.50, choix: ['boissonIncluse', 'suppViande'], photo: 'p:big-burger' },
-      { id: 'big-m',         cat: 'burgers', nom: 'Le Big M',      desc: '2 steaks, 90 g, cornichons, cheddar.', prix: 8.50, choix: ['boissonIncluse', 'suppViande'], photo: 'p:double-big-burger' },
-      { id: 'supreme',       cat: 'burgers', nom: 'Le Suprême',    desc: '1 steak 90 g, rösti, œuf, cheddar.', prix: 8.50, choix: ['boissonIncluse', 'suppViande'], photo: 'p:double-big-plus' },
+      { id: 'cheese',        cat: 'burgers', nom: 'Cheese',        desc: '1 steak 45 g, cornichons, cheddar.', prix: 5.50, choix: ['boissonIncluse', 'suppViande'], photo: 'p:burger-cheese' },
+      { id: 'double-cheese', cat: 'burgers', nom: 'Double Cheese', desc: '2 steaks 45 g, cornichons, 2 cheddar.', prix: 7.00, choix: ['boissonIncluse', 'suppViande'], photo: 'p:burger-double-cheese', vedette: true },
+      { id: 'country',       cat: 'burgers', nom: 'Country',       desc: '2 tenders ou 1 steak 45 g, rösti, bacon, cheddar.', prix: 8.50, choix: ['country', 'boissonIncluse', 'suppViande'], photo: 'p:burger-country' },
+      { id: 'burger-180',    cat: 'burgers', nom: 'Burger 180', court: '180',    desc: '1 steak 180 g, cheddar.', prix: 8.50, choix: ['boissonIncluse', 'suppViande'], photo: 'p:burger-180' },
+      { id: 'big-m',         cat: 'burgers', nom: 'Le Big M',      desc: '2 steaks, 90 g, cornichons, cheddar.', prix: 8.50, choix: ['boissonIncluse', 'suppViande'], photo: 'p:burger-big-m' },
+      { id: 'supreme',       cat: 'burgers', nom: 'Le Suprême',    desc: '1 steak 90 g, rösti, œuf, cheddar.', prix: 8.50, choix: ['boissonIncluse', 'suppViande'], photo: 'p:burger-supreme' },
 
       // Sandwichs
       { id: 'kebab',            cat: 'sandwichs', nom: 'Sandwich Kebab', court: 'Kebab',           desc: 'Viande kebab.', prix: 8.00, choix: ['boissonIncluse'], photo: 'p:kebab' },
@@ -199,12 +199,6 @@
     ],
 
     /* Grand bandeau du haut */
-    diaporama: [
-      { id: 'jumeaux',     formule: 'seul', titre: 'Menu Jumeaux',     texte: '1 sandwich ou 1 burger au choix + 1 cheese burger' },
-      { id: 'riz-crousty', formule: 'seul', titre: 'Menu Riz Crousty', texte: 'Riz, tenders, oignons crispy, sauce maison et aigre-douce' },
-      { id: 'big-m',       formule: 'seul', titre: 'Le Big M',         texte: '2 steaks, cornichons et cheddar, avec boisson 33 cl' },
-      { id: 'tacos-2',     formule: 'seul', titre: 'Tacos 2 viandes',  texte: 'Garni de frites et de sauce fromagère, avec boisson 33 cl' },
-    ],
 
     /* Plats proposés dans le bloc « Une idée ? » */
     incontournables: ['jumeaux', 'riz-crousty', 'big-m', 'kebab', 'assiette-3'],

@@ -37,9 +37,8 @@
 <link rel="preload" href="assets/fonts/satisfy-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/bebas-neue-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="assets/img/bois-760.webp" type="image/webp" media="(max-width: 767px)" fetchpriority="high">
-<link rel="preload" as="image" href="assets/img/bois-1800.webp" type="image/webp" media="(min-width: 768px)" fetchpriority="high">
-<link rel="preload" as="image" href="assets/img/plats/menu-jumeaux-420.webp" imagesrcset="assets/img/plats/menu-jumeaux-160.webp 160w, assets/img/plats/menu-jumeaux-420.webp 420w, assets/img/plats/menu-jumeaux-600.webp 600w, assets/img/plats/menu-jumeaux-840.webp 840w" imagesizes="(min-width: 1024px) 540px, (min-width: 768px) 45vw, 300px" fetchpriority="high">
+<link rel="preload" as="image" href="assets/img/accueil-tel-780.webp" imagesrcset="assets/img/accueil-tel-780.webp 780w, assets/img/accueil-tel-1170.webp 1170w" imagesizes="100vw" type="image/webp" media="(max-width: 767px)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/img/accueil-ordi-1440.webp" imagesrcset="assets/img/accueil-ordi-1440.webp 1440w, assets/img/accueil-ordi-2160.webp 2160w" imagesizes="max(100vw, 1300px)" type="image/webp" media="(min-width: 768px)" fetchpriority="high">
 <link rel="stylesheet" href="assets/css/site.css?v=20261229a">
 
 <script type="application/ld+json">
@@ -91,7 +90,7 @@
 }
 </script>
 </head>
-<body>
+<body class="accueil">
 <a class="sr" href="#carte">Aller à la carte</a>
 <!-- APERÇU : bandeau du site d’aperçu -->
 <div class="apercu-bandeau" role="region" aria-label="Site d’aperçu"><span>Aperçu proposé par <a href="https://www.convertweb.fr/">ConvertWEB</a> : ce n’est pas encore le site officiel du restaurant.</span></div>
@@ -125,7 +124,7 @@
 <header class="entete" id="entete">
   <div class="wrap entete-wrap">
     <a class="logo" href="#haut" aria-label="Jumeaux Factory, retour en haut">
-      <img src="assets/img/logo.svg?v=1" width="1890" height="536" alt="">
+      <img src="assets/img/logo-rond-240.webp" srcset="assets/img/logo-rond-240.webp 240w, assets/img/logo-rond-480.webp 480w" sizes="170px" width="240" height="240" alt="">
     </a>
     <nav class="nav" aria-label="Navigation principale">
       <a href="#carte">La carte</a>
@@ -146,21 +145,23 @@
 
 <main id="haut">
 
-  <!-- GRAND BANDEAU DU HAUT -->
-  <section class="hero" aria-roledescription="carrousel" aria-label="Nos spécialités">
+  <!-- LA COUVERTURE : les plats sur le bois -->
+  <section class="hero" aria-label="Accueil">
     <h1 class="invisible">Jumeaux Factory, burgers, tacos, sandwichs et assiettes à Montereau-Fault-Yonne</h1>
-    <img class="hero-rond" src="assets/img/logo-rond-240.webp" srcset="assets/img/logo-rond-120.webp 120w, assets/img/logo-rond-240.webp 240w, assets/img/logo-rond-480.webp 480w" sizes="(min-width: 1024px) 170px, (min-width: 768px) 130px, 88px" width="240" height="240" alt="Logo néon de Jumeaux Factory">
+    <picture class="hero-photo">
+      <source media="(min-width: 768px)" srcset="assets/img/accueil-ordi-1440.webp 1440w, assets/img/accueil-ordi-2160.webp 2160w" sizes="max(100vw, 1300px)" width="1440" height="760">
+      <img src="assets/img/accueil-tel-780.webp" srcset="assets/img/accueil-tel-780.webp 780w, assets/img/accueil-tel-1170.webp 1170w" sizes="100vw" width="390" height="760" alt="Un gros burger, un kebab, des frites, une gaufre et un bowl Riz Crousty posés sur une table en bois" fetchpriority="high">
+    </picture>
     <span class="halal"><b>Halal</b></span>
-    <div class="wrap">
-      <div class="diapos" data-diapos></div>
-      <div class="hero-commandes">
-        <div class="points" role="tablist" aria-label="Choisir une spécialité" data-points></div>
-        <button class="hero-pause" type="button" data-pause aria-label="Mettre en pause le défilement"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
+    <div class="wrap hero-wrap">
+      <p class="hero-faim script">Vous avez faim&nbsp;?</p>
+      <div class="hero-bas">
+        <a class="btn btn-faim btn-hero" href="#carte">Commander</a>
+        <ul class="rassure">
+          <li><svg aria-hidden="true"><use href="#i-etoile"/></svg>4,6/5 · 33 avis Google</li>
+          <li><svg aria-hidden="true"><use href="#i-horloge"/></svg><span data-delai>Prêt en 15 min environ</span></li>
+        </ul>
       </div>
-      <ul class="rassure">
-        <li><svg aria-hidden="true"><use href="#i-etoile"/></svg>4,6/5 · 33 avis Google</li>
-        <li><svg aria-hidden="true"><use href="#i-horloge"/></svg><span data-delai>Prêt en 15 min environ</span></li>
-      </ul>
     </div>
   </section>
 
@@ -318,7 +319,7 @@
   <div class="pied-rouge">
     <div class="wrap pied-rouge-wrap">
       <div class="pied-accroche">
-        <span class="logo"><img src="assets/img/logo.svg?v=1" width="1890" height="536" loading="lazy" decoding="async" alt="Jumeaux Factory"></span>
+        <span class="logo"><img src="assets/img/logo-rond-240.webp" srcset="assets/img/logo-rond-240.webp 240w, assets/img/logo-rond-480.webp 480w" sizes="130px" width="240" height="240" loading="lazy" decoding="async" alt="Jumeaux Factory"></span>
         <p>Une petite faim ? Commandez maintenant, c’est prêt à emporter rue Fleur Bégné.</p>
       </div>
       <a class="btn btn-blanc" href="#carte"><svg aria-hidden="true"><use href="#i-sac"/></svg>Commander</a>

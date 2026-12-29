@@ -43,9 +43,9 @@
   /* Dimensions (version 420 px) de chaque plat détouré, pour réserver la place avant le chargement */
   const DIMS = {"sans-photo":[420,419]};
   /* Photos propres à chaque plat (assets/img/plats/<id>-420.webp…) : utilisées en priorité */
-  const PLATS = {"americain":[420,259],"assiette-2":[420,273],"assiette-classique":[420,273],"assiette-mixte":[420,264],"assiette-tandoori":[420,273],"base-chantilly":[420,312],"big-burger":[420,347],"boursin":[420,212],"bouteille":[138,420],"bowl-ble":[420,366],"bubble-tea":[202,420],"bucket-kebab":[370,420],"cheese":[420,302],"chicken-curry":[420,211],"coca":[222,420],"cordon-bleu":[420,210],"double-big-burger":[420,385],"double-big-plus":[377,420],"double-cheese":[420,349],"double-croc":[420,246],"forma":[420,223],"jalapenos":[420,270],"kebab":[420,216],"kefta":[420,211],"lahmacun-viande":[420,264],"menu-jumeaux":[420,233],"mixte":[420,225],"nuggets":[420,284],"paprika":[420,194],"pizza-turque":[420,264],"riz-crousty":[420,418],"salade-cesar":[420,306],"salade-nicoise":[420,293],"shempa":[420,216],"soupe-lentilles":[420,321],"soupe-poulet":[420,357],"tacos-l":[420,206],"tacos-xl":[420,257],"tarte-daim":[420,309],"tenders":[420,240],"tiramisu":[420,358],"touareg":[420,269],"zinger-burger":[420,265],"zinger-rolo":[420,222]};
+  const PLATS = {"americain":[420,259],"assiette-2":[420,273],"assiette-classique":[420,273],"assiette-mixte":[420,264],"assiette-tandoori":[420,273],"base-chantilly":[420,312],"big-burger":[420,347],"boursin":[420,212],"bouteille":[138,420],"bowl-ble":[420,366],"bubble-tea":[202,420],"bucket-kebab":[370,420],"burger-180":[420,311],"burger-big-m":[420,365],"burger-cheese":[420,351],"burger-country":[323,420],"burger-double-cheese":[420,305],"burger-supreme":[420,374],"cheese":[420,302],"chicken-curry":[420,211],"coca":[222,420],"cordon-bleu":[420,210],"double-big-burger":[420,385],"double-big-plus":[377,420],"double-cheese":[420,349],"double-croc":[420,246],"forma":[420,223],"jalapenos":[420,270],"kebab":[420,216],"kefta":[420,211],"lahmacun-viande":[420,264],"menu-jumeaux":[420,233],"mixte":[420,225],"nuggets":[420,284],"paprika":[420,194],"pizza-turque":[420,264],"riz-crousty":[420,418],"salade-cesar":[420,306],"salade-nicoise":[420,293],"shempa":[420,216],"soupe-lentilles":[420,321],"soupe-poulet":[420,357],"tacos-l":[420,206],"tacos-xl":[420,257],"tarte-daim":[420,309],"tenders":[420,240],"tiramisu":[420,358],"touareg":[420,269],"zinger-burger":[420,265],"zinger-rolo":[420,222]};
   /* Plats aussi fournis en 1200 px, pour les grands écrans (haut de page, gaufre) */
-  const GRANDS = new Set(['double-big-burger', 'tacos-xl', 'assiette-mixte', 'kebab', 'base-chantilly']);
+  const GRANDS = new Set(['burger-cheese', 'burger-double-cheese', 'burger-country', 'burger-180', 'burger-big-m', 'burger-supreme', 'double-big-burger', 'tacos-xl', 'assiette-mixte', 'kebab', 'base-chantilly']);
   function detour(cle, { alt = '', lazy = true, cls = '', sizes = '(min-width: 768px) 240px, 45vw', apres = false } = {}) {
     const c = detourDe(cle);
     const plat = c.startsWith('p:') ? c.slice(2) : null;
@@ -135,83 +135,6 @@
     const m = /^(\d{1,2})h(\d{2})$/.exec(v);
     return !!m && !options.differe && Number(m[1]) * 60 + Number(m[2]) >= maintenantParis().minutes + (R.delaiPreparation || 20);
   }
-
-  /* ---------- Diaporama du haut ---------- */
-  /* La barre du point actif sert de minuteur (fin de l'animation = plat suivant) */
-  function rendreDiapos() {
-    const diapos = T.diaporama.filter(d => parId[d.id]);
-    $('[data-diapos]').innerHTML = diapos.map((d, i) => {
-      const p = parId[d.id];
-      return `<div class="diapo${i === 0 ? ' active' : ''}" id="diapo-${i}" role="tabpanel" aria-roledescription="diapositive" aria-label="${i + 1} sur ${diapos.length}"${i ? ' aria-hidden="true"' : ''}>
-        <div class="diapo-visuel">
-          ${cornet(p, '(min-width: 768px) 210px, 110px', i > 0)}
-          ${detour(detourPlat(p), { alt: p.nom, lazy: i > 0, apres: i > 0, cls: 'diapo-plat', sizes: '(min-width: 1024px) 540px, (min-width: 768px) 45vw, 300px' })}
-        </div>
-        <div class="diapo-texte">
-          <div class="diapo-titre"><h2 class="plaque"><span>${echap(d.titre)}</span></h2>${pinceau(prixDe(p, d.formule), '', 'blanc')}</div>
-          <p class="script">${phrase(d.texte)}</p>
-          <button class="btn btn-faim btn-hero" type="button" data-plat="${p.id}" data-formule="${d.formule}"${i ? ' tabindex="-1"' : ''}>Commander</button>
-        </div>
-      </div>`;
-    }).join('');
-    $('[data-points]').innerHTML = diapos.map((d, i) =>
-      `<button type="button" role="tab" aria-controls="diapo-${i}" aria-selected="${i === 0}" aria-label="${echap(d.titre)}" data-point="${i}"></button>`).join('');
-
-    const hero = $('.hero');
-    const btnPause = $('[data-pause]');
-    let courant = 0;
-    let pauseVoulue = mouvementReduit; // choix du visiteur (ou réglage « réduire les animations »)
-    let survol = false, focusClavier = false;
-    const majLecture = () => {
-      hero.classList.toggle('en-pause', pauseVoulue || survol || focusClavier);
-      btnPause.setAttribute('aria-label', pauseVoulue ? 'Reprendre le défilement' : 'Mettre en pause le défilement');
-      btnPause.innerHTML = icone(pauseVoulue ? 'lecture' : 'pause');
-    };
-    const aller = i => {
-      const avant = courant;
-      courant = (i + diapos.length) % diapos.length;
-      if (courant === avant) return;
-      hero.classList.toggle('recule', i < avant);
-      $$('.diapo').forEach((el, k) => {
-        const actif = k === courant;
-        el.classList.toggle('active', actif);
-        el.classList.toggle('sort', k === avant);
-        el.setAttribute('aria-hidden', String(!actif));
-        $$('button', el).forEach(b => { b.tabIndex = actif ? 0 : -1; });
-      });
-      $$('[data-point]').forEach((b, k) => b.setAttribute('aria-selected', String(k === courant)));
-    };
-    if (diapos.length < 2) { $('.hero-commandes').hidden = true; return; }
-    if (mouvementReduit) btnPause.hidden = true;
-    $('[data-points]').addEventListener('animationend', e => { if (e.animationName === 'minuteur') aller(courant + 1); });
-    $('[data-points]').addEventListener('click', e => { const b = e.target.closest('[data-point]'); if (b) aller(Number(b.dataset.point)); });
-    btnPause.addEventListener('click', () => { pauseVoulue = !pauseVoulue; majLecture(); });
-    hero.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { survol = true; majLecture(); } });
-    hero.addEventListener('pointerleave', () => { survol = false; majLecture(); });
-    hero.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { focusClavier = true; majLecture(); } });
-    hero.addEventListener('focusout', e => { if (!hero.contains(e.relatedTarget)) { focusClavier = false; majLecture(); } });
-    // glisser du doigt
-    let x0 = null, y0 = 0;
-    const suivreDoigt = dx => {
-      hero.classList.toggle('au-doigt', dx !== 0);
-      hero.style.setProperty('--doigt', `${Math.round(dx * .45)}px`);
-    };
-    hero.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
-    hero.addEventListener('touchmove', e => {
-      if (x0 == null || mouvementReduit) return;
-      const dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
-      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) suivreDoigt(dx);
-    }, { passive: true });
-    hero.addEventListener('touchcancel', () => { x0 = null; suivreDoigt(0); });
-    hero.addEventListener('touchend', e => {
-      suivreDoigt(0);
-      if (x0 == null) return;
-      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) aller(courant + (dx < 0 ? 1 : -1));
-    });
-    majLecture();
-  }
-
 
   /* ---------- Rayons, filtres et grille de plats ---------- */
   const PAR_PAGE = 12;
@@ -304,6 +227,19 @@
     </article>`;
   }
 
+  /* Un rayon en grand : le plat vedette sur toute la largeur, puis les autres, une fois à droite, une fois à gauche */
+  function rayonGrand(plats) {
+    const vedette = plats.find(p => p.vedette) || plats[0];
+    return `<div class="grands">${[vedette, ...plats.filter(p => p !== vedette)].map((p, i) => `<article class="plat grand${i ? '' : ' grand-vedette'}" data-plat-ligne="${p.id}" data-cat="${p.cat}">
+        <button class="grand-photo" type="button" data-plat="${p.id}" tabindex="-1" aria-hidden="true">${detour(detourPlat(p), { alt: p.nom, sizes: i ? '(min-width: 768px) 340px, 62vw' : '(min-width: 768px) 620px, 108vw' })}</button>
+        <div class="grand-texte">
+          <h4 class="plat-nom">${echap(p.court || p.nom)}</h4>
+          <p>${phrase(p.desc)}</p>
+          <div class="grand-achat">${pinceau(prixDe(p), '', 'blanc')}${boutonAjouter(p)}</div>
+        </div>
+      </article>`).join('')}</div>`;
+  }
+
   /* Un même plat en plusieurs quantités (nuggets x4 ou x8) : un bouton par quantité */
   function carteLot(plats) {
     const [p] = plats;
@@ -352,13 +288,13 @@
       : T.produits.filter(p => p.cat === c.id && !p.rose);
     if (!plats.length) return '';
     const lots = [...new Set(plats.filter(p => p.lot).map(p => p.lot[0]))];
-    const corps = c.id === 'desserts' ? rayonDesserts(plats) : c.id === 'tacos' ? rayonTacos(plats)
+    const corps = c.id === 'desserts' ? rayonDesserts(plats) : c.id === 'tacos' ? rayonTacos(plats) : c.grand ? rayonGrand(plats)
       : `<div class="rayon-plats">${lots.map(nom => carteLot(plats.filter(p => p.lot && p.lot[0] === nom))).join('')}${plats.filter(p => !p.lot).map(p => cartePlat(p, true)).join('')}</div>`;
     return `<section class="rayon-bloc" id="rayon-${c.id}" data-section="${c.id}" aria-labelledby="titre-${c.id}">
       <div class="rayon-tete">
         <h3 class="rayon-titre" id="titre-${c.id}">${echap(c.nom)}</h3>
         ${c.accroche && !(c.boisson && /boisson/.test(c.accroche)) ? `<p class="rayon-accroche script">${phrase(c.accroche)}</p>` : ''}
-        ${c.boisson ? `<p class="avec-boisson"><img src="assets/img/plats/coca-160.webp" width="85" height="160" alt="" loading="lazy" decoding="async">${icone('fleche-main')}<span class="script">avec boisson 33 cl</span></p>` : ''}
+        ${c.boisson && c.grand ? `<p class="avec-boisson"><span class="script">avec boisson 33 cl</span>${icone('fleche-main')}</p>` : c.boisson ? `<p class="avec-boisson"><img src="assets/img/plats/coca-160.webp" width="85" height="160" alt="" loading="lazy" decoding="async">${icone('fleche-main')}<span class="script">avec boisson 33 cl</span></p>` : ''}
         ${c.plus ? `<p class="rayon-plus">${echap(c.plus[0])} <b>+ ${euroRond(c.plus[1])}</b></p>` : ''}
       </div>
       ${corps}
@@ -1190,7 +1126,6 @@
   window.addEventListener('scroll', surDefilement, { passive: true });
 
   /* ---------- Démarrage ---------- */
-  rendreDiapos();
   rendreRayons();
   rendreCarte();
   rendrePalmares();
