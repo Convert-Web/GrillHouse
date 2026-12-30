@@ -29,7 +29,6 @@
       uberEats: '',
       googleMaps: 'https://www.google.com/maps/search/?api=1&query=Grill+House+24+rue+Fleur+B%C3%A9gn%C3%A9+77130+Montereau-Fault-Yonne',
       noteGoogle: { note: '4,6', avis: 33 },
-      titresRestaurant: ['Swile', 'Pluxee', 'Ticket Restaurant®'],             // ex. ['Swile', 'Pluxee'] : vide = le bloc n'est pas affiché
 
       /* Horaires : 0 = dimanche … 6 = samedi. Plusieurs créneaux possibles : [['11:00','14:30'],['18:00','23:00']] */
       horaires: {
@@ -51,16 +50,15 @@
       analytics: { goatcounter: '' },
     },
 
-    boissonsMenu: [],
     /* Formule « menu » des wraps et des bowls (prix « menu » de la carte) */
-    formule: { seul: 'Seul', seulDetail: 'Le plat seul', menu: 'En menu', menuDetail: '', court: 'en menu', bouton: 'Passer en menu' },
+    formule: { seul: 'Seul', menu: 'En menu', court: 'en menu' },
 
     /* ---------- Choix proposés dans la fiche d'un plat ----------
        liste : un choix obligatoire (ou « nombre » choix exactement)
        liste + max : entre « nombre » (1 par défaut) et « max » choix (ex. 1 ou 2 sauces) ;
          erreur : message s'il n'y a rien de choisi ; maxAtteint : phrase affichée une fois le maximum atteint ;
          pluriel : mot du panier et de WhatsApp quand il y a plusieurs choix
-       dabord : les choix montrés tout de suite ; « autres » est le bouton qui montre le reste
+       aide : le petit mot à côté du titre · dabord : les choix montrés tout de suite ; « autres » est le bouton qui montre le reste
        etape : ce que dit le bouton du bas tant que rien n'est choisi
        facultatif + prix : suppléments à cocher, chacun ajoute son prix
        texte : champ libre (obligatoire sauf « facultatif ») ; autre : ajoute un bouton « Autre » avec un champ pour écrire
@@ -68,7 +66,7 @@
        suite : { valeur: [choix] } = questions en plus quand cette valeur est prise (ex. Menu Jumeaux avec Le Mix) */
     choix: {
       viande:   { titre: 'Votre viande', etiquette: 'Viande', liste: VIANDES },
-      boissonIncluse: { titre: 'Votre boisson comprise', etiquette: 'Boisson', etape: 'Choisissez votre boisson', liste: BOISSONS_33, dabord: BOISSONS_DABORD, autres: 'Autres boissons' },
+      boissonIncluse: { titre: 'Votre boisson', aide: 'comprise', etiquette: 'Boisson', etape: 'Choisissez votre boisson', liste: BOISSONS_33, dabord: BOISSONS_DABORD, autres: 'Autres boissons' },
       suppViande: { titre: 'Supplément', etiquette: 'Supplément', liste: [{ nom: 'Viande en plus', prix: 2 }], facultatif: true },
       gratine:  { titre: 'Gratiné', etiquette: 'Option', liste: [{ nom: 'Gratiné', prix: 1 }], facultatif: true },
       gratine3: { titre: 'Gratiné', etiquette: 'Option', liste: [{ nom: 'Gratiné', prix: 1.5 }], facultatif: true },
@@ -99,45 +97,50 @@
       boba:     { titre: 'Vos perles', etiquette: 'Boba (perles)', liste: ['Melon', 'Cerise', 'Myrtille', 'Grenade', 'Litchi', 'Mangue', 'Pomme verte', 'Kiwi', 'Fraise', 'Framboise', 'Citron', 'Passion'] },
     },
 
-    /* ---------- Catégories (ordre d'affichage) ----------
-       fond : décor du rayon, comme sur la carte papier (bois, table, tableau, claire, papier, ardoise, rose)
-       vue : « grand » = de grandes photos, puis une ligne par plat sans photo · « vitrine » = une grande photo pour tout le rayon
-       boisson : « avec boisson 33 cl » à côté du titre · plus : l'étiquette bordeaux à droite du titre
-       suite : le titre de la liste des plats sans photo, posée sur une feuille de papier
-       rang : les rayons courts qui portent le même numéro se suivent sur une même ligne (ordinateur) */
+    /* ---------- Rubriques (ordre d'affichage) ----------
+       photo : celle du bouton de la rubrique · note : la phrase sous le titre · mot : ce qui s'affiche à la place d'une photo manquante */
     categories: [
-      { id: 'formules',    nom: 'Menus',       fond: 'bois',    vue: 'grand', photo: 'p:menu-jumeaux' },
-      { id: 'burgers',     nom: 'Burgers',     fond: 'table',   vue: 'grand', photo: 'p:burger-double-cheese', boisson: true, plus: ['Supplément viande', 2] },
-      { id: 'sandwichs',   nom: 'Sandwichs',   fond: 'tableau', vue: 'grand', photo: 'p:kebab', boisson: true, suite: 'Les autres sandwichs' },
-      { id: 'tacos',       nom: 'Tacos',       fond: 'claire',  vue: 'tacos', photo: 'p:tacos', boisson: true, accroche: 'Garnis de frites et de sauce fromagère.' },
-      { id: 'assiettes',   nom: 'Assiettes',   fond: 'papier',  vue: 'grand', photo: 'p:assiette' },
-      { id: 'lahmacuns',   nom: 'Lahmacuns',   fond: 'papier',  rang: 1, vue: 'vitrine', photo: 'p:lahmacun' },
-      { id: 'soupes',      nom: 'Soupes',      fond: 'papier',  rang: 1, vue: 'grand', photo: 'p:soupe-lentilles' },
-      { id: 'salades',     nom: 'Salades',     fond: 'papier',  rang: 1, vue: 'grand', photo: 'p:salade-poulet' },
-      { id: 'wraps',       nom: 'Wraps',       fond: 'papier',  rang: 2, vue: 'grand', photo: 'p:wrap-poulet' },
-      { id: 'bowls',       nom: 'Bowls',       fond: 'papier',  rang: 2, vue: 'grand', photo: 'p:bowl-ble' },
-      { id: 'tex-mex',     nom: 'Tex Mex',     fond: 'ardoise', rang: 3, vue: 'lots', photo: 'p:tenders' },
-      { id: 'boissons',    nom: 'Boissons',    fond: 'ardoise', rang: 3, vue: 'vitrine', image: 'canettes', photo: 'p:canette' },
-      { id: 'desserts',    nom: 'Desserts',    fond: 'rose',    vue: 'desserts', photo: 'p:gaufre' },
+      { id: 'menus',     nom: 'Menus',             photo: 'p:menu-jumeaux' },
+      { id: 'burgers',   nom: 'Burgers',           photo: 'p:burger-double-cheese', note: 'avec une boisson 33 cl' },
+      { id: 'sandwichs', nom: 'Sandwichs',         photo: 'p:kebab', note: 'avec une boisson 33 cl', mot: 'Sandwich' },
+      { id: 'tacos',     nom: 'Tacos',             photo: 'p:tacos', note: 'avec une boisson 33 cl' },
+      { id: 'assiettes', nom: 'Assiettes',         photo: 'p:assiette' },
+      { id: 'wraps',     nom: 'Wraps et bowls',    photo: 'p:bowl-ble', mot: 'Wrap' },
+      { id: 'lahmacuns', nom: 'Lahmacuns',         photo: 'p:lahmacun' },
+      { id: 'soupes',    nom: 'Soupes',            photo: 'p:soupe-poulet' },
+      { id: 'salades',   nom: 'Salades',           photo: 'p:salade-thon' },
+      { id: 'tex-mex',   nom: 'Tex Mex',           photo: 'p:tenders' },
+      { id: 'desserts',  nom: 'Desserts',          photo: 'p:gaufre' },
+      { id: 'boissons',  nom: 'Boissons',          photo: 'p:canette' },
     ],
 
+    /* Un même plat en plusieurs tailles (« lot » plus bas) : la phrase sous son nom */
+    lots: {
+      Tacos: 'Garnis de frites et de sauce fromagère.',
+      Assiette: '2 ou 3 viandes au choix : kebab, steak, tandoori, curry, merguez, kofte.',
+      Lahmacun: 'La pizza turque, pâte fine.',
+      Nuggets: 'Au poulet.',
+      Tenders: 'Au poulet.',
+      'Jalapeños': 'Panés.',
+      Boisson: 'Coca-Cola, Fanta, Orangina, Sprite, Ice Tea, Oasis, Perrier…',
+    },
+
     /* ---------- Produits ----------
-       choix : listes de choix de la fiche (voir plus haut) · photo : photo d'illustration
-       ('p:<nom>' = assets/img/plats, sinon assets/img/cut)
-       vedette : le plat mis en avant, sur toute la largeur · ligne : le plat reste dans la liste, sans grande photo
-       court : nom affiché sous le titre du rayon, comme sur la carte papier
-       lot : [nom, quantité] = plusieurs tailles du même plat, réunies sur une seule fiche */
+       choix : listes de choix de la fiche (voir plus haut), dans l'ordre où elles sont posées ; la boisson en dernier
+       photo : photo d'illustration (assets/img/plats) ; sans photo, le plat s'affiche sur une ligne
+       court : nom affiché sous le titre de la rubrique
+       lot : [nom, taille] = plusieurs tailles du même plat, réunies sur une seule photo, un bouton par taille */
     produits: [
       // Burgers
-      { id: 'cheese',        cat: 'burgers', nom: 'Cheese',        desc: '1 steak 45 g, cornichons, cheddar.', prix: 5.50, choix: ['boissonIncluse', 'suppViande'], photo: 'p:burger-cheese' },
-      { id: 'double-cheese', cat: 'burgers', nom: 'Double Cheese', desc: '2 steaks 45 g, cornichons, 2 cheddar.', prix: 7.00, choix: ['boissonIncluse', 'suppViande'], photo: 'p:burger-double-cheese', vedette: true },
-      { id: 'country',       cat: 'burgers', nom: 'Country',       desc: '2 tenders ou 1 steak 45 g, rösti, bacon, cheddar.', prix: 8.50, choix: ['country', 'boissonIncluse', 'suppViande'], photo: 'p:burger-country' },
-      { id: 'burger-180',    cat: 'burgers', nom: 'Burger 180', court: '180',    desc: '1 steak 180 g, cheddar.', prix: 8.50, choix: ['boissonIncluse', 'suppViande'], photo: 'p:burger-180' },
-      { id: 'big-m',         cat: 'burgers', nom: 'Le Big M',      desc: '2 steaks, 90 g, cornichons, cheddar.', prix: 8.50, choix: ['boissonIncluse', 'suppViande'], photo: 'p:burger-big-m' },
-      { id: 'supreme',       cat: 'burgers', nom: 'Le Suprême',    desc: '1 steak 90 g, rösti, œuf, cheddar.', prix: 8.50, choix: ['boissonIncluse', 'suppViande'], photo: 'p:burger-supreme' },
+      { id: 'double-cheese', cat: 'burgers', nom: 'Double Cheese', desc: '2 steaks 45 g, cornichons, 2 cheddar.', prix: 7.00, choix: ['suppViande', 'boissonIncluse'], photo: 'p:burger-double-cheese' },
+      { id: 'cheese',        cat: 'burgers', nom: 'Cheese',        desc: '1 steak 45 g, cornichons, cheddar.', prix: 5.50, choix: ['suppViande', 'boissonIncluse'], photo: 'p:burger-cheese' },
+      { id: 'country',       cat: 'burgers', nom: 'Country',       desc: '2 tenders ou 1 steak 45 g, rösti, bacon, cheddar.', prix: 8.50, choix: ['country', 'suppViande', 'boissonIncluse'], photo: 'p:burger-country' },
+      { id: 'burger-180',    cat: 'burgers', nom: 'Burger 180',    desc: '1 steak 180 g, cheddar.', prix: 8.50, choix: ['suppViande', 'boissonIncluse'], photo: 'p:burger-180' },
+      { id: 'big-m',         cat: 'burgers', nom: 'Le Big M',      desc: '2 steaks, 90 g, cornichons, cheddar.', prix: 8.50, choix: ['suppViande', 'boissonIncluse'], photo: 'p:burger-big-m' },
+      { id: 'supreme',       cat: 'burgers', nom: 'Le Suprême',    desc: '1 steak 90 g, rösti, œuf, cheddar.', prix: 8.50, choix: ['suppViande', 'boissonIncluse'], photo: 'p:burger-supreme' },
 
       // Sandwichs
-      { id: 'kebab',            cat: 'sandwichs', nom: 'Sandwich Kebab', court: 'Kebab',           desc: 'Viande kebab.', prix: 8.00, choix: ['boissonIncluse'], photo: 'p:kebab', vedette: true },
+      { id: 'kebab',            cat: 'sandwichs', nom: 'Sandwich Kebab', court: 'Kebab',           desc: 'Viande kebab.', prix: 8.00, choix: ['boissonIncluse'], photo: 'p:kebab' },
       { id: 'chicken-tandoori', cat: 'sandwichs', nom: 'Sandwich Chicken Tandoori', court: 'Chicken Tandoori', desc: 'Poulet tandoori, cheddar.', prix: 8.00, choix: ['boissonIncluse'] },
       { id: 'chicken-curry',    cat: 'sandwichs', nom: 'Sandwich Chicken Curry', court: 'Chicken Curry',   desc: 'Poulet curry, cheddar.', prix: 8.00, choix: ['boissonIncluse'], photo: 'p:sandwich-curry' },
       { id: 'fermier',          cat: 'sandwichs', nom: 'Sandwich Fermier', court: 'Fermier',         desc: 'Poulet, crème fraîche, gruyère.', prix: 8.50, choix: ['boissonIncluse'] },
@@ -152,65 +155,62 @@
       { id: 'kefta',            cat: 'sandwichs', nom: 'Le Kefta',                 desc: 'Viande hachée, poivrons, cheddar.', prix: 9.00, choix: ['boissonIncluse'], photo: 'p:sandwich-kefta' },
 
       // Tacos
-      { id: 'tacos-1', cat: 'tacos', nom: 'Tacos 1 viande', court: '1 viande',  desc: 'Garni de frites et de sauce fromagère, avec une boisson 33 cl. Gratiné : + 1 €.', prix: 8.00, choix: ['viande', 'sauce', 'gratine', 'boissonIncluse'], photo: 'p:tacos' },
-      { id: 'tacos-2', cat: 'tacos', nom: 'Tacos 2 viandes', court: '2 viandes', desc: 'Garni de frites et de sauce fromagère, avec une boisson 33 cl. Gratiné : + 1 €.', prix: 9.00, choix: ['viandes2', 'sauce', 'gratine', 'boissonIncluse'], photo: 'p:tacos' },
-      { id: 'tacos-3', cat: 'tacos', nom: 'Tacos 3 viandes', court: '3 viandes', desc: 'Garni de frites et de sauce fromagère, avec une boisson 33 cl. Gratiné : + 1,50 €.', prix: 10.00, choix: ['viandes3', 'sauce', 'gratine3', 'boissonIncluse'], photo: 'p:tacos' },
+      { id: 'tacos-1', cat: 'tacos', nom: 'Tacos 1 viande', lot: ['Tacos', '1 viande'],  desc: 'Garni de frites et de sauce fromagère.', prix: 8.00, choix: ['viande', 'sauce', 'gratine', 'boissonIncluse'], photo: 'p:tacos' },
+      { id: 'tacos-2', cat: 'tacos', nom: 'Tacos 2 viandes', lot: ['Tacos', '2 viandes'], desc: 'Garni de frites et de sauce fromagère.', prix: 9.00, choix: ['viandes2', 'sauce', 'gratine', 'boissonIncluse'], photo: 'p:tacos' },
+      { id: 'tacos-3', cat: 'tacos', nom: 'Tacos 3 viandes', lot: ['Tacos', '3 viandes'], desc: 'Garni de frites et de sauce fromagère.', prix: 10.00, choix: ['viandes3', 'sauce', 'gratine3', 'boissonIncluse'], photo: 'p:tacos' },
 
       // Assiettes
-      { id: 'assiette-3', cat: 'assiettes', nom: 'Assiette 3 viandes', court: '3 viandes', desc: '3 viandes au choix : kebab, steak, tandoori, curry, merguez, kofte.', prix: 14.00, choix: ['assiette3'], photo: 'p:assiette', vedette: true },
-      { id: 'assiette-2', cat: 'assiettes', nom: 'Assiette 2 viandes', court: '2 viandes', desc: '2 viandes au choix : kebab, steak, tandoori, curry, merguez, kofte.', prix: 13.00, choix: ['assiette2'], photo: 'p:assiette', ligne: true },
-      { id: 'assiette-ks', cat: 'assiettes', nom: 'Assiette kebab ou steak', court: 'Kebab ou steak', desc: 'Une viande au choix : kebab ou steak.', prix: 11.00, choix: ['assietteKS'], photo: 'p:assiette-kebab', ligne: true },
-      { id: 'assiette-p',  cat: 'assiettes', nom: 'Assiette tandoori, curry, merguez ou kofte', court: 'Tandoori, curry, merguez ou kofte', desc: 'Une viande au choix : tandoori, curry, merguez ou kofte.', prix: 12.00, choix: ['assietteP'], photo: 'p:assiette-kofte', ligne: true },
+      { id: 'assiette-2', cat: 'assiettes', nom: 'Assiette 2 viandes', lot: ['Assiette', '2 viandes'], desc: '2 viandes au choix : kebab, steak, tandoori, curry, merguez, kofte.', prix: 13.00, choix: ['assiette2'], photo: 'p:assiette' },
+      { id: 'assiette-3', cat: 'assiettes', nom: 'Assiette 3 viandes', lot: ['Assiette', '3 viandes'], desc: '3 viandes au choix : kebab, steak, tandoori, curry, merguez, kofte.', prix: 14.00, choix: ['assiette3'], photo: 'p:assiette' },
+      { id: 'assiette-ks', cat: 'assiettes', nom: 'Assiette kebab ou steak', desc: 'Une viande au choix : kebab ou steak.', prix: 11.00, choix: ['assietteKS'], photo: 'p:assiette-kebab' },
+      { id: 'assiette-p',  cat: 'assiettes', nom: 'Assiette tandoori, curry, merguez ou kofte', desc: 'Une viande au choix : tandoori, curry, merguez ou kofte.', prix: 12.00, choix: ['assietteP'], photo: 'p:assiette-kofte' },
 
       // Tex Mex
-      { id: 'nuggets-4',   cat: 'tex-mex', nom: 'Nuggets x4', lot: ['Nuggets', 'x4'],   desc: '4 nuggets de poulet.', prix: 2.50, photo: 'p:nuggets' },
-      { id: 'nuggets-8',   cat: 'tex-mex', nom: 'Nuggets x8', lot: ['Nuggets', 'x8'],   desc: '8 nuggets de poulet.', prix: 4.50, photo: 'p:nuggets' },
-      { id: 'jalapenos-3', cat: 'tex-mex', nom: 'Jalapeños x3', lot: ['Jalapeños', 'x3'], desc: '3 jalapeños panés.', prix: 3.00, photo: 'p:jalapenos' },
-      { id: 'jalapenos-6', cat: 'tex-mex', nom: 'Jalapeños x6', lot: ['Jalapeños', 'x6'], desc: '6 jalapeños panés.', prix: 5.00, photo: 'p:jalapenos' },
-      { id: 'tenders-3',   cat: 'tex-mex', nom: 'Tenders x3', lot: ['Tenders', 'x3'],   desc: '3 tenders de poulet.', prix: 3.00, photo: 'p:tenders' },
-      { id: 'tenders-6',   cat: 'tex-mex', nom: 'Tenders x6', lot: ['Tenders', 'x6'],   desc: '6 tenders de poulet.', prix: 5.50, photo: 'p:tenders' },
+      { id: 'nuggets-4',   cat: 'tex-mex', nom: 'Nuggets x4', lot: ['Nuggets', '4 pièces'],   desc: '4 nuggets de poulet.', prix: 2.50, photo: 'p:nuggets' },
+      { id: 'nuggets-8',   cat: 'tex-mex', nom: 'Nuggets x8', lot: ['Nuggets', '8 pièces'],   desc: '8 nuggets de poulet.', prix: 4.50, photo: 'p:nuggets' },
+      { id: 'jalapenos-3', cat: 'tex-mex', nom: 'Jalapeños x3', lot: ['Jalapeños', '3 pièces'], desc: '3 jalapeños panés.', prix: 3.00, photo: 'p:jalapenos' },
+      { id: 'jalapenos-6', cat: 'tex-mex', nom: 'Jalapeños x6', lot: ['Jalapeños', '6 pièces'], desc: '6 jalapeños panés.', prix: 5.00, photo: 'p:jalapenos' },
+      { id: 'tenders-3',   cat: 'tex-mex', nom: 'Tenders x3', lot: ['Tenders', '3 pièces'],   desc: '3 tenders de poulet.', prix: 3.00, photo: 'p:tenders' },
+      { id: 'tenders-6',   cat: 'tex-mex', nom: 'Tenders x6', lot: ['Tenders', '6 pièces'],   desc: '6 tenders de poulet.', prix: 5.50, photo: 'p:tenders' },
 
       // Menus
-      { id: 'jumeaux',     cat: 'formules', nom: 'Menu Jumeaux',     desc: '1 sandwich ou 1 burger au choix + 1 cheese burger.', prix: 11.00, choix: ['jumeaux'], photo: 'p:menu-jumeaux', vedette: true },
-      { id: 'riz-crousty', cat: 'formules', nom: 'Menu Riz Crousty', desc: 'Riz, tenders, oignons crispy, sauce maison et aigre-douce.', prix: 9.00, photo: 'p:riz-crousty', vedette: true },
+      { id: 'jumeaux',     cat: 'menus', nom: 'Menu Jumeaux',     desc: '1 sandwich ou 1 burger au choix + 1 cheese burger.', prix: 11.00, choix: ['jumeaux'], photo: 'p:menu-jumeaux' },
+      { id: 'riz-crousty', cat: 'menus', nom: 'Menu Riz Crousty', desc: 'Riz, tenders, oignons crispy, sauce maison et aigre-douce.', prix: 9.00, photo: 'p:riz-crousty' },
 
       // Lahmacuns
-      { id: 'lahmacun-nature', cat: 'lahmacuns', nom: 'Lahmacun nature', court: 'Nature', desc: 'La pizza turque, pâte fine.', prix: 3.50, photo: 'p:lahmacun' },
-      { id: 'lahmacun-viande', cat: 'lahmacuns', nom: 'Lahmacun viande', court: 'Viande', desc: 'La pizza turque, garnie de viande.', prix: 6.50, photo: 'p:lahmacun' },
+      { id: 'lahmacun-nature', cat: 'lahmacuns', nom: 'Lahmacun nature', lot: ['Lahmacun', 'Nature'], desc: 'La pizza turque, pâte fine.', prix: 3.50, photo: 'p:lahmacun' },
+      { id: 'lahmacun-viande', cat: 'lahmacuns', nom: 'Lahmacun viande', lot: ['Lahmacun', 'Viande'], desc: 'La pizza turque, garnie de viande.', prix: 6.50, photo: 'p:lahmacun' },
 
       // Wraps
-      { id: 'wrap-poulet', cat: 'wraps', nom: 'Wrap poulet', court: 'Poulet', desc: '2 tenders, cheddar, crudités.', prix: 5.00, menu: 7.50, photo: 'p:wrap-poulet' },
-      { id: 'wrap-chevre', cat: 'wraps', nom: 'Wrap chèvre', court: 'Chèvre', desc: 'Crousty chèvre, crudités.', prix: 5.00, menu: 7.50 },
+      { id: 'wrap-poulet', cat: 'wraps', nom: 'Wrap poulet', desc: '2 tenders, cheddar, crudités.', prix: 5.00, menu: 7.50, photo: 'p:wrap-poulet' },
+      { id: 'wrap-chevre', cat: 'wraps', nom: 'Wrap chèvre', desc: 'Crousty chèvre, crudités.', prix: 5.00, menu: 7.50 },
 
       // Bowls
-      { id: 'bowl-ble',    cat: 'bowls', nom: 'Bowl blé', court: 'Blé',    desc: 'Blé, viande et sauce au choix. Viande en plus : + 2 €.', prix: 6.50, menu: 7.50, choix: ['viande', 'sauce', 'suppViande'], photo: 'p:bowl-ble' },
-      { id: 'bowl-frites', cat: 'bowls', nom: 'Bowl frites', court: 'Frites', desc: 'Frites, viande et sauce au choix. Viande en plus : + 2 €.', prix: 6.50, menu: 7.50, choix: ['viande', 'sauce', 'suppViande'], photo: 'p:bowl-frites' },
-
-      // Salades
-      { id: 'salade-poulet', cat: 'salades', nom: 'Salade poulet', court: 'Poulet', desc: 'Salade composée au poulet.', prix: 5.00, photo: 'p:salade-poulet' },
-      { id: 'salade-thon',   cat: 'salades', nom: 'Salade thon', court: 'Thon',   desc: 'Salade composée au thon.', prix: 5.00, photo: 'p:salade-thon' },
+      { id: 'bowl-ble',    cat: 'wraps', nom: 'Bowl blé',    desc: 'Blé, viande et sauce au choix.', prix: 6.50, menu: 7.50, choix: ['suppViande', 'viande', 'sauce'], photo: 'p:bowl-ble' },
+      { id: 'bowl-frites', cat: 'wraps', nom: 'Bowl frites', desc: 'Frites, viande et sauce au choix.', prix: 6.50, menu: 7.50, choix: ['suppViande', 'viande', 'sauce'], photo: 'p:bowl-frites' },
 
       // Soupes
-      { id: 'soupe-lentilles', cat: 'soupes', nom: 'Soupe de lentilles', court: 'Lentille', desc: 'Servie bien chaude.', prix: 5.00, photo: 'p:soupe-lentilles' },
-      { id: 'soupe-poulet',    cat: 'soupes', nom: 'Soupe au poulet', court: 'Poulet',    desc: 'Servie bien chaude.', prix: 5.00, photo: 'p:soupe-poulet' },
+      { id: 'soupe-lentilles', cat: 'soupes', nom: 'Soupe de lentilles', desc: 'Servie bien chaude.', prix: 5.00, photo: 'p:soupe-lentilles' },
+      { id: 'soupe-poulet',    cat: 'soupes', nom: 'Soupe au poulet',    desc: 'Servie bien chaude.', prix: 5.00, photo: 'p:soupe-poulet' },
+
+      // Salades
+      { id: 'salade-poulet', cat: 'salades', nom: 'Salade poulet', desc: 'Salade composée au poulet.', prix: 5.00, photo: 'p:salade-poulet' },
+      { id: 'salade-thon',   cat: 'salades', nom: 'Salade thon',   desc: 'Salade composée au thon.', prix: 5.00, photo: 'p:salade-thon' },
 
       // Desserts
-      { id: 'base-chantilly', cat: 'desserts', nom: 'Dessert à composer', desc: 'Une base avec chantilly : gaufre, pancakes, crêpe, milkshake ou croffle. Ajoutez ce que vous voulez.', prix: 3.50, choix: ['base', 'nappage', 'glace', 'gourmandise', 'fruitFrais', 'fruitSec'], photo: 'p:gaufre' },
+      { id: 'base-chantilly', cat: 'desserts', nom: 'Dessert à composer', mot: 'Composer', desc: 'Gaufre, pancakes, crêpe, milkshake ou croissant gaufré, avec chantilly.', prix: 3.50, choix: ['base', 'nappage', 'glace', 'gourmandise', 'fruitFrais', 'fruitSec'], photo: 'p:gaufre' },
       { id: 'tarte-daim',     cat: 'desserts', nom: 'Tarte au Daim',    desc: 'La part.', prix: 2.50, photo: 'p:tarte-daim' },
-      { id: 'tiramisu',       cat: 'desserts', nom: 'Tiramisu',         desc: 'Le pot. Nutella et spéculoos, Oreo et Nutella, ou caramel et spéculoos.', prix: 3.00, choix: ['tiramisu'], photo: 'p:tiramisu' },
+      { id: 'tiramisu',       cat: 'desserts', nom: 'Tiramisu',         desc: 'Le pot, 3 parfums au choix.', prix: 3.00, choix: ['tiramisu'], photo: 'p:tiramisu' },
 
       // Boissons
-      { id: 'boisson-33', cat: 'boissons', nom: 'Boisson 33 cl', court: '33 cl',  desc: 'Au choix : Coca-Cola, Fanta, Orangina, Sprite, Ice Tea, Oasis, Perrier…', prix: 1.50, choix: ['boisson33'], photo: 'p:canette' },
-      { id: 'boisson-15', cat: 'boissons', nom: 'Boisson 1,5 L', court: '1,5 L',  desc: 'La bouteille au choix, pour partager.', prix: 3.50, choix: ['boisson15'], photo: 'p:bouteille' },
-      { id: 'bubble-tea', cat: 'boissons', rose: true, nom: 'Bubble tea',     desc: 'Thé vert ou noir, sirop et perles au choix.', prix: 5.00, choix: ['the', 'sirop', 'boba'], photo: 'p:bubble-tea' },
+      { id: 'boisson-33', cat: 'boissons', nom: 'Boisson 33 cl', lot: ['Boisson', '33 cl'],  desc: 'Au choix : Coca-Cola, Fanta, Orangina, Sprite, Ice Tea, Oasis, Perrier…', prix: 1.50, choix: ['boisson33'], photo: 'p:canette' },
+      { id: 'boisson-15', cat: 'boissons', nom: 'Boisson 1,5 L', lot: ['Boisson', '1,5 L'],  desc: 'La bouteille au choix, pour partager.', prix: 3.50, choix: ['boisson15'], photo: 'p:bouteille' },
+      { id: 'bubble-tea', cat: 'boissons', nom: 'Bubble tea',     desc: 'Thé vert ou noir, sirop et perles au choix.', prix: 5.00, choix: ['the', 'sirop', 'boba'], photo: 'p:bubble-tea' },
     ],
-
-    /* Plats proposés dans le bloc « Une idée ? » */
-    incontournables: ['jumeaux', 'riz-crousty', 'big-m', 'kebab', 'assiette-3'],
   };
 
   const G = window.GRILLHOUSE;
-  const auMenu = G.produits.filter(p => p.cat === 'sandwichs' || p.cat === 'burgers');
+  const auMenu = [...G.produits.filter(p => p.cat === 'burgers'), ...G.produits.filter(p => p.cat === 'sandwichs')];
   G.choix.jumeaux.liste = auMenu.map(p => p.nom);
   /* Le Mix demande ses 2 viandes et le Country sa garniture, aussi quand ils sont pris dans le Menu Jumeaux */
   G.choix.jumeaux.suite = Object.fromEntries(auMenu
