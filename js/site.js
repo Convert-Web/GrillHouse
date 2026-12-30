@@ -120,6 +120,8 @@
     liste.differe = !immediat;
     return liste;
   }
+  /* « Demain 11h15 » devient « demain à partir de 11h15 » */
+  const premierRetrait = v => minuscule(v).replace(/(\d{1,2}h\d{2})$/, 'à partir de $1');
   const auPlusTot = v => /^Dès que possible/.test(v);
   /* L'heure choisie tient-elle encore ? (le panier peut rester ouvert longtemps) */
   function retraitPossible(v, options) {
@@ -132,21 +134,10 @@
   const PAR_PAGE = 12;
   let filtre = 'tout', limite = PAR_PAGE, recherche = '';
 
+  /* Toutes les rubriques d'un coup, en photos : un appui et on y est */
   function rendreRayons() {
     $('[data-rayons]').innerHTML = T.categories.map(c =>
-      `<button class="rayon" type="button" role="tab" data-rayon="${c.id}" aria-selected="false">${detour(c.photo, { alt: '', sizes: '(min-width: 768px) 74px, 60px' })}<span>${c.nom}</span></button>`).join('');
-    $$('[data-defiler]').forEach(b => b.addEventListener('click', () => {
-      const l = $('[data-rayons]'); l.scrollBy({ left: Number(b.dataset.defiler) * l.clientWidth * .7, behavior: mouvementReduit ? 'auto' : 'smooth' });
-    }));
-    const rail = $('[data-rayons]');
-    const majFleches = () => {
-      const debut = rail.scrollLeft > 4, fin = rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4;
-      rail.classList.toggle('suite-avant', debut); rail.classList.toggle('suite-apres', fin);
-      $('[data-defiler="-1"]').disabled = !debut; $('[data-defiler="1"]').disabled = !fin;
-    };
-    rail.addEventListener('scroll', majFleches, { passive: true });
-    window.addEventListener('resize', majFleches);
-    majFleches();
+      `<button class="rayon rayon-${c.fond}" type="button" data-rayon="${c.id}">${detour(c.photo, { alt: '', sizes: '(min-width: 768px) 150px, 110px' })}<span>${c.nom}</span></button>`).join('');
   }
 
   function rendreFiltres() {
@@ -168,6 +159,7 @@
     return g && g.texte == null ? t + vals.reduce((s, v) => s + prixUnite(g, v), 0) : t;
   }, 0));
   const minuscule = t => t.charAt(0).toLowerCase() + t.slice(1);
+  const rangerChoix = g => (g.dabord ? [...g.dabord, ...g.liste.filter(v => !g.dabord.includes(nomChoix(v)))] : g.liste);
   function blocChoix(id) {
     const g = CHOIX[id];
     if (!g) return '';
@@ -185,10 +177,10 @@
     return `<fieldset class="champ" data-groupe="${id}" data-nombre="${g.facultatif ? 0 : n}" data-max="${max}">
           <legend>${echap(g.titre)} <small>(${aide})</small>${g.facultatif ? '' : `<span class="fait-coche" hidden>${icone('check')}<span class="sr">choisi</span></span>`}</legend>
           ${g.facultatif ? '' : `<p class="erreur" id="err-${id}" hidden>${g.erreur ? echap(g.erreur) : n > 1 ? `Choisissez ${n} ${echap((g.etiquette || 'choix').toLowerCase())}.` : `Choisissez ${echap(minuscule(g.titre))}.`}</p>`}
-          <div class="pastilles-choix">${g.liste.map(v => {
+          <div class="pastilles-choix">${rangerChoix(g).map(v => {
             const nom = nomChoix(v), px = typeof v === 'object' ? v.prix : 0;
-            return `<label class="option"><input type="${multiple ? 'checkbox' : 'radio'}" name="ch-${id}" value="${echap(nom)}"><span>${echap(nom)}${px ? ` <small class="prix">+ ${euros(px)}</small>` : ''}</span></label>`;
-          }).join('')}${g.autre ? `<label class="option"><input type="${multiple ? 'checkbox' : 'radio'}" name="ch-${id}" value="Autre"><span>Autre</span></label>` : ''}</div>
+            return `<label class="option"${g.dabord && !g.dabord.includes(nom) ? ' hidden' : ''}><input type="${multiple ? 'checkbox' : 'radio'}" name="ch-${id}" value="${echap(nom)}"><span>${echap(nom)}${px ? ` <small class="prix">+ ${euros(px)}</small>` : ''}</span></label>`;
+          }).join('')}${g.autre ? `<label class="option"><input type="${multiple ? 'checkbox' : 'radio'}" name="ch-${id}" value="Autre"><span>Autre</span></label>` : ''}${g.dabord ? `<button class="autres-choix" type="button" data-autres-choix>${echap(g.autres)}</button>` : ''}</div>
           ${plage && g.maxAtteint ? `<p class="aide-max" aria-live="polite" data-texte="${echap(g.maxAtteint)}"></p>` : ''}
           ${g.autre ? `<input class="saisie saisie-autre" name="ch-${id}-autre" aria-label="${echap(g.titre)} : laquelle ?" placeholder="${echap(g.autre)}" maxlength="40" autocomplete="off" aria-describedby="err-${id}-autre" hidden><p class="erreur" id="err-${id}-autre" hidden>${echap(g.autre)}.</p>` : ''}
         </fieldset>${g.suite ? `<div class="suite" data-suite="${id}"></div>` : ''}`;
@@ -284,9 +276,9 @@
     const detail = p => (p.choix || []).map(id => `<span class="dessert-choix"><b>${echap(CHOIX[id].etiquette)}</b> ${enListe(id)}</span>`).join('') || phrase(p.desc);
     return `<div class="compo">
         <div class="compo-photo">${detour('p:cornet-gaufre', { alt: 'Cornet de gaufre avec chantilly, fruits rouges et billes de chocolat', sizes: '(min-width: 900px) 300px, 54vw' })}</div>
-        <ol class="compo-etapes">${etapes.map(([id, nom, prix, sauf], i) => `<li><span class="compo-num" aria-hidden="true">${i + 1}</span><div><b class="compo-nom">${nom}${sauf ? ` <small>(${sauf})</small>` : ''}</b> ${pinceau(prix, '', 'bleu')}<span class="script">${enListe(id)}</span></div></li>`).join('')}</ol>
         <button class="btn btn-faim compo-bouton" type="button" data-plat="${compo.id}">Composer mon dessert</button>
-      </div>
+        <ol class="compo-etapes" data-plat-ligne="${compo.id}">${etapes.map(([id, nom, prix, sauf], i) => `<li><span class="compo-num" aria-hidden="true">${i + 1}</span><div><b class="compo-nom">${nom}${sauf ? ` <small>(${sauf})</small>` : ''}</b> ${pinceau(prix, '', 'bleu')}<span class="script">${enListe(id)}</span></div></li>`).join('')}</ol>
+        </div>
       <div class="desserts-plus">${autres.map(p => `<article class="plat dessert" data-plat-ligne="${p.id}" data-cat="${p.cat}" data-rose>
         <button class="plat-image" type="button" data-plat="${p.id}" tabindex="-1" aria-hidden="true">${detour(photoDe(p), { alt: p.nom, cls: 'plat-photo', sizes: '(min-width: 900px) 260px, 44vw' })}</button>
         <div class="dessert-texte"><h4 class="plat-nom">${echap(p.nom)}</h4> ${pinceau(prixDe(p), '', 'bleu')}<p class="script">${detail(p)}</p></div>
@@ -371,12 +363,18 @@
     }
     const choisi = enSections() ? rayonActif : (recherche ? '' : filtre);
     $$('[data-filtre]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.filtre === choisi)));
-    $$('[data-rayon]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.rayon === choisi)));
     const pilule = $(`[data-filtre="${choisi}"]`), rail = $('[data-filtres]');
     if (pilule && rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: pilule.offsetLeft - rail.clientWidth / 2 + pilule.clientWidth / 2, behavior: mouvementReduit ? 'auto' : 'smooth' });
   }
   let rafRayon = 0;
   window.addEventListener('scroll', () => { if (!rafRayon) rafRayon = requestAnimationFrame(() => { rafRayon = 0; majRayonActif(); majNavBasse(); }); }, { passive: true });
+
+  /* La barre glisse : un fondu, du côté où il reste des rubriques */
+  function majBarre() {
+    const b = $('[data-filtres]');
+    b.classList.toggle('suite-avant', b.scrollLeft > 4);
+    b.classList.toggle('suite-apres', b.scrollLeft + b.clientWidth < b.scrollWidth - 4);
+  }
 
   function choisirFiltre(id) {
     if (id !== 'tout' && !catParId[id]) return;
@@ -405,8 +403,11 @@
     let minuteur;
     champ.addEventListener('input', () => {
       clearTimeout(minuteur);
-      minuteur = setTimeout(() => { recherche = norm(champ.value).trim(); limite = PAR_PAGE; rendreCarte(); }, 120);
+      minuteur = setTimeout(() => { recherche = norm(champ.value).trim(); limite = PAR_PAGE; rendreCarte(); if (recherche) champ.parentElement.scrollIntoView({ block: 'start', behavior: mouvementReduit ? 'auto' : 'smooth' }); }, 120);
     });
+    $('[data-filtres]').addEventListener('scroll', majBarre, { passive: true });
+    window.addEventListener('resize', majBarre);
+    majBarre();
     $('[data-voir-plus]').addEventListener('click', () => { limite += PAR_PAGE; rendreCarte(); });
     $('[data-filtres]').addEventListener('click', e => { const f = e.target.closest('[data-filtre]'); if (f) choisirFiltre(f.dataset.filtre); });
     $('[data-carte]').addEventListener('click', e => {
@@ -415,8 +416,12 @@
         const p = parId[d.dataset.ajoutDirect];
         ajouterAuPanier(p.id, { ...ligneVide });
         versPanier($('.plat-photo', d.closest('.plat')));
-        toast(`${p.nom} ajouté au panier`, { panier: true });
+        toast(`${p.nom} ajouté`);
+        return;
       }
+      /* Partout ailleurs sur un plat, on ouvre sa fiche */
+      const plat = !e.target.closest('button, a') && e.target.closest('[data-plat-ligne]:not(.plat-lot)');
+      if (plat) ouvrirFiche(plat.dataset.platLigne);
     });
     $('[data-pied-carte]').innerHTML = T.categories.slice(0, 7).map(c => `<li><a href="#carte" data-aller-rayon="${c.id}">${c.nom}</a></li>`).join('');
   }
@@ -462,17 +467,15 @@
     fiche.toggleAttribute('data-rose', p.cat === 'desserts' || !!p.rose);
     fiche.dataset.fond = catParId[p.cat].fond;
     const enMenu = !!p.menu && formule === 'menu';
-    const sucre = p.cat === 'desserts' || p.cat === 'boissons'; // pas de « sans oignons » pour un dessert ou une boisson
     ficheForm.innerHTML = `
+      <button class="rond fiche-fermer" type="button" data-fermer-fiche aria-label="Fermer">${icone('fermer')}</button>
+      <div class="fiche-defile">
       <div class="fiche-visuel${p.photo ? '' : ' sans-photo'}"${p.photo && BORDS[p.photo.slice(2)] ? ` data-bord="${BORDS[p.photo.slice(2)]}"` : ''}>
         ${p.photo ? detour(p.photo, { alt: p.nom, lazy: false, cls: 'fiche-photo', sizes: '(min-width: 640px) 400px, 88vw' }) : `<b class="fiche-rayon">${echap(catParId[p.cat].nom)}</b>`}
-        <button class="rond" type="button" data-fermer-fiche aria-label="Fermer">${icone('fermer')}</button>
       </div>
       <div class="fiche-corps">
-        <div>
-          <h2 id="fiche-titre">${echap(p.nom)}</h2>
-          ${p.desc ? `<p class="desc">${phrase(p.desc)}</p>` : ''}
-        </div>
+        <div class="fiche-nom${p.nom.length > 22 ? ' long' : ''}"><h2 id="fiche-titre">${echap(p.nom)}</h2></div>
+        ${p.desc ? `<p class="desc">${phrase(p.desc)}</p>` : ''}
         ${p.menu ? `<fieldset class="champ">
           <legend>Formule</legend>
           <div class="choix-formule">
@@ -486,7 +489,7 @@
         </fieldset>` : ''}` : ''}
         ${(p.choix || []).map(blocChoix).join('')}
         ${p.base ? `<div class="champ"><label for="f-base">Base de la pizza <small>(obligatoire)</small></label><input class="saisie" id="f-base" name="base" placeholder="Ex. tomate ou crème fraîche" maxlength="60" required aria-describedby="err-base"><p class="erreur" id="err-base" hidden>Indiquez la base de votre pizza.</p></div>` : ''}
-        <div class="champ"><label for="f-note">Une précision ? <small>(si vous voulez)</small></label><textarea class="zone" id="f-note" name="note" maxlength="160" placeholder="${sucre ? 'Écrivez ici si besoin' : 'Ex. sans oignons, bien cuit'}"></textarea></div>
+      </div>
       </div>
       <div class="fiche-pied">
         <div class="quantite" role="group" aria-label="Quantité">
@@ -494,7 +497,7 @@
           <output name="qte" aria-live="polite">1</output>
           <button type="button" data-qte="1" aria-label="Ajouter un">+</button>
         </div>
-        <button class="btn" type="submit"><span>Ajouter<span class="au-panier"> au panier</span></span><span class="prix" data-fiche-total></span></button>
+        <button class="btn" type="submit"><span data-fiche-etape></span> <span class="prix" data-fiche-total></span></button>
       </div>`;
     majFiche();
     ouvrirDialog(fiche);
@@ -515,7 +518,7 @@
     return {
       formule,
       boisson: formule === 'menu' ? (f.querySelector('input[name="boisson"]:checked') || {}).value || '' : '',
-      base: val('base'), viandes: val('viandes'), note: val('note'),
+      base: val('base'), viandes: val('viandes'), note: '',
       choix: lireChoix(),
       qte: Number(f.querySelector('output[name="qte"]').textContent) || 1,
     };
@@ -557,13 +560,30 @@
       if (aideMax) aideMax.textContent = coches >= max ? aideMax.dataset.texte : '';
     });
     $('[data-qte="-1"]', ficheForm).disabled = o.qte <= 1;
+    /* Tant qu'il reste une question, le bouton du bas dit laquelle ; la quantité et « Ajouter » viennent après */
+    const etape = etapeSuivante();
+    $('[data-fiche-etape]', ficheForm).textContent = etape || 'Ajouter au panier';
+    $('.fiche-pied', ficheForm).classList.toggle('a-choisir', !!etape);
   }
 
-  /* Fait monter une question en haut de la fiche, sous la photo */
+  /* La première question sans réponse, en quelques mots : « Choisissez votre boisson », « Encore 1 viande » */
+  function etapeSuivante() {
+    for (const c of $$('fieldset[data-groupe], [required], .saisie-autre:not([hidden])', ficheForm)) {
+      if (c.matches('input')) { if (!c.value.trim()) return c.placeholder || 'Écrivez votre choix'; continue; }
+      const g = CHOIX[c.dataset.groupe], voulu = Number(c.dataset.nombre), manque = voulu - $$('input:checked', c).length;
+      if (manque <= 0) continue;
+      if (voulu === 1) return g.etape || `Choisissez ${minuscule(g.titre)}`;
+      const mot = (g.etiquette || 'choix').toLowerCase();
+      return manque === voulu ? `Choisissez ${voulu} ${mot}` : `Encore ${manque} ${manque > 1 ? mot : mot.replace(/s$/, '')}`;
+    }
+    return '';
+  }
+
+  /* Fait monter une question en haut de la fiche */
   function montrerQuestion(champ) {
-    const corps = $('.fiche-corps', ficheForm);
+    const corps = $('.fiche-defile', ficheForm);
     if (!champ || !corps) return;
-    const haut = champ.getBoundingClientRect().top - corps.getBoundingClientRect().top + corps.scrollTop - 10;
+    const haut = champ.getBoundingClientRect().top - corps.getBoundingClientRect().top + corps.scrollTop - $('.fiche-nom', ficheForm).offsetHeight - 10;
     corps.scrollTo({ top: Math.max(0, haut), behavior: mouvementReduit ? 'auto' : 'smooth' });
   }
   /* Une question réglée : la fiche glisse toute seule jusqu'à la suivante (une seule fois par question) */
@@ -579,9 +599,9 @@
     questionsPassees.add(fs.dataset.groupe);
     const champs = $$('.fiche-corps .champ', ficheForm).filter(c => c.getClientRects().length);
     const suivante = champs[champs.indexOf(fs) + 1];
-    const corps = $('.fiche-corps', ficheForm);
+    const corps = $('.fiche-defile', ficheForm);
     setTimeout(() => {
-      if (suivante && document.contains(suivante) && suivante.getBoundingClientRect().top > corps.getBoundingClientRect().top + 20) montrerQuestion(suivante);
+      if (suivante && document.contains(suivante) && suivante.getBoundingClientRect().top > corps.getBoundingClientRect().top + 80) montrerQuestion(suivante);
     }, 260);
   });
   ficheForm.addEventListener('click', e => {
@@ -592,6 +612,14 @@
       majFiche();
     }
     if (e.target.closest('[data-fermer-fiche]')) fermerDialog(fiche);
+    /* « Autres boissons » : le reste de la liste s'affiche, à la place du bouton */
+    const autres = e.target.closest('[data-autres-choix]');
+    if (autres) {
+      const caches = $$('.option[hidden]', autres.parentElement);
+      caches.forEach(o => { o.hidden = false; });
+      autres.remove();
+      $('input', caches[0]).focus({ preventScroll: true });
+    }
     /* Une sauce grisée touchée alors que le maximum est atteint : on montre la phrase qui explique quoi faire */
     const grise = e.target.closest('.option');
     const aideMax = grise && grise.querySelector('input:disabled') && $('.aide-max', grise.closest('fieldset'));
@@ -613,7 +641,9 @@
     return valide;
   }
   ficheForm.addEventListener('input', e => {
-    if (e.target.matches('[required], .saisie-autre') && e.target.value.trim()) verifierChamp(e.target, true);
+    if (!e.target.matches('[required], .saisie-autre')) return;
+    if (e.target.value.trim()) verifierChamp(e.target, true);
+    majFiche();
   });
 
   ficheForm.addEventListener('submit', e => {
@@ -640,7 +670,7 @@
     ajouterAuPanier(ficheProduit.id, o);
     if (!panierDlg.open && versPanier(photo)) photo.style.visibility = 'hidden';
     fermerDialog(fiche);
-    toast(`${o.qte > 1 ? o.qte + ' × ' : ''}${ficheProduit.nom}${o.formule === 'menu' ? ' ' + F.court : ''} ajouté`, { panier: !panierDlg.open });
+    toast(`${o.qte > 1 ? o.qte + ' × ' : ''}${ficheProduit.nom}${o.formule === 'menu' ? ' ' + F.court : ''} ajouté`);
   });
 
   /* ---------- Fenêtres ---------- */
@@ -678,7 +708,6 @@
   function ouvrirDialog(d) {
     if (d.open) return;
     retourFocus.set(d, document.activeElement);
-    if (d === panierDlg) panierOuvertA = Date.now();
     $('[data-toast]').classList.remove('visible');
     if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
     document.body.style.setProperty('--barre', `${window.innerWidth - document.documentElement.clientWidth}px`);
@@ -711,10 +740,14 @@
     }, { passive: true });
     fiche.addEventListener('touchmove', e => {
       if (y0 == null) return;
-      dy = Math.max(0, e.touches[0].clientY - y0);
+      const d = e.touches[0].clientY - y0;
+      /* Vers le haut, ou plus bas dans la fiche : on la fait défiler, comme partout ailleurs */
+      if (!dy && (d < 0 || $('.fiche-defile', ficheForm).scrollTop > 0)) { y0 = null; return; }
+      if (e.cancelable) e.preventDefault();
+      dy = Math.max(0, d);
       fiche.classList.add('tiree');
       fiche.style.transform = `translateY(${dy}px)`;
-    }, { passive: true });
+    }, { passive: false });
     const lacher = () => {
       if (y0 == null) return;
       y0 = null;
@@ -729,7 +762,7 @@
 
   /* La photo du plat ajouté file jusqu'au bouton du panier */
   function versPanier(img) {
-    const cible = $$('.nav-panier-rond, .rond-panier').find(b => b.getClientRects().length);
+    const cible = $$('.nav-panier-rond, .bouton-panier').find(b => b.getClientRects().length);
     if (mouvementReduit || !img || !cible || typeof img.animate !== 'function') return false;
     const a = img.getBoundingClientRect(), b = cible.getBoundingClientRect();
     if (!a.width || a.bottom < 0 || a.top > window.innerHeight) return false;
@@ -753,7 +786,7 @@
   let commandeEnvoyee = false;
   let dernierRecap = { retrait: '', texte: '' };
   let dernierRetrait = '';
-  let panierOuvertA = Date.now();
+  const pageOuverteA = Date.now();
 
   const cleLigne = (id, o) => [id, o.formule, o.boisson, o.base, o.viandes, JSON.stringify(o.choix || {}), o.note].join('|');
   const ligneVide = { formule: 'seul', boisson: '', base: '', viandes: '', choix: {}, note: '', qte: 1 };
@@ -779,9 +812,11 @@
       el.textContent = n;
       el.classList.toggle('zero', n === 0);
     });
-    $$('[data-total-nav]').forEach(el => { el.textContent = n > 0 ? euros(totalPanier()) : 'Panier'; });
-    $$('.nav-panier').forEach(b => b.classList.toggle('plein', n > 0));
-    $$('.nav-panier, .rond-panier').forEach(b => b.setAttribute('aria-label', n ? `Ouvrir le panier : ${n} article${n > 1 ? 's' : ''}, ${euros(totalPanier())}` : 'Ouvrir le panier'));
+    /* Panier rempli : un seul grand bouton, toujours au même endroit, avec le total */
+    $$('[data-total-nav]').forEach(el => { el.textContent = n > 0 ? euros(totalPanier()) : ''; });
+    $$('[data-mot-panier]').forEach(el => { el.textContent = n > 0 ? 'Voir mon panier' : 'Panier'; });
+    $$('.nav-basse, .bouton-panier').forEach(b => b.classList.toggle('plein', n > 0));
+    $$('.nav-panier, .bouton-panier').forEach(b => b.setAttribute('aria-label', n ? `Voir mon panier : ${n} article${n > 1 ? 's' : ''}, ${euros(totalPanier())}` : 'Panier'));
   }
 
   function detailLigne(l) {
@@ -879,29 +914,29 @@
           ${propositionMenu(l, i)}
         </li>`;
       }).join('')}</ul>
+      <a class="autre-plat" href="#carte" data-fermer-panier>${icone('plus')}Ajouter un autre plat</a>
       <form class="commande" data-commande novalidate>
         <h3 class="etape-panier"><span aria-hidden="true">2</span>Votre prénom et l’heure</h3>
-        ${options.differe ? `<p class="alerte">${s.ouvert ? 'Il est trop tard pour un retrait ce soir.' : 'Nous sommes fermés pour le moment.'} Votre commande sera préparée pour l’heure choisie.</p>` : ''}
+        ${options.differe ? `<p class="alerte">${s.ouvert ? 'Il est trop tard pour ce soir.' : 'Nous sommes fermés.'} Commande prête <b>${echap(premierRetrait(options[0]))}</b>.</p>` : ''}
         <div class="champ"><label for="c-nom">Votre prénom</label><input class="saisie" id="c-nom" name="nom" autocomplete="given-name" required minlength="2" maxlength="40" value="${echap(brouillon.nom)}" placeholder="Pour vous appeler au comptoir" aria-describedby="err-nom"><p class="erreur" id="err-nom" hidden>Indiquez votre prénom (2 lettres minimum).</p></div>
         <div class="piege" aria-hidden="true"><label for="c-site">Ne pas remplir</label><input id="c-site" name="site" tabindex="-1" autocomplete="off"></div>
         <div class="champ"><label for="c-retrait">Heure de retrait</label>
           <select class="saisie" id="c-retrait" name="retrait">${options.map(o => `<option${o === retraitChoisi ? ' selected' : ''}>${echap(o)}</option>`).join('')}</select>
         </div>
-        <div class="champ"><label for="c-remarque">Un mot pour la cuisine ? <small>(si vous voulez)</small></label><input class="saisie" id="c-remarque" name="remarque" maxlength="140" value="${echap(brouillon.remarque)}" placeholder="Ex. couverts, sauces à part"></div>
+        <div class="champ"><label for="c-remarque">Un mot pour la cuisine ? <small>(si vous voulez)</small></label><input class="saisie" id="c-remarque" name="remarque" maxlength="140" value="${echap(brouillon.remarque)}" placeholder="Ex. sans oignons"></div>
         <p class="erreur" id="err-envoi" role="alert" hidden></p>
       </form>
-      ${suggestions()}`;
-    pied.innerHTML = `
-      <div class="total"><span>Total</span><strong class="prix">${euros(totalPanier())}</strong></div>
+      ${suggestions()}
+      ${parWhatsApp && R.telephone && !apercu ? `<p class="petit-texte sans-whatsapp">Vous n’avez pas WhatsApp ? Appelez le <a href="tel:${R.telephoneIntl}">${R.telephone}</a></p>` : ''}`;
+    const total = `<div class="total"><span>Total</span><strong class="prix">${euros(totalPanier())}</strong></div>`;
+    pied.innerHTML = `${parWhatsApp ? '' : total}
       ${economie() > 0 ? `<p class="economie">${icone('check')}Vous économisez <b>${euros(economie())}</b> par rapport à la livraison Uber Eats</p>` : ''}
-      ${parWhatsApp ? `<button class="btn btn-whatsapp btn-plein" type="button" data-envoyer>${icone('whatsapp')}Envoyer ma commande</button>
-      <p class="petit-texte">WhatsApp va s’ouvrir avec votre commande déjà écrite : appuyez sur <b>Envoyer</b>. Vous payez au comptoir.</p>
-      ${R.telephone ? `<p class="petit-texte">Vous n’avez pas WhatsApp ? Appelez le <a href="tel:${R.telephoneIntl}">${R.telephone}</a></p>` : ''}`
+      ${parWhatsApp ? `<button class="btn btn-whatsapp btn-plein" type="button" data-envoyer>${icone('whatsapp')}Envoyer ma commande<span class="prix">${euros(totalPanier())}</span></button>
+      <p class="petit-texte">WhatsApp va s’ouvrir avec votre commande déjà écrite : appuyez sur <b>Envoyer</b>. Vous payez au comptoir.</p>`
       : `<button class="btn btn-plein" type="button" data-envoyer>${icone('tel')}Commander par téléphone</button>
       <p class="petit-texte">Votre commande s’affiche, prête à lire : vous appelez le ${R.telephone} et vous payez au comptoir.</p>`}`;
     /* APERÇU : pas de commande en ligne, seulement par téléphone (voir reglages.apercu) */
-    if (apercu) pied.innerHTML = `
-      <div class="total"><span>Total</span><strong class="prix">${euros(totalPanier())}</strong></div>
+    if (apercu) pied.innerHTML = `${total}
       <p class="apercu-panier">Ce site est un aperçu : la commande en ligne n’est pas encore ouverte. Pour commander, appelez le <b>${R.telephone}</b>.</p>
       <a class="btn btn-plein" href="tel:${R.telephoneIntl}">${icone('tel')}Commander par téléphone</a>`;
   }
@@ -1047,14 +1082,14 @@
       const form = $('[data-commande]', panierDlg);
       const errEnvoi = $('#err-envoi', panierDlg);
       errEnvoi.hidden = true;
-      // Anti-robot : le champ piège doit rester vide et un humain met au moins 3 s à remplir
-      if (form.site.value || Date.now() - panierOuvertA < 3000) {
+      // Anti-robot : le champ piège doit rester vide et un humain met au moins 3 s à arriver jusqu'ici
+      if (form.site.value || Date.now() - pageOuverteA < 3000) {
         errEnvoi.textContent = 'Appuyez encore une fois sur « Envoyer ma commande ».';
         errEnvoi.hidden = false;
         return;
       }
       const nom = form.nom.value.trim().replace(/\s+/g, ' ');
-      if (!verifierChamp(form.nom, /^[\p{L}][\p{L}' -]{1,39}$/u.test(nom))) { form.nom.focus(); return; }
+      if (!verifierChamp(form.nom, /^[\p{L}][\p{L}' -]{1,39}$/u.test(nom))) { form.nom.focus({ preventScroll: true }); form.nom.closest('.champ').scrollIntoView({ block: 'center', behavior: mouvementReduit ? 'auto' : 'smooth' }); return; }
       // Le panier est resté ouvert : « dès que possible » est recalculé, une heure passée est à rechoisir
       const possible = retraitPossible(form.retrait.value, creneauxRetrait()), passee = form.retrait.value;
       majRetrait();
@@ -1097,17 +1132,16 @@
 
   /* ---------- Toast ---------- */
   let minuteurToast;
-  function toast(txt, { panier = false } = {}) {
+  function toast(txt) {
     const t = $('[data-toast]');
     const hote = fiche.open ? fiche : panierDlg.open ? panierDlg : document.body;
     if (t.parentElement !== hote) { t.classList.remove('visible'); hote.append(t); void t.offsetWidth; }
     const pied = $('.panier-pied, .fiche-pied', hote);
     if (pied) t.style.setProperty('--pied', `${pied.offsetHeight}px`);
-    t.innerHTML = `${icone('check')}<span>${echap(txt)}</span>${panier ? '<button class="toast-action" type="button" data-ouvrir-panier>Voir le panier</button>' : ''}`;
-    t.classList.toggle('avec-action', panier);
+    t.innerHTML = `${icone('check')}<span>${echap(txt)}</span>`;
     t.classList.add('visible');
     clearTimeout(minuteurToast);
-    minuteurToast = setTimeout(() => t.classList.remove('visible'), panier ? 4500 : 2400);
+    minuteurToast = setTimeout(() => t.classList.remove('visible'), 2600);
   }
 
   /* ---------- Barre de navigation basse : rubrique active ---------- */

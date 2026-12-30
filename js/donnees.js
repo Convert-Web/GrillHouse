@@ -8,6 +8,7 @@
   const VIANDES = ['Kebab', 'Steak', 'Escalope', 'Chicken curry', 'Chicken tandoori', 'Cordon bleu', 'Tenders', 'Nuggets', 'Merguez', 'Kofte'];
   /* Boissons au choix */
   const BOISSONS_33 = ['Coca-Cola', 'Coca-Cola Cherry', 'Coca-Cola Zéro', 'Fanta Orange', 'Orangina', 'Sprite', 'Ice Tea pêche', 'Fuze Tea', 'Oasis Tropical', 'Oasis Pomme Poire', 'Oasis Cassis Framboise', 'Perrier', 'Cristalline'];
+  const BOISSONS_DABORD = ['Coca-Cola', 'Coca-Cola Zéro', 'Fanta Orange', 'Ice Tea pêche', 'Oasis Tropical', 'Cristalline'];
   /* Sauces au choix */
   const SAUCES = ['Blanche', 'Algérienne', 'Samouraï', 'Harissa', 'Brésilienne', 'Curry', 'Chili Thaï', 'Barbecue', 'Burger', 'Ketchup', 'Mayonnaise'];
   const VIANDES_ASSIETTE = ['Kebab', 'Steak', 'Tandoori', 'Curry', 'Merguez', 'Kofte'];
@@ -59,13 +60,15 @@
        liste + max : entre « nombre » (1 par défaut) et « max » choix (ex. 1 ou 2 sauces) ;
          erreur : message s'il n'y a rien de choisi ; maxAtteint : phrase affichée une fois le maximum atteint ;
          pluriel : mot du panier et de WhatsApp quand il y a plusieurs choix
+       dabord : les choix montrés tout de suite ; « autres » est le bouton qui montre le reste
+       etape : ce que dit le bouton du bas tant que rien n'est choisi
        facultatif + prix : suppléments à cocher, chacun ajoute son prix
        texte : champ libre (obligatoire sauf « facultatif ») ; autre : ajoute un bouton « Autre » avec un champ pour écrire
        sauf : { autre choix: [valeurs] } = choix impossible avec ces valeurs (ex. pas de glace avec le milkshake)
        suite : { valeur: [choix] } = questions en plus quand cette valeur est prise (ex. Menu Jumeaux avec Le Mix) */
     choix: {
       viande:   { titre: 'Votre viande', etiquette: 'Viande', liste: VIANDES },
-      boissonIncluse: { titre: 'Votre boisson comprise', etiquette: 'Boisson', liste: BOISSONS_33 },
+      boissonIncluse: { titre: 'Votre boisson comprise', etiquette: 'Boisson', etape: 'Choisissez votre boisson', liste: BOISSONS_33, dabord: BOISSONS_DABORD, autres: 'Autres boissons' },
       suppViande: { titre: 'Supplément', etiquette: 'Supplément', liste: [{ nom: 'Viande en plus', prix: 2 }], facultatif: true },
       gratine:  { titre: 'Gratiné', etiquette: 'Option', liste: [{ nom: 'Gratiné', prix: 1 }], facultatif: true },
       gratine3: { titre: 'Gratiné', etiquette: 'Option', liste: [{ nom: 'Gratiné', prix: 1.5 }], facultatif: true },
@@ -75,19 +78,20 @@
       assietteP: { titre: 'Votre viande', etiquette: 'Viande', liste: ['Tandoori', 'Curry', 'Merguez', 'Kofte'] },
       viandes2: { titre: 'Vos 2 viandes', etiquette: 'Viandes', liste: VIANDES, nombre: 2 },
       viandes3: { titre: 'Vos 3 viandes', etiquette: 'Viandes', liste: VIANDES, nombre: 3 },
-      sauce:    { titre: 'Vos sauces', etiquette: 'Sauce', pluriel: 'Sauces', liste: SAUCES, max: 2,
+      sauce:    { titre: 'Vos sauces', etiquette: 'Sauce', pluriel: 'Sauces', etape: 'Choisissez 1 ou 2 sauces', liste: SAUCES, max: 2,
                   erreur: 'Choisissez au moins une sauce.',
                   maxAtteint: 'C’est le maximum : 2 sauces. Pour en prendre une autre, enlevez-en une.' },
       country:  { titre: 'Votre garniture', etiquette: 'Garniture', liste: ['2 tenders', '1 steak 45 g'] },
-      jumeaux:  { titre: 'Votre sandwich ou burger', etiquette: 'Sandwich ou burger', liste: [] },   // rempli plus bas
-      base:     { titre: 'Votre base', etiquette: 'Base', liste: ['Waffle cone (cornet gaufre)', 'Waffle cup (coupe gaufre)', '15 mini pancakes', 'Crêpe', 'Milkshake', 'Croffle (croissant gaufré)'] },
+      jumeaux:  { titre: 'Votre sandwich ou burger', etiquette: 'Sandwich ou burger', etape: 'Choisissez votre plat', liste: [] },   // rempli plus bas
+      base:     { titre: 'Votre dessert', etiquette: 'Base', liste: ['Cornet gaufre (waffle cone)', 'Coupe gaufre (waffle cup)', '15 mini pancakes', 'Crêpe', 'Milkshake', 'Croissant gaufré (croffle)'] },
       nappage:  { titre: 'Nappage', etiquette: 'Nappage', liste: ['Nutella', 'Nella', 'Caramel', 'Spéculoos', 'Pistache', 'Chocolat blanc'], prix: 1, facultatif: true },
       glace:    { titre: 'Glace, sauf avec le milkshake', etiquette: 'Glace', liste: ['Vanille', 'Fraise', 'Pistache', 'Cookies', 'Macadamia', 'Caramel'], prix: 1.5, facultatif: true, sauf: { base: ['Milkshake'] } },
       gourmandise: { titre: 'Gourmandise', etiquette: 'Gourmandise', prix: 1, facultatif: true,
+        dabord: ['Kinder Bueno', 'Kinder Bueno White', 'Kit Kat', 'M&M’s', 'Oreo', 'Daim'], autres: 'Autres gourmandises',
         liste: ['Kinder Bueno', 'Kinder Bueno White', 'Kinder Maxi', 'Kinder Country', 'Schoko-Bons', 'Kit Kat', 'M&M’s', 'Snickers', 'Daim', 'Twix', 'Oreo', 'Galak', 'Lotus', 'Smarties', 'Raffaello', 'Ferrero Rocher', 'Nutella Biscuits', 'Bounty'] },
       fruitFrais: { titre: 'Fruit frais', etiquette: 'Fruit frais', pluriel: 'Fruits frais', liste: ['Fraise', 'Mangue', 'Banane'], prix: 1, facultatif: true },
       fruitSec: { titre: 'Fruit sec', etiquette: 'Fruit sec', pluriel: 'Fruits secs', liste: ['Noix de coco', 'Cacahuètes', 'Amandes', 'Noisettes', 'Noix de pécan'], prix: 0.5, facultatif: true },
-      boisson33: { titre: 'Votre boisson', etiquette: 'Boisson', liste: BOISSONS_33 },
+      boisson33: { titre: 'Votre boisson', etiquette: 'Boisson', liste: BOISSONS_33, dabord: BOISSONS_DABORD, autres: 'Autres boissons' },
       tiramisu: { titre: 'Votre parfum', etiquette: 'Parfum', liste: ['Nutella et spéculoos', 'Oreo et Nutella', 'Caramel et spéculoos'] },
       boisson15: { titre: 'Votre bouteille', etiquette: 'Boisson', liste: ['Coca-Cola'], autre: 'Écrivez votre boisson' },
       the:      { titre: 'Votre thé', etiquette: 'Thé', liste: ['Thé vert', 'Thé noir'] },
