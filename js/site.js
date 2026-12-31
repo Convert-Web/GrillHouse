@@ -184,15 +184,18 @@
     const plage = !g.facultatif && g.max > n;
     const multiple = g.facultatif || n > 1 || plage;
     /* Des mots simples : combien en choisir, et si c'est obligatoire ou non */
-    const aide = g.facultatif ? (g.prix ? `si vous voulez · + ${euros(g.prix)} par choix` : 'si vous voulez')
+    const aide = g.aide ? g.aide : g.facultatif ? (g.prix ? `si vous voulez · + ${euros(g.prix)} par choix` : 'si vous voulez')
       : plage ? `choisissez-en ${n} ${g.max - n === 1 ? 'ou' : 'à'} ${g.max}` : `choisissez-en ${n}`;
     const max = g.facultatif ? (g.max || g.liste.length) : plage ? g.max : n;
     return `<fieldset class="champ" data-groupe="${id}" data-nombre="${g.facultatif ? 0 : n}" data-max="${max}">
-          <legend>${echap(g.titre)} <small>(${aide})</small>${g.facultatif ? '' : `<span class="fait-coche" hidden>${icone('check')}<span class="sr">choisi</span></span>`}</legend>
+          <legend>${g.numero ? `<span class="num" aria-hidden="true">${g.numero}</span>` : ''}${echap(g.titre)} <small>(${aide})</small>${g.facultatif ? '' : `<span class="fait-coche" hidden>${icone('check')}<span class="sr">choisi</span></span>`}</legend>
           ${g.facultatif ? '' : `<p class="erreur" id="err-${id}" hidden>${g.erreur ? echap(g.erreur) : n > 1 ? `Choisissez ${n} ${echap((g.etiquette || 'choix').toLowerCase())}.` : `Choisissez ${echap(minuscule(g.titre))}.`}</p>`}
           <div class="pastilles-choix">${rangerChoix(g).map(v => {
             const nom = nomChoix(v), px = typeof v === 'object' ? v.prix : 0;
-            return `<label class="option"${g.dabord && !g.dabord.includes(nom) ? ' hidden' : ''}><input type="${multiple ? 'checkbox' : 'radio'}" name="ch-${id}" value="${echap(nom)}"><span>${echap(nom)}${px ? ` <small class="prix">+ ${euros(px)}</small>` : ''}</span></label>`;
+            /* Sous le titre « Sandwichs », « Sandwich Kebab » s'affiche « Kebab » */
+            const groupe = (g.groupes || []).find(([, noms]) => noms.includes(nom));
+            const texte = groupe ? echap(nom).replace(/^Sandwich /, '<span class="sr">Sandwich </span>') : echap(nom);
+            return `${groupe && groupe[1][0] === nom ? `<p class="choix-groupe">${echap(groupe[0])}</p>` : ''}<label class="option"${g.dabord && !g.dabord.includes(nom) ? ' hidden' : ''}><input type="${multiple ? 'checkbox' : 'radio'}" name="ch-${id}" value="${echap(nom)}"><span>${texte}${px ? ` <small class="prix">+ ${euros(px)}</small>` : ''}</span></label>`;
           }).join('')}${g.autre ? `<label class="option"><input type="${multiple ? 'checkbox' : 'radio'}" name="ch-${id}" value="Autre"><span>Autre</span></label>` : ''}${g.dabord ? `<button class="autres-choix" type="button" data-autres-choix>${echap(g.autres)}</button>` : ''}</div>
           ${plage && g.maxAtteint ? `<p class="aide-max" aria-live="polite" data-texte="${echap(g.maxAtteint)}"></p>` : ''}
           ${g.autre ? `<input class="saisie saisie-autre" name="ch-${id}-autre" aria-label="${echap(g.titre)} : laquelle ?" placeholder="${echap(g.autre)}" maxlength="40" autocomplete="off" aria-describedby="err-${id}-autre" hidden><p class="erreur" id="err-${id}-autre" hidden>${echap(g.autre)}.</p>` : ''}
@@ -203,6 +206,13 @@
     const suite = (CHOIX[id] || {}).suite;
     return suite ? [id, ...((choix || {})[id] || []).flatMap(v => suite[v] || [])] : [id];
   });
+
+  /* Un menu : combien de plats, à quel prix, et lesquels. Dans la fiche, les questions numérotées prennent la place de la liste */
+  const contenu = (p, fiche) => `<div class="contenu"><b class="contenu-titre">${echap(p.contenu.titre)} ${euroRond(prixDe(p))}</b>${fiche ? `<p class="desc">${phrase(p.desc)}</p>`
+    : `<ol>${p.contenu.lignes.map((l, i) => `<li><span class="num" aria-hidden="true">${i + 1}</span>${echap(l)}</li>`).join('')}</ol>`}${p.contenu.aDemander ? `<p class="contenu-note">${echap(p.contenu.aDemander)} : ${fiche && R.telephone ? `demandez au <a href="tel:${R.telephoneIntl}">${R.telephone}</a>` : 'demandez au restaurant'}.</p>` : ''}</div>`;
+  /* Le plat donné d'office, à la suite des questions : rien à choisir */
+  const blocCompris = ({ compris: [nom, photo], lignes }) => `<div class="champ compris"><p class="compris-titre"><span class="num" aria-hidden="true">${lignes.length}</span>${echap(nom.charAt(0).toUpperCase() + nom.slice(1))} <small>(compris)</small></p>
+          <div class="compris-plat">${detour(photo, { alt: '', sizes: '72px' })}<span>Déjà dans votre menu, rien à choisir.</span></div></div>`;
 
   /* Petite photo d'un plat ; sans photo à lui, une ardoise avec le nom de son rayon */
   const vignette = (p, sizes) => (p.photo ? detour(p.photo, { alt: '', cls: 'plat-photo', sizes }) : `<b class="mini-ardoise" aria-hidden="true">${echap(catParId[p.cat].nom.replace(/s$/, ''))}</b>`);
@@ -234,7 +244,7 @@
         <button class="grand-photo" type="button" data-plat="${p.id}" tabindex="-1" aria-hidden="true">${p.vedette ? broche : ''}${detour(p.photo, { alt: p.nom, cls: 'plat-photo', sizes: p.vedette ? '(min-width: 768px) 620px, 108vw' : `(min-width: 768px) ${p === dernier ? 480 : 340}px, 62vw` })}</button>
         <div class="grand-texte">
           <h4 class="plat-nom">${echap(p.court || p.nom)}</h4>
-          <p>${phrase(p.desc)}</p>
+          ${p.contenu ? contenu(p) : `<p>${phrase(p.desc)}</p>`}
           ${achat(p, clair(c) ? '' : 'blanc')}
         </div>
       </article>`).join('')}</div>${lignes.length ? `<div class="simples${feuille ? ' feuille' : ''}">${feuille ? `<p class="feuille-titre script">${echap(c.suite)}</p>` : ''}${lignes.map(p => ligneSimple(p, clair(c) || feuille)).join('')}</div>` : ''}`;
@@ -500,7 +510,7 @@
       </div>
       <div class="fiche-corps">
         <div class="fiche-nom${p.nom.length > 22 ? ' long' : ''}"><h2 id="fiche-titre">${echap(p.nom)}</h2></div>
-        ${p.desc ? `<p class="desc">${phrase(p.desc)}</p>` : ''}
+        ${p.contenu ? contenu(p, true) : p.desc ? `<p class="desc">${phrase(p.desc)}</p>` : ''}
         ${p.menu ? `<fieldset class="champ">
           <legend>Formule</legend>
           <div class="choix-formule">
@@ -512,7 +522,7 @@
           <legend>Boisson du menu</legend>
           <div class="pastilles-choix">${T.boissonsMenu.map((b, i) => `<label class="option"><input type="radio" name="boisson" value="${echap(b)}"${i === 0 ? ' checked' : ''}><span>${echap(b)}</span></label>`).join('')}</div>
         </fieldset>` : ''}` : ''}
-        ${(p.choix || []).map(blocChoix).join('')}
+        ${(p.choix || []).map(blocChoix).join('')}${p.contenu ? blocCompris(p.contenu) : ''}
         ${p.base ? `<div class="champ"><label for="f-base">Base de la pizza <small>(obligatoire)</small></label><input class="saisie" id="f-base" name="base" placeholder="Ex. tomate ou crème fraîche" maxlength="60" required aria-describedby="err-base"><p class="erreur" id="err-base" hidden>Indiquez la base de votre pizza.</p></div>` : ''}
       </div>
       </div>
@@ -888,6 +898,7 @@
       const g = CHOIX[id], vals = (l.choix || {})[id];
       if (g && vals && vals.length) d.push(`${(vals.length > 1 && g.pluriel) || g.etiquette || g.titre} : ${vals.join(', ')}`);
     });
+    if (p.contenu) d.push(`+ 1 ${p.contenu.compris[0]}${l.qte > 1 ? ' par menu' : ''}`);
     if (l.base) d.push('Base : ' + l.base);
     if (l.viandes) d.push('Viande : ' + l.viandes);
     if (l.note) d.push('« ' + l.note + ' »');
