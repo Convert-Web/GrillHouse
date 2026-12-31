@@ -846,8 +846,6 @@
   /* La commande qui vient de partir : prénom, total et heure, pour le mot de remerciement */
   let partie = null;
   const pageOuverteA = Date.now();
-  /* Combien il y a maintenant du plat qu'on vient de reprendre : au deuxième, « Et son jumeau ! » */
-  let dernierAjout = 0;
 
   const cleLigne = (id, o) => [id, o.formule, o.boisson, o.base, o.viandes, JSON.stringify(o.choix || {}), o.note].join('|');
   const ligneVide = { formule: 'seul', boisson: '', base: '', viandes: '', choix: {}, note: '', qte: 1 };
@@ -855,7 +853,6 @@
     const k = cleLigne(id, o);
     const existante = panier.find(l => l.k === k);
     if (existante) existante.qte = Math.min(20, existante.qte + o.qte);
-    dernierAjout = existante && o.qte === 1 ? existante.qte : 0;
     if (!existante) panier.push({ k, id, formule: o.formule, boisson: o.boisson, base: o.base, viandes: o.viandes, choix: o.choix || {}, note: o.note, qte: o.qte });
     commandeEnvoyee = false;
     partie = null;
@@ -931,11 +928,11 @@
     const corps = $('[data-panier-corps]'), pied = $('[data-panier-pied]');
     $('#panier-titre').textContent = partie ? 'C’est noté' : 'Mon panier';
     if (partie) {
-      corps.innerHTML = `<div class="bon merci">
+      corps.innerHTML = `<div class="merci">
         ${JUMEAUX}
         <strong>Merci ${echap(partie.nom)} !</strong>
-        <p class="script">On vous attend ${echap(partie.heure)}.</p>
-        <dl class="talon">
+        <p>On vous attend ${echap(partie.heure)}.</p>
+        <dl class="rappel">
           <div><dt>Au comptoir, dites</dt><dd>${echap(partie.nom)}</dd></div>
           <div><dt>À payer sur place</dt><dd class="prix">${euros(partie.total)}</dd></div>
           <div><dt>C’est ici</dt><dd>${R.adresse}<br>${R.ville}</dd></div>
@@ -947,7 +944,7 @@
       return;
     }
     if (commandeEnvoyee && !parWhatsApp) {
-      corps.innerHTML = `<div class="bon envoye">
+      corps.innerHTML = `<div class="envoye">
         <div class="envoye-icone envoye-tel">${icone('tel')}</div>
         <strong>Appelez-nous pour la passer</strong>
         <p>Votre commande est prête. Appelez le <b>${R.telephone}</b> et lisez-la : on la prépare pour <b>${echap(dernierRecap.retrait)}</b>.</p>
@@ -960,9 +957,9 @@
       return;
     }
     if (commandeEnvoyee) {
-      corps.innerHTML = `<div class="bon envoye">
-        <div class="geste" aria-hidden="true"><span class="script">ce bouton-là</span><i>${icone('envoi')}</i></div>
-        <strong>Plus qu’un geste</strong>
+      corps.innerHTML = `<div class="envoye">
+        <div class="envoye-icone envoye-geste">${icone('envoi')}</div>
+        <strong>Plus qu’une étape</strong>
         <p>Dans WhatsApp, appuyez sur <b>Envoyer</b> pour que votre commande nous arrive.</p>
         <p>${R.telephone ? `WhatsApp ne s’est pas ouvert ? Appelez-nous au <a href="tel:${R.telephoneIntl}"><b>${R.telephone}</b></a>.` : 'WhatsApp ne s’est pas ouvert ? Revenez à votre commande et appuyez à nouveau sur « Envoyer ».'}</p>
       </div>`;
@@ -972,7 +969,7 @@
       return;
     }
     if (!panier.length) {
-      corps.innerHTML = `${blocReprise('panier')}<div class="panier-vide"><strong>Rien pour l’instant</strong><p class="script">Vous avez faim ?</p><a class="btn btn-faim" href="#carte" data-fermer-panier>Voir la carte</a>${detour('p:burger-double-cheese', { sizes: '(min-width: 640px) 520px, 118vw' })}</div>`;
+      corps.innerHTML = `${blocReprise('panier')}<div class="panier-vide">${detour('p:burger-double-cheese', { sizes: '250px' })}<strong>Votre panier est vide</strong><p>Ajoutez un plat depuis la carte pour commencer votre commande.</p><a class="btn" href="#carte" data-fermer-panier>Voir la carte</a></div>`;
       pied.innerHTML = R.uberEats ? `<p class="petit-texte">Envie d’être livré ? <a href="${R.uberEats}" target="_blank" rel="noopener">Commandez sur Uber Eats</a></p>`
         : `<p class="petit-texte">${R.telephone ? `${R.livraison ? `Livraison : ${euroRond(R.livraison.prixVille)} à ${R.livraison.ville}, ${euroRond(R.livraison.prixLoin)} ${R.livraison.loin}. Pour être livré, appelez` : 'Une question ? Appelez'} le <a href="tel:${R.telephoneIntl}">${R.telephone}</a>` : `À emporter au ${R.adresse}, ${R.ville}`}</p>`;
       return;
@@ -980,14 +977,13 @@
     const s = statut();
     const options = creneauxRetrait();
     const retraitChoisi = brouillon.jour === cleJour() && options.includes(brouillon.retrait) ? brouillon.retrait : options[0];
-    corps.innerHTML = `<div class="bon">
-      <div class="bon-tete"><span class="script">${dateDuBon()}</span><b class="tampon">À emporter</b></div>
+    corps.innerHTML = `
       <h3 class="etape-panier"><span aria-hidden="true">1</span>Votre commande</h3>
       <ul class="lignes">${panier.map((l, i) => {
         const p = parId[l.id];
         return `<li class="ligne">
           <span class="ligne-img">${vignette(p, '62px')}</span>
-          <div><div class="ligne-nom">${echap(p.nom)}${l.qte === 2 ? ' <span class="script">et son jumeau</span>' : ''}</div>${detailLigne(l).map(t => `<div class="ligne-detail">${echap(t)}</div>`).join('')}</div>
+          <div><div class="ligne-nom">${echap(p.nom)}</div>${detailLigne(l).map(t => `<div class="ligne-detail">${echap(t)}</div>`).join('')}</div>
           <div class="ligne-prix prix">${euros(prixLigne(l))}</div>
           <div class="ligne-actions">
             <div class="quantite petite" role="group" aria-label="Quantité de ${echap(p.nom)}">
@@ -1014,7 +1010,7 @@
         </div>
         <div class="champ"><label for="c-remarque">Un mot pour la cuisine ? <small>(si vous voulez)</small></label><input class="saisie" id="c-remarque" name="remarque" maxlength="140" value="${echap(brouillon.remarque)}" placeholder="Ex. sans oignons"></div>
         <p class="erreur" id="err-envoi" role="alert" hidden></p>
-      </form></div>
+      </form>
       ${suggestions()}
       ${parWhatsApp && R.telephone && !apercu ? `<p class="petit-texte sans-whatsapp">Vous n’avez pas WhatsApp ? Appelez le <a href="tel:${R.telephoneIntl}">${R.telephone}</a></p>` : ''}`;
     const total = `<div class="total"><span>Total</span><strong class="prix">${euros(totalPanier())}</strong></div>`;
@@ -1029,9 +1025,6 @@
       <p class="apercu-panier">Ce site est un aperçu : la commande en ligne n’est pas encore ouverte. Pour commander, appelez le <b>${R.telephone}</b>.</p>
       <a class="btn btn-plein" href="tel:${R.telephoneIntl}">${icone('tel')}Commander par téléphone</a>`;
   }
-
-  /* La date en haut du bon, comme sur un carnet de commandes */
-  const dateDuBon = () => { const { date } = maintenantParis(); return `${JOURS[date.getDay()]} ${date.getDate() === 1 ? '1er' : date.getDate()} ${['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][date.getMonth()]}`; };
 
   /* Panier → menu en un geste : le client choisit juste sa boisson */
   function propositionMenu(l, i) {
@@ -1235,7 +1228,7 @@
     const boutons = $$('.nav-basse, .bouton-panier');
     toast(txt, !panierDlg.open);
     clearTimeout(minuteurAjout);
-    boutons.forEach(b => { b.classList.add('ajoute'); $('[data-mot-panier]', b).textContent = dernierAjout === 2 ? 'Et son jumeau !' : 'Ajouté au panier'; });
+    boutons.forEach(b => { b.classList.add('ajoute'); $('[data-mot-panier]', b).textContent = 'Ajouté au panier'; });
     minuteurAjout = setTimeout(() => { boutons.forEach(b => b.classList.remove('ajoute')); majCompteurs(); }, 1800);
   }
   let minuteurToast;
