@@ -80,7 +80,7 @@
       viandes3: { titre: 'Vos 3 viandes', etiquette: 'Viandes', liste: VIANDES, nombre: 3 },
       sauce:    { titre: 'Vos sauces', etiquette: 'Sauce', pluriel: 'Sauces', etape: 'Choisissez 1 ou 2 sauces', liste: SAUCES, max: 2,
                   erreur: 'Choisissez au moins une sauce.',
-                  maxAtteint: 'C’est le maximum : 2 sauces. Pour en prendre une autre, enlevez-en une.' },
+                  maxAtteint: 'C’est le maximum : 2 sauces. Pour changer, retirez une sauce.' },
       country:  { titre: 'Votre garniture', etiquette: 'Garniture', liste: ['2 tenders', '1 steak 45 g'] },
       jumeaux:  { titre: 'Votre sandwich ou burger', etiquette: 'Sandwich ou burger', etape: 'Choisissez votre plat', liste: [] },   // rempli plus bas
       base:     { titre: 'Votre dessert', etiquette: 'Base', liste: ['Cornet gaufre (waffle cone)', 'Coupe gaufre (waffle cup)', '15 mini pancakes', 'Crêpe', 'Milkshake', 'Croissant gaufré (croffle)'] },
@@ -131,7 +131,7 @@
       // Burgers
       { id: 'cheese',        cat: 'burgers', nom: 'Cheese',        desc: '1 steak 45 g, cornichons, cheddar.', prix: 5.50, choix: ['boissonIncluse', 'suppViande'], photo: 'p:burger-cheese' },
       { id: 'double-cheese', cat: 'burgers', nom: 'Double Cheese', desc: '2 steaks 45 g, cornichons, 2 cheddar.', prix: 7.00, choix: ['boissonIncluse', 'suppViande'], photo: 'p:burger-double-cheese', vedette: true },
-      { id: 'country',       cat: 'burgers', nom: 'Country',       desc: '2 tenders ou 1 steak 45 g, rösti, bacon, cheddar.', prix: 8.50, choix: ['country', 'boissonIncluse', 'suppViande'], photo: 'p:burger-country' },
+      { id: 'country',       cat: 'burgers', nom: 'Country',       desc: '2 tenders ou 1 steak 45 g, rösti, bacon, cheddar.', prix: 8.50, choix: ['country', 'boissonIncluse', 'suppViande'], photo: 'p:burger-country-entier' },
       { id: 'burger-180',    cat: 'burgers', nom: 'Burger 180', court: '180',    desc: '1 steak 180 g, cheddar.', prix: 8.50, choix: ['boissonIncluse', 'suppViande'], photo: 'p:burger-180' },
       { id: 'big-m',         cat: 'burgers', nom: 'Le Big M',      desc: '2 steaks, 90 g, cornichons, cheddar.', prix: 8.50, choix: ['boissonIncluse', 'suppViande'], photo: 'p:burger-big-m' },
       { id: 'supreme',       cat: 'burgers', nom: 'Le Suprême',    desc: '1 steak 90 g, rösti, œuf, cheddar.', prix: 8.50, choix: ['boissonIncluse', 'suppViande'], photo: 'p:burger-supreme' },

@@ -27,8 +27,8 @@
   const arrondi = n => Math.round(n * 100) / 100;
   const prixDe = (p, formule) => arrondi(((formule === 'menu' ? p.menu : p.prix) || 0) / (R.diviseurPrix || 1));
   const echap = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  /* Phrases : un prix, une quantité ou un « : » ne passe jamais seul à la ligne */
-  const phrase = s => echap(s).replace(/ ([:;!?€%])/g, '\u00a0$1').replace(/(\+) (\d)/g, '$1\u00a0$2').replace(/(\d) (g|cl|€|steaks?|tenders|viandes?)(?![\p{L}])/gu, '$1\u00a0$2');
+  /* Phrases : un prix, une quantité ou un « : » ne passe jamais seul à la ligne, « Coca-Cola » n'est jamais coupé */
+  const phrase = s => echap(s).replace(/ ([:;!?€%])/g, '\u00a0$1').replace(/(\+) (\d)/g, '$1\u00a0$2').replace(/(\d) (g|cl|€|steaks?|tenders|viandes?)(?![\p{L}])/gu, '$1\u00a0$2').replace(/\p{L}+-\p{L}+/gu, '<span class="un">$&</span>');
   /* Pour la recherche : sans accents, « œ » = « oe », apostrophes droites ou courbes */
   const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/['’]/g, ' ');
   const icone = (id, cls = '') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
@@ -39,11 +39,11 @@
   /* La photo d'un plat, sinon celle de son rayon */
   const photoDe = p => p.photo || catParId[p.cat].photo;
   /* Photos des plats (assets/img/plats/<nom>-420.webp…) et leurs dimensions, pour réserver la place avant le chargement */
-  const PLATS = {"assiette-kebab":[385,420],"assiette-kofte":[420,220],"assiette":[420,297],"bouteille":[147,420],"bowl-ble":[420,369],"bowl-frites":[372,420],"bubble-tea":[323,420],"burger-180":[420,366],"burger-big-m":[420,351],"burger-cheese":[420,341],"burger-country":[252,420],"burger-double-cheese":[420,305],"burger-supreme":[420,389],"canette":[225,420],"cornet-gaufre":[208,420],"gaufre":[288,420],"jalapenos":[420,273],"kebab":[386,420],"lahmacun":[420,420],"menu-jumeaux":[420,293],"nuggets":[420,288],"riz-crousty":[420,372],"salade-poulet":[420,345],"salade-thon":[420,420],"sandwich-curry":[420,189],"sandwich-kefta":[420,305],"soupe-lentilles":[420,420],"soupe-poulet":[420,270],"tacos":[420,374],"tarte-daim":[420,272],"tenders":[420,261],"tiramisu":[279,420],"wrap-poulet":[367,420]};
+  const PLATS = {"assiette-kebab":[385,420],"assiette-kofte":[420,220],"assiette":[420,297],"bouteille":[147,420],"bowl-ble":[420,369],"bowl-frites":[372,420],"bubble-tea":[323,420],"burger-180":[420,366],"burger-big-m":[420,351],"burger-cheese":[420,341],"burger-country-entier":[420,413],"burger-double-cheese":[420,305],"burger-supreme":[420,389],"canette":[225,420],"cornet-gaufre":[208,420],"gaufre":[288,420],"jalapenos":[420,273],"kebab":[386,420],"lahmacun":[420,420],"menu-jumeaux":[420,293],"nuggets":[420,288],"riz-crousty":[420,372],"salade-poulet":[420,345],"salade-thon":[420,420],"sandwich-curry":[420,189],"sandwich-kefta":[420,305],"soupe-lentilles":[420,420],"soupe-poulet":[420,270],"tacos":[420,374],"tarte-daim":[420,272],"tenders":[420,261],"tiramisu":[279,420],"wrap-poulet":[367,420]};
   /* Photos prises de très près, coupées d'un côté : elles se posent contre ce bord */
-  const BORDS = { 'burger-country': 'gauche', tacos: 'gauche', 'salade-poulet': 'droite' };
+  const BORDS = { tacos: 'gauche', 'salade-poulet': 'droite' };
   /* Plats aussi fournis en 1200 px, pour les photos qui prennent toute la largeur */
-  const GRANDS = new Set(['menu-jumeaux', 'riz-crousty', 'kebab', 'tacos', 'assiette', 'cornet-gaufre', 'burger-cheese', 'burger-double-cheese', 'burger-country', 'burger-180', 'burger-big-m', 'burger-supreme']);
+  const GRANDS = new Set(['menu-jumeaux', 'riz-crousty', 'kebab', 'tacos', 'assiette', 'cornet-gaufre', 'burger-cheese', 'burger-double-cheese', 'burger-country-entier', 'burger-180', 'burger-big-m', 'burger-supreme']);
   function detour(cle, { alt = '', lazy = true, cls = '', sizes = '(min-width: 768px) 240px, 45vw', apres = false } = {}) {
     const plat = cle.slice(2), base = `assets/img/plats/${plat}`, [w, h] = PLATS[plat];
     /* Le nombre du fichier est son grand côté : pour une photo en hauteur (bouteille, bubble tea), on annonce sa vraie largeur */
@@ -87,8 +87,21 @@
     const [etat, suite] = texteStatut(s).split(' · ');
     $$('[data-statut]').forEach(el => { el.innerHTML = `<span>${etat}</span>${suite ? ` <i>·</i> <span>${suite}</span>` : ''}`; el.classList.toggle('ouvert', s.ouvert); el.classList.toggle('ferme', !s.ouvert); });
     const delai = R.delaiPreparation || 20;
-    $$('[data-delai]').forEach(el => { el.textContent = s.ouvert && statutPermetImmediat(s, delai) ? `Prêt en ${delai} min environ` : 'Commande à l’avance'; });
+    /* Fermé : l'accueil dit pour quand on commande et à quelle heure c'est prêt, le bas de page dit au revoir comme au comptoir */
+    const premier = creneauxRetrait()[0] || '', demain = /^Demain/.test(premier);
+    $$('[data-delai]').forEach(el => { el.textContent = s.ouvert && statutPermetImmediat(s, delai) ? `Prêt en ${delai} min environ` : premier ? `Prêt dès ${premier.replace(/^\D+/, '')}` : 'Commande à l’avance'; });
+    $$('[data-commander]').forEach(el => { el.textContent = demain ? 'Commander pour demain' : 'Commander'; });
+    $$('[data-au-revoir]').forEach(el => { el.textContent = s.ouvert ? 'On vous attend !' : s.ouvreA == null ? 'À bientôt !' : `${s.jourOffset === 1 ? 'À demain' : s.jourOffset ? `À ${JOURS[s.jour].toLowerCase()}` : 'À tout à l’heure'}, dès ${heureCourte(s.ouvreA)} !`; });
+    allumerEnseigne();
     return s;
+  }
+
+  /* L'enseigne éclaire le bois à la tombée de la nuit : lever et coucher du soleil à Montereau, mois par mois */
+  const SOLEIL = ['8h38 17h20', '7h58 18h08', '7h02 18h53', '7h00 20h38', '6h09 21h20', '5h46 21h55', '6h02 21h50', '6h41 21h08', '7h24 20h06', '8h07 19h04', '7h54 17h10', '8h36 16h54']
+    .map(j => j.split(' ').map(h => enMinutes(h.replace('h', ':'))));
+  function allumerEnseigne() {
+    const { date, minutes } = maintenantParis(), [lever, coucher] = SOLEIL[date.getMonth()];
+    document.documentElement.classList.toggle('soir', minutes < lever || minutes >= coucher);
   }
 
   const statutPermetImmediat = (s, delai) => s.ouvert && maintenantParis().minutes + delai <= s.fermeA;
@@ -195,13 +208,14 @@
   const vignette = (p, sizes) => (p.photo ? detour(p.photo, { alt: '', cls: 'plat-photo', sizes }) : `<b class="mini-ardoise" aria-hidden="true">${echap(catParId[p.cat].nom.replace(/s$/, ''))}</b>`);
 
   /* Bouton d'un plat : il part au panier, ou il ouvre sa fiche s'il y a quelque chose à choisir */
-  /* « Vanille / Fraise / Pistache » : les choix à la suite, comme sur la carte papier */
-  const enListe = id => CHOIX[id].liste.map(v => echap(nomChoix(v))).map((v, i, l) => `<span class="un">${v}${i < l.length - 1 ? ' <i>/</i>' : ''}</span>`).join(' ');
+  /* « Vanille, Fraise, Pistache » : les choix à la suite, sans les traductions entre parenthèses */
+  const enListe = id => CHOIX[id].liste.map(v => echap(nomChoix(v).replace(/ \([^)]*\)$/, ''))).map((v, i, l) => `<span class="un">${v}${i < l.length - 1 ? ',' : ''}</span>`).join(' ');
   const versPlat = p => (ajoutDirect(p) ? `data-ajout-direct="${p.id}"` : `data-plat="${p.id}"`);
   const boutonAjouter = (p, texte = 'Ajouter') => `<button class="btn-ajouter" type="button" ${versPlat(p)} aria-label="${texte} au panier : ${echap(p.nom)}">${texte}</button>`;
 
-  /* Prix d'un plat : un seul, ou « seul » et « menu » (wraps, bowls) */
-  const prixPlat = (p, cls = '') => (p.menu ? `<span class="deux-prix">${pinceau(prixDe(p), 'seul', cls)}${pinceau(prixDe(p, 'menu'), 'menu', cls)}</span>` : pinceau(prixDe(p), '', cls));
+  /* Un prix, un bouton. Wraps et bowls ont deux prix : un bouton « Seul » et un bouton « Menu », chacun avec le sien */
+  const boutonFormule = (p, formule, mot) => `<button class="lot-taille" type="button" ${!(p.choix && p.choix.length) ? 'data-ajout-direct' : 'data-plat'}="${p.id}" data-formule="${formule}" aria-label="Ajouter au panier : ${echap(p.nom)} ${formule === 'menu' ? F.court : 'seul'}, ${euros(prixDe(p, formule))}"><b>${mot}</b> <span class="prix">${euros(prixDe(p, formule))}</span>${icone('plus')}</button>`;
+  const achat = (p, cls = '') => `<div class="achat">${p.menu ? boutonFormule(p, 'seul', 'Seul') + boutonFormule(p, 'menu', 'Menu') : pinceau(prixDe(p), '', cls) + boutonAjouter(p)}</div>`;
 
   /* Un rayon en grand : le plat vedette sur toute la largeur, les autres une fois à droite, une fois à gauche,
      puis une ligne par plat sans grande photo */
@@ -213,24 +227,27 @@
     /* Une longue liste passe sur une feuille de papier, avec son propre titre */
     const feuille = !!c.suite && lignes.length > 4;
     let cote = 0;
-    return `<div class="grands">${[...vedettes, ...photos.filter(p => !p.vedette)].map(p => `<article class="plat grand ${p.vedette ? 'grand-vedette' : cote++ % 2 ? 'a-gauche' : 'a-droite'}" data-plat-ligne="${p.id}" data-cat="${p.cat}">
-        <button class="grand-photo" type="button" data-plat="${p.id}" tabindex="-1" aria-hidden="true">${p.vedette ? broche : ''}${detour(p.photo, { alt: p.nom, cls: 'plat-photo', sizes: p.vedette ? '(min-width: 768px) 620px, 108vw' : '(min-width: 768px) 340px, 62vw' })}</button>
+    const autres = photos.filter(p => !p.vedette);
+    /* Un nombre impair de plats sous la vedette : sur ordinateur, le dernier prend toute la ligne */
+    const dernier = vedettes.length && autres.length > 2 && autres.length % 2 ? autres[autres.length - 1] : null;
+    return `<div class="grands">${[...vedettes, ...autres].map(p => `<article class="plat grand ${p.vedette ? 'grand-vedette' : cote++ % 2 ? 'a-gauche' : 'a-droite'}${p === dernier ? ' grand-dernier' : ''}" data-plat-ligne="${p.id}" data-cat="${p.cat}">
+        <button class="grand-photo" type="button" data-plat="${p.id}" tabindex="-1" aria-hidden="true">${p.vedette ? broche : ''}${detour(p.photo, { alt: p.nom, cls: 'plat-photo', sizes: p.vedette ? '(min-width: 768px) 620px, 108vw' : `(min-width: 768px) ${p === dernier ? 480 : 340}px, 62vw` })}</button>
         <div class="grand-texte">
           <h4 class="plat-nom">${echap(p.court || p.nom)}</h4>
           <p>${phrase(p.desc)}</p>
-          <div class="grand-achat">${prixPlat(p, clair(c) ? '' : 'blanc')}${boutonAjouter(p)}</div>
+          ${achat(p, clair(c) ? '' : 'blanc')}
         </div>
       </article>`).join('')}</div>${lignes.length ? `<div class="simples${feuille ? ' feuille' : ''}">${feuille ? `<p class="feuille-titre script">${echap(c.suite)}</p>` : ''}${lignes.map(p => ligneSimple(p, clair(c) || feuille)).join('')}</div>` : ''}`;
   }
   const ligneSimple = (p, papier) => `<article class="plat simple" data-plat-ligne="${p.id}" data-cat="${p.cat}">
-        <div class="simple-texte"><h4 class="plat-nom">${echap(p.court || p.nom)}</h4>${prixPlat(p, papier ? '' : 'blanc')}<p>${phrase(p.desc)}</p></div>
-        ${boutonAjouter(p)}
+        <div class="simple-texte"><h4 class="plat-nom">${echap(p.court || p.nom)}</h4><p>${phrase(p.desc)}</p></div>
+        ${achat(p, papier ? '' : 'blanc')}
       </article>`;
   /* Un plat trouvé par la recherche : sa petite photo, son nom complet et son prix, sur une ligne */
   const ligneTrouvee = p => `<article class="plat simple trouve" data-plat-ligne="${p.id}" data-cat="${p.cat}">
         <button class="trouve-photo" type="button" data-plat="${p.id}" tabindex="-1" aria-hidden="true">${vignette(p, '96px')}</button>
-        <div class="simple-texte"><h3 class="plat-nom">${echap(p.nom)}</h3>${prixPlat(p)}<p>${phrase(p.desc)}</p></div>
-        ${boutonAjouter(p)}
+        <div class="simple-texte"><h3 class="plat-nom">${echap(p.nom)}</h3><p>${phrase(p.desc)}</p></div>
+        ${achat(p)}
       </article>`;
 
   /* Une grande photo pour tout le rayon, les plats à côté */
@@ -239,8 +256,8 @@
       : detour(c.photo, { alt: '', sizes: '(min-width: 768px) 340px, 78vw' });
     return `<div class="vitrine${c.image ? ' vitrine-large' : ''}"><div class="vitrine-photo">${photo}</div>
       <div class="vitrine-plats">${plats.map(p => `<article class="plat vitrine-plat" data-plat-ligne="${p.id}" data-cat="${p.cat}">
-        <h4 class="plat-nom">${echap(p.court || p.nom)}</h4>${prixPlat(p, clair(c) ? '' : 'blanc')}
-        <p>${phrase(p.desc)}</p>${boutonAjouter(p)}
+        <h4 class="plat-nom">${echap(p.court || p.nom)}</h4>
+        <p>${phrase(p.desc)}</p>${achat(p, clair(c) ? '' : 'blanc')}
       </article>`).join('')}</div></div>`;
   }
 
@@ -272,17 +289,20 @@
   /* Desserts : la page rose de la carte papier, dans l'ordre 1 à 6 */
   function rayonDesserts(plats) {
     const [compo, ...autres] = plats;
-    const etapes = [['base', 'Base + chantilly', prixDe(compo)], ['nappage', 'Nappage', CHOIX.nappage.prix], ['glace', 'Glace', CHOIX.glace.prix, 'sauf milkshake'], ['gourmandise', 'Gourmandise', CHOIX.gourmandise.prix], ['fruitFrais', 'Fruit frais', CHOIX.fruitFrais.prix], ['fruitSec', 'Fruit sec', CHOIX.fruitSec.prix]];
-    const detail = p => (p.choix || []).map(id => `<span class="dessert-choix"><b>${echap(CHOIX[id].etiquette)}</b> ${enListe(id)}</span>`).join('') || phrase(p.desc);
+    const etapes = [['base', 'Base + chantilly', prixDe(compo)], ['nappage', 'Nappage', CHOIX.nappage.prix], ['glace', 'Glace', CHOIX.glace.prix, 'Pas de glace avec le milkshake.'], ['gourmandise', 'Gourmandise', CHOIX.gourmandise.prix], ['fruitFrais', 'Fruit frais', CHOIX.fruitFrais.prix], ['fruitSec', 'Fruit sec', CHOIX.fruitSec.prix]];
+    /* À partir de l'étape 2, tout est en plus : le prix le dit (« + 1 € ») */
+    const enPlus = n => `<span class="pinceau bleu"><b class="prix">+\u00a0${prixCourt(n)}</b></span>`;
+    /* Un seul choix à faire : on le montre. Plusieurs (bubble tea) : la recette suffit, tout est dans la fiche */
+    const detail = p => (p.choix && p.choix.length === 1 ? `Au choix : ${enListe(p.choix[0])}` : phrase(p.desc));
     return `<div class="compo">
         <div class="compo-photo">${detour('p:cornet-gaufre', { alt: 'Cornet de gaufre avec chantilly, fruits rouges et billes de chocolat', sizes: '(min-width: 900px) 300px, 54vw' })}</div>
         <button class="btn btn-faim compo-bouton" type="button" data-plat="${compo.id}">Composer mon dessert</button>
-        <ol class="compo-etapes" data-plat-ligne="${compo.id}">${etapes.map(([id, nom, prix, sauf], i) => `<li><span class="compo-num" aria-hidden="true">${i + 1}</span><div><b class="compo-nom">${nom}${sauf ? ` <small>(${sauf})</small>` : ''}</b> ${pinceau(prix, '', 'bleu')}<span class="script">${enListe(id)}</span></div></li>`).join('')}</ol>
+        <ol class="compo-etapes" data-plat-ligne="${compo.id}">${etapes.map(([id, nom, prix, sauf], i) => `${i === 1 ? '<li class="compo-suite script">Et si vous voulez, en plus :</li>' : ''}<li><span class="compo-num" aria-hidden="true">${i + 1}</span><div><div class="compo-ligne"><b class="compo-nom">${nom}</b> ${i ? enPlus(prix) : pinceau(prix, '', 'bleu')}</div><p>${enListe(id)}${sauf ? `<small>${sauf}</small>` : ''}</p></div></li>`).join('')}</ol>
         </div>
       <div class="desserts-plus">${autres.map(p => `<article class="plat dessert" data-plat-ligne="${p.id}" data-cat="${p.cat}" data-rose>
         <button class="plat-image" type="button" data-plat="${p.id}" tabindex="-1" aria-hidden="true">${detour(photoDe(p), { alt: p.nom, cls: 'plat-photo', sizes: '(min-width: 900px) 260px, 44vw' })}</button>
-        <div class="dessert-texte"><h4 class="plat-nom">${echap(p.nom)}</h4> ${pinceau(prixDe(p), '', 'bleu')}<p class="script">${detail(p)}</p></div>
-        ${boutonAjouter(p)}
+        <div class="dessert-texte"><h4 class="plat-nom">${echap(p.nom)}</h4><p>${detail(p)}</p></div>
+        ${achat(p, 'bleu')}
       </article>`).join('')}</div>`;
   }
 
@@ -338,10 +358,12 @@
       plus.hidden = true;
     } else {
       const liste = platsVisibles();
+      /* Pas de bouton « Voir plus » pour deux ou trois plats : on les montre tous */
+      if (liste.length <= limite + 4) limite = liste.length;
       zone.innerHTML = `<div class="wrap trouves">${liste.slice(0, limite).map(ligneTrouvee).join('')}</div>`;
       $('[data-vide]').hidden = liste.length > 0;
       plus.hidden = liste.length <= limite;
-      plus.textContent = `Voir plus (${liste.length - Math.min(limite, liste.length)})`;
+      plus.textContent = `Voir les ${liste.length - Math.min(limite, liste.length)} autres plats`;
     }
     rendreFiltres();
     majRayonActif(true);
@@ -413,10 +435,10 @@
     $('[data-carte]').addEventListener('click', e => {
       const d = e.target.closest('[data-ajout-direct]');
       if (d) {
-        const p = parId[d.dataset.ajoutDirect];
-        ajouterAuPanier(p.id, { ...ligneVide });
+        const p = parId[d.dataset.ajoutDirect], formule = d.dataset.formule || 'seul';
+        ajouterAuPanier(p.id, { ...ligneVide, formule });
         versPanier($('.plat-photo', d.closest('.plat')));
-        toast(`${p.nom} ajouté`);
+        annoncerAjout(`${p.nom}${formule === 'menu' ? ' ' + F.court : ''} ajouté`);
         return;
       }
       /* Partout ailleurs sur un plat, on ouvre sa fiche */
@@ -442,11 +464,12 @@
 
   function rendreHoraires() {
     const auj = maintenantParis().jour;
-    $('[data-horaires] tbody').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(j => {
-      const c = creneaux(j);
-      const txt = c.length ? c.map(([a, b]) => `${heureCourte(a)} – ${heureCourte(b)}`).join(' · ') : 'Fermé';
-      return `<tr class="${j === auj ? 'aujourdhui' : ''}"><td>${JOURS[j]}${j === auj ? ' (aujourd’hui)' : ''}</td><td>${txt}</td></tr>`;
-    }).join('');
+    const heures = j => creneaux(j).map(([a, b]) => `${heureCourte(a)} – ${heureCourte(b)}`).join(' · ') || 'Fermé';
+    const jours = [1, 2, 3, 4, 5, 6, 0];
+    /* Les mêmes heures toute la semaine : une seule ligne suffit */
+    $('[data-horaires] tbody').innerHTML = jours.every(j => heures(j) === heures(1))
+      ? `<tr class="aujourdhui"><td>Tous les jours</td><td>${heures(1)}</td></tr>`
+      : jours.map(j => `<tr class="${j === auj ? 'aujourdhui' : ''}"><td>${JOURS[j]}${j === auj ? ' (aujourd’hui)' : ''}</td><td>${heures(j)}</td></tr>`).join('');
     const titres = R.titresRestaurant || [];
     $$('[data-titres]').forEach(el => { el.textContent = titres.join(', '); const bloc = el.closest('.titres'); if (bloc) bloc.hidden = !titres.length; });
   }
@@ -458,11 +481,13 @@
   /* ---------- Fiche produit ---------- */
   const fiche = $('#fiche');
   const ficheForm = $('[data-fiche-form]');
-  let ficheProduit = null;
+  let ficheProduit = null, ficheLigne = null;
 
-  function ouvrirFiche(id, formule) {
+  /* « ligne » : un plat déjà au panier, qu'on veut modifier */
+  function ouvrirFiche(id, formule, ligne = null) {
     const p = parId[id]; if (!p) return;
     ficheProduit = p;
+    ficheLigne = ligne;
     questionsPassees = new Set();
     fiche.toggleAttribute('data-rose', p.cat === 'desserts' || !!p.rose);
     fiche.dataset.fond = catParId[p.cat].fond;
@@ -499,8 +524,35 @@
         </div>
         <button class="btn" type="submit"><span data-fiche-etape></span> <span class="prix" data-fiche-total></span></button>
       </div>`;
+    if (ligne) remplirFiche(ligne);
     majFiche();
     ouvrirDialog(fiche);
+  }
+
+  /* « Autres boissons » : le reste de la liste s'affiche, à la place du bouton */
+  function montrerAutres(bouton) {
+    const caches = $$('.option[hidden]', bouton.parentElement);
+    caches.forEach(o => { o.hidden = false; });
+    bouton.remove();
+    return caches[0];
+  }
+
+  /* On retrouve ses choix tels qu'on les avait faits */
+  function remplirFiche(l) {
+    const cocher = () => Object.entries(l.choix || {}).forEach(([id, valeurs]) => {
+      const cases = $$(`input[name="ch-${id}"]`, ficheForm), autre = ficheForm.querySelector(`[name="ch-${id}-autre"]`);
+      valeurs.forEach(v => {
+        const c = cases.find(x => x.value === v);
+        if (c) {
+          c.checked = true;
+          if (c.closest('.option').hidden) montrerAutres($('[data-autres-choix]', c.closest('fieldset')));
+        } else if (autre && cases.length) { cases[cases.length - 1].checked = true; autre.value = v; }
+      });
+    });
+    cocher();
+    majFiche();
+    cocher();   // les questions en plus (ex. les 2 viandes du Mix) viennent d'apparaître
+    $('output[name="qte"]', ficheForm).textContent = l.qte;
   }
 
   function lireChoix() {
@@ -562,7 +614,7 @@
     $('[data-qte="-1"]', ficheForm).disabled = o.qte <= 1;
     /* Tant qu'il reste une question, le bouton du bas dit laquelle ; la quantité et « Ajouter » viennent après */
     const etape = etapeSuivante();
-    $('[data-fiche-etape]', ficheForm).textContent = etape || 'Ajouter au panier';
+    $('[data-fiche-etape]', ficheForm).textContent = etape || (ficheLigne ? 'Valider' : 'Ajouter au panier');
     $('.fiche-pied', ficheForm).classList.toggle('a-choisir', !!etape);
   }
 
@@ -612,13 +664,9 @@
       majFiche();
     }
     if (e.target.closest('[data-fermer-fiche]')) fermerDialog(fiche);
-    /* « Autres boissons » : le reste de la liste s'affiche, à la place du bouton */
     const autres = e.target.closest('[data-autres-choix]');
     if (autres) {
-      const caches = $$('.option[hidden]', autres.parentElement);
-      caches.forEach(o => { o.hidden = false; });
-      autres.remove();
-      $('input', caches[0]).focus({ preventScroll: true });
+      $('input', montrerAutres(autres)).focus({ preventScroll: true });
     }
     /* Une sauce grisée touchée alors que le maximum est atteint : on montre la phrase qui explique quoi faire */
     const grise = e.target.closest('.option');
@@ -667,10 +715,19 @@
     }
     const o = lireFiche();
     const photo = $('.fiche-photo', ficheForm);
+    if (ficheLigne) {
+      /* Le plat modifié reprend sa place dans le panier */
+      const i = panier.indexOf(ficheLigne), k = cleLigne(ficheProduit.id, o);
+      const pareil = panier.findIndex((l, j) => j !== i && l.k === k);
+      if (i >= 0 && pareil >= 0) { panier[pareil].qte = Math.min(20, panier[pareil].qte + o.qte); panier.splice(i, 1); }
+      else if (i >= 0) panier[i] = { ...o, k, id: ficheProduit.id };
+      sauver();
+      return fermerDialog(fiche);
+    }
     ajouterAuPanier(ficheProduit.id, o);
     if (!panierDlg.open && versPanier(photo)) photo.style.visibility = 'hidden';
     fermerDialog(fiche);
-    toast(`${o.qte > 1 ? o.qte + ' × ' : ''}${ficheProduit.nom}${o.formule === 'menu' ? ' ' + F.court : ''} ajouté`);
+    annoncerAjout(`${o.qte > 1 ? o.qte + ' × ' : ''}${ficheProduit.nom}${o.formule === 'menu' ? ' ' + F.court : ''} ajouté`);
   });
 
   /* ---------- Fenêtres ---------- */
@@ -786,7 +843,11 @@
   let commandeEnvoyee = false;
   let dernierRecap = { retrait: '', texte: '' };
   let dernierRetrait = '';
+  /* La commande qui vient de partir : prénom, total et heure, pour le mot de remerciement */
+  let partie = null;
   const pageOuverteA = Date.now();
+  /* Combien il y a maintenant du plat qu'on vient de reprendre : au deuxième, « Et son jumeau ! » */
+  let dernierAjout = 0;
 
   const cleLigne = (id, o) => [id, o.formule, o.boisson, o.base, o.viandes, JSON.stringify(o.choix || {}), o.note].join('|');
   const ligneVide = { formule: 'seul', boisson: '', base: '', viandes: '', choix: {}, note: '', qte: 1 };
@@ -794,8 +855,10 @@
     const k = cleLigne(id, o);
     const existante = panier.find(l => l.k === k);
     if (existante) existante.qte = Math.min(20, existante.qte + o.qte);
-    else panier.push({ k, id, formule: o.formule, boisson: o.boisson, base: o.base, viandes: o.viandes, choix: o.choix || {}, note: o.note, qte: o.qte });
+    dernierAjout = existante && o.qte === 1 ? existante.qte : 0;
+    if (!existante) panier.push({ k, id, formule: o.formule, boisson: o.boisson, base: o.base, viandes: o.viandes, choix: o.choix || {}, note: o.note, qte: o.qte });
     commandeEnvoyee = false;
+    partie = null;
     suivre('ajout-panier');
     sauver();
   }
@@ -853,6 +916,7 @@
     const actif = document.activeElement, avant = actif && $('[data-panier-corps]').contains(actif) ? actif : null;
     const repere = !avant ? '' : avant.id ? `#${avant.id}`
       : avant.dataset.ligneQte ? `[data-ligne-qte="${avant.dataset.ligneQte}"][data-delta="${avant.dataset.delta}"]`
+      : avant.dataset.ligneModif ? `[data-ligne-modif="${avant.dataset.ligneModif}"]`
       : avant.dataset.ligneSuppr ? `[data-ligne-suppr="${avant.dataset.ligneSuppr}"]` : '';
     ecrirePanier();
     if (!avant || document.contains(avant)) return;
@@ -860,10 +924,30 @@
     (suite.disabled ? $('[data-delta="-1"]', suite.parentElement) : suite).focus({ preventScroll: true });
   }
 
+  const JUMEAUX = `<span class="jumeaux" aria-hidden="true"><img src="assets/img/jumeau-petit.webp" width="215" height="320" alt=""><img src="assets/img/jumeau-grand.webp" width="248" height="407" alt=""></span>`;
+  /* « Dès que possible (vers 12h45) » devient « vers 12h45 », « Demain 11h15 » devient « demain à 11h15 » */
+  const heureDite = v => (auPlusTot(v) ? v.replace(/^.*\((.*)\)$/, '$1') : /^\d/.test(v) ? `à ${v}` : minuscule(v).replace(/ (?=\d)/, ' à '));
   function ecrirePanier() {
     const corps = $('[data-panier-corps]'), pied = $('[data-panier-pied]');
+    $('#panier-titre').textContent = partie ? 'C’est noté' : 'Mon panier';
+    if (partie) {
+      corps.innerHTML = `<div class="bon merci">
+        ${JUMEAUX}
+        <strong>Merci ${echap(partie.nom)} !</strong>
+        <p class="script">On vous attend ${echap(partie.heure)}.</p>
+        <dl class="talon">
+          <div><dt>Au comptoir, dites</dt><dd>${echap(partie.nom)}</dd></div>
+          <div><dt>À payer sur place</dt><dd class="prix">${euros(partie.total)}</dd></div>
+          <div><dt>C’est ici</dt><dd>${R.adresse}<br>${R.ville}</dd></div>
+        </dl>
+      </div>`;
+      corps.scrollTop = 0;
+      pied.innerHTML = `<a class="btn btn-plein" href="${$('.pied-contact a').href}" target="_blank" rel="noopener">${icone('lieu')}Voir l’itinéraire</a>
+        <button class="lien-discret" type="button" data-fermer-panier style="justify-self:center">Fermer</button>`;
+      return;
+    }
     if (commandeEnvoyee && !parWhatsApp) {
-      corps.innerHTML = `<div class="envoye">
+      corps.innerHTML = `<div class="bon envoye">
         <div class="envoye-icone envoye-tel">${icone('tel')}</div>
         <strong>Appelez-nous pour la passer</strong>
         <p>Votre commande est prête. Appelez le <b>${R.telephone}</b> et lisez-la : on la prépare pour <b>${echap(dernierRecap.retrait)}</b>.</p>
@@ -876,18 +960,19 @@
       return;
     }
     if (commandeEnvoyee) {
-      corps.innerHTML = `<div class="envoye">
-        <div class="envoye-icone">${icone('whatsapp')}</div>
-        <strong>Plus qu’une étape</strong>
+      corps.innerHTML = `<div class="bon envoye">
+        <div class="geste" aria-hidden="true"><span class="script">ce bouton-là</span><i>${icone('envoi')}</i></div>
+        <strong>Plus qu’un geste</strong>
         <p>Dans WhatsApp, appuyez sur <b>Envoyer</b> pour que votre commande nous arrive.</p>
         <p>${R.telephone ? `WhatsApp ne s’est pas ouvert ? Appelez-nous au <a href="tel:${R.telephoneIntl}"><b>${R.telephone}</b></a>.` : 'WhatsApp ne s’est pas ouvert ? Revenez à votre commande et appuyez à nouveau sur « Envoyer ».'}</p>
       </div>`;
+      corps.scrollTop = 0;
       pied.innerHTML = `<button class="btn btn-plein" type="button" data-vider>${icone('check')}C’est envoyé</button>
         <button class="lien-discret" type="button" data-retour style="justify-self:center">Revenir à ma commande</button>`;
       return;
     }
     if (!panier.length) {
-      corps.innerHTML = `${blocReprise('panier')}<div class="panier-vide"><img src="assets/img/plats/burger-double-cheese-420.webp" width="420" height="305" alt="" loading="lazy"><strong>Votre panier est vide</strong><p>Ajoutez un plat depuis la carte pour commencer votre commande.</p><a class="btn" href="#carte" data-fermer-panier>Voir la carte</a></div>`;
+      corps.innerHTML = `${blocReprise('panier')}<div class="panier-vide"><strong>Rien pour l’instant</strong><p class="script">Vous avez faim ?</p><a class="btn btn-faim" href="#carte" data-fermer-panier>Voir la carte</a>${detour('p:burger-double-cheese', { sizes: '(min-width: 640px) 520px, 118vw' })}</div>`;
       pied.innerHTML = R.uberEats ? `<p class="petit-texte">Envie d’être livré ? <a href="${R.uberEats}" target="_blank" rel="noopener">Commandez sur Uber Eats</a></p>`
         : `<p class="petit-texte">${R.telephone ? `${R.livraison ? `Livraison : ${euroRond(R.livraison.prixVille)} à ${R.livraison.ville}, ${euroRond(R.livraison.prixLoin)} ${R.livraison.loin}. Pour être livré, appelez` : 'Une question ? Appelez'} le <a href="tel:${R.telephoneIntl}">${R.telephone}</a>` : `À emporter au ${R.adresse}, ${R.ville}`}</p>`;
       return;
@@ -895,13 +980,14 @@
     const s = statut();
     const options = creneauxRetrait();
     const retraitChoisi = brouillon.jour === cleJour() && options.includes(brouillon.retrait) ? brouillon.retrait : options[0];
-    corps.innerHTML = `
+    corps.innerHTML = `<div class="bon">
+      <div class="bon-tete"><span class="script">${dateDuBon()}</span><b class="tampon">À emporter</b></div>
       <h3 class="etape-panier"><span aria-hidden="true">1</span>Votre commande</h3>
       <ul class="lignes">${panier.map((l, i) => {
         const p = parId[l.id];
         return `<li class="ligne">
           <span class="ligne-img">${vignette(p, '62px')}</span>
-          <div><div class="ligne-nom">${echap(p.nom)}</div>${detailLigne(l).map(t => `<div class="ligne-detail">${echap(t)}</div>`).join('')}</div>
+          <div><div class="ligne-nom">${echap(p.nom)}${l.qte === 2 ? ' <span class="script">et son jumeau</span>' : ''}</div>${detailLigne(l).map(t => `<div class="ligne-detail">${echap(t)}</div>`).join('')}</div>
           <div class="ligne-prix prix">${euros(prixLigne(l))}</div>
           <div class="ligne-actions">
             <div class="quantite petite" role="group" aria-label="Quantité de ${echap(p.nom)}">
@@ -909,7 +995,10 @@
               <output>${l.qte}</output>
               <button type="button" data-ligne-qte="${i}" data-delta="1" aria-label="Ajouter un"${l.qte >= 20 ? ' disabled' : ''}>+</button>
             </div>
-            <button class="lien-discret" type="button" data-ligne-suppr="${i}">Supprimer</button>
+            <div class="ligne-liens">
+              ${ajoutDirect(p) ? '' : `<button class="lien-discret" type="button" data-ligne-modif="${i}" aria-label="Modifier ${echap(p.nom)}">Modifier</button>`}
+              <button class="lien-discret" type="button" data-ligne-suppr="${i}" aria-label="Supprimer ${echap(p.nom)}">Supprimer</button>
+            </div>
           </div>
           ${propositionMenu(l, i)}
         </li>`;
@@ -925,7 +1014,7 @@
         </div>
         <div class="champ"><label for="c-remarque">Un mot pour la cuisine ? <small>(si vous voulez)</small></label><input class="saisie" id="c-remarque" name="remarque" maxlength="140" value="${echap(brouillon.remarque)}" placeholder="Ex. sans oignons"></div>
         <p class="erreur" id="err-envoi" role="alert" hidden></p>
-      </form>
+      </form></div>
       ${suggestions()}
       ${parWhatsApp && R.telephone && !apercu ? `<p class="petit-texte sans-whatsapp">Vous n’avez pas WhatsApp ? Appelez le <a href="tel:${R.telephoneIntl}">${R.telephone}</a></p>` : ''}`;
     const total = `<div class="total"><span>Total</span><strong class="prix">${euros(totalPanier())}</strong></div>`;
@@ -940,6 +1029,9 @@
       <p class="apercu-panier">Ce site est un aperçu : la commande en ligne n’est pas encore ouverte. Pour commander, appelez le <b>${R.telephone}</b>.</p>
       <a class="btn btn-plein" href="tel:${R.telephoneIntl}">${icone('tel')}Commander par téléphone</a>`;
   }
+
+  /* La date en haut du bon, comme sur un carnet de commandes */
+  const dateDuBon = () => { const { date } = maintenantParis(); return `${JOURS[date.getDay()]} ${date.getDate() === 1 ? '1er' : date.getDate()} ${['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][date.getMonth()]}`; };
 
   /* Panier → menu en un geste : le client choisit juste sa boisson */
   function propositionMenu(l, i) {
@@ -1053,6 +1145,8 @@
       if (l.qte <= 0) panier.splice(i, 1);
       return sauver();
     }
+    const modif = e.target.closest('[data-ligne-modif]');
+    if (modif) { const l = panier[Number(modif.dataset.ligneModif)]; return l && ouvrirFiche(l.id, l.formule, l); }
     const m = e.target.closest('[data-menu-ligne]');
     if (m) {
       const l = panier[Number(m.dataset.menuLigne)];
@@ -1076,7 +1170,11 @@
       if (fermer.matches('a')) { e.preventDefault(); ensuite = () => $('#carte').scrollIntoView({ behavior: mouvementReduit ? 'auto' : 'smooth' }); }
       return fermerDialog(panierDlg);
     }
-    if (e.target.closest('[data-vider]')) { panier = []; commandeEnvoyee = false; sauver(); fermerDialog(panierDlg); return toast(`Merci, à ${auPlusTot(dernierRetrait) ? 'tout de suite' : /^\d/.test(dernierRetrait) ? 'tout à l’heure' : dernierRetrait.split(' ')[0].toLowerCase()} !`); }
+    if (e.target.closest('[data-vider]')) {
+      partie = { nom: brouillon.nom.trim().replace(/\s+/g, ' '), total: totalPanier(), heure: heureDite(dernierRetrait) };
+      panier = []; commandeEnvoyee = false; sauver();
+      return $('#panier-titre').focus({ preventScroll: true });
+    }
     if (e.target.closest('[data-retour]')) { commandeEnvoyee = false; return rendrePanier(); }
     if (e.target.closest('[data-envoyer]')) {
       const form = $('[data-commande]', panierDlg);
@@ -1131,9 +1229,19 @@
   panierDlg.addEventListener('change', e => { if (e.target.name === 'retrait') { brouillon.retrait = e.target.value; garderBrouillon(); } });
 
   /* ---------- Toast ---------- */
+  /* Un plat vient d'être ajouté : le bouton du panier le dit lui-même, rien ne cache la carte */
+  let minuteurAjout;
+  function annoncerAjout(txt) {
+    const boutons = $$('.nav-basse, .bouton-panier');
+    toast(txt, !panierDlg.open);
+    clearTimeout(minuteurAjout);
+    boutons.forEach(b => { b.classList.add('ajoute'); $('[data-mot-panier]', b).textContent = dernierAjout === 2 ? 'Et son jumeau !' : 'Ajouté au panier'; });
+    minuteurAjout = setTimeout(() => { boutons.forEach(b => b.classList.remove('ajoute')); majCompteurs(); }, 1800);
+  }
   let minuteurToast;
-  function toast(txt) {
+  function toast(txt, discret = false) {
     const t = $('[data-toast]');
+    t.classList.toggle('discret', discret);
     const hote = fiche.open ? fiche : panierDlg.open ? panierDlg : document.body;
     if (t.parentElement !== hote) { t.classList.remove('visible'); hote.append(t); void t.offsetWidth; }
     const pied = $('.panier-pied, .fiche-pied', hote);
@@ -1164,7 +1272,7 @@
     if (o) { e.preventDefault(); return ouvrirFiche(o.dataset.ouvrirPlat, o.dataset.formule); }
     const r = e.target.closest('[data-rayon], [data-aller-rayon]');
     if (r) { e.preventDefault(); return choisirFiltre(r.dataset.rayon || r.dataset.allerRayon); }
-    if (e.target.closest('[data-ouvrir-panier]')) { suivre('ouverture-panier'); rendrePanier(); return ouvrirDialog(panierDlg); }
+    if (e.target.closest('[data-ouvrir-panier]')) { suivre('ouverture-panier'); partie = null; rendrePanier(); return ouvrirDialog(panierDlg); }
   });
 
   /* En-tête : fond ardoise plein dès qu'on quitte le haut de page */
