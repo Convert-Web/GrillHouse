@@ -22,7 +22,7 @@
 <meta property="og:title" content="Jumeaux Factory · Burgers, tacos et sandwichs à Montereau">
 <meta property="og:description" content="24 rue Fleur Bégné à Montereau-Fault-Yonne. Ouvert 7j/7 de 11h à 23h. Commandez à emporter en 2 minutes.">
 <meta property="og:url" content="https://jumeauxfactory.convertweb.fr/">
-<meta property="og:image" content="https://jumeauxfactory.convertweb.fr/assets/img/og-image.jpg?v=20261231b">
+<meta property="og:image" content="https://jumeauxfactory.convertweb.fr/assets/img/og-image.jpg?v=20261231c">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -30,7 +30,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Jumeaux Factory · Burgers, tacos et sandwichs à Montereau">
 <meta name="twitter:description" content="24 rue Fleur Bégné à Montereau-Fault-Yonne. Ouvert 7j/7 de 11h à 23h.">
-<meta name="twitter:image" content="https://jumeauxfactory.convertweb.fr/assets/img/og-image.jpg?v=20261231b">
+<meta name="twitter:image" content="https://jumeauxfactory.convertweb.fr/assets/img/og-image.jpg?v=20261231c">
 <meta name="twitter:image:alt" content="Le Menu Jumeaux et le logo de Jumeaux Factory sur des planches de bois">
 
 <link rel="preload" href="assets/fonts/satisfy-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -38,7 +38,7 @@
 <link rel="preload" href="assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/img/accueil-tel-780.webp" imagesrcset="assets/img/accueil-tel-780.webp 780w, assets/img/accueil-tel-1170.webp 1170w" imagesizes="100vw" type="image/webp" media="(max-width: 767px)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/img/accueil-ordi-1440.webp" imagesrcset="assets/img/accueil-ordi-1440.webp 1440w, assets/img/accueil-ordi-2160.webp 2160w" imagesizes="max(100vw, 1300px)" type="image/webp" media="(min-width: 768px)" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/site.css?v=20261231b">
+<link rel="stylesheet" href="assets/css/site.css?v=20261231c">
 
 <script type="application/ld+json">
 {
@@ -48,7 +48,7 @@
   "alternateName": "Grill House",
   "telephone": "+33 6 74 77 96 39",
   "url": "https://jumeauxfactory.convertweb.fr/",
-  "image": "https://jumeauxfactory.convertweb.fr/assets/img/og-image.jpg?v=20261231b",
+  "image": "https://jumeauxfactory.convertweb.fr/assets/img/og-image.jpg?v=20261231c",
   "logo": "https://jumeauxfactory.convertweb.fr/assets/img/icon-512.png",
   "sameAs": ["https://www.instagram.com/jumeaux_factory/"],
   "servesCuisine": ["Burgers", "Tacos", "Sandwichs", "Kebab", "Bubble tea", "Desserts", "Halal"],
@@ -92,7 +92,7 @@
 <body class="accueil">
 <a class="sr" href="#carte">Aller à la carte</a>
 <!-- APERÇU : bandeau du site d’aperçu -->
-<div class="apercu-bandeau" role="region" aria-label="Site d’aperçu"><span>Aperçu proposé par <a href="https://www.convertweb.fr/">ConvertWEB</a> : ce n’est pas encore le site officiel du restaurant.</span></div>
+<div class="apercu-bandeau" role="region" aria-label="Site d’aperçu"><span>Aperçu non officiel, proposé par <a href="https://www.convertweb.fr/">ConvertWEB</a></span></div>
 
 <!-- Icônes -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -192,7 +192,7 @@
         <article class="offre offre-bois">
           <h2 class="offre-titre">Livraison</h2>
           <p class="script">à Montereau : 2&nbsp;€<br>au-delà de 10 km : 5&nbsp;€</p>
-          <a class="btn btn-blanc" href="tel:+33674779639"><svg aria-hidden="true"><use href="#i-tel"/></svg>Appeler pour être livré</a>
+          <a class="btn btn-blanc" href="tel:+33674779639"><svg aria-hidden="true"><use href="#i-tel"/></svg><span>Appeler <span class="suite-mot">pour être livré</span></span></a>
         </article>
         <article class="offre offre-ardoise" data-aller-rayon="tacos">
           <h2 class="offre-titre">Tacos</h2>
@@ -229,7 +229,7 @@
     </div>
     <div class="carte-corps" data-carte aria-live="polite"></div>
     <div class="wrap">
-      <div class="vide" data-vide hidden><strong>Aucun plat trouvé</strong>Essayez un autre mot, par exemple « poulet » ou « tacos ».</div>
+      <div class="vide" data-vide hidden><strong>Aucun plat trouvé</strong>Essayez un autre mot, par exemple « poulet » ou « tacos ».</div>
       <div class="voir-plus"><button class="btn" type="button" data-voir-plus hidden>Voir plus</button></div>
       <p class="carte-pied">Prix TTC · Burgers, sandwichs et tacos servis avec une boisson 33 cl · Viande halal · Allergènes : liste disponible au comptoir · Photos d’illustration</p>
     </div>
@@ -250,17 +250,11 @@
   </section>
 
   <!-- AVIS + INFOS -->
-  <section class="duo" aria-label="Avis et horaires">
+  <section class="duo" aria-label="Idées, horaires et avis">
     <div class="wrap duo-grille">
-      <div class="duo-col" id="avis">
+      <div class="duo-col">
         <h2 class="duo-titre">Une idée&nbsp;?</h2>
-        <div class="note-globale">
-          <strong>4,6</strong>
-          <div><span class="etoiles" aria-hidden="true"><svg><use href="#i-etoile"/></svg><svg><use href="#i-etoile"/></svg><svg><use href="#i-etoile"/></svg><svg><use href="#i-etoile"/></svg><span class="etoile-part"><svg class="pale"><use href="#i-etoile"/></svg><svg><use href="#i-etoile"/></svg></span></span>
-          <small>Note moyenne sur Google, 33 avis</small></div>
-        </div>
         <ul class="favoris-clients" data-palmares></ul>
-        <a class="lien-avis" href="https://www.google.com/maps/search/?api=1&amp;query=Grill+House+24+rue+Fleur+B%C3%A9gn%C3%A9+77130+Montereau-Fault-Yonne" target="_blank" rel="noopener" data-suivi="avis-google"><svg aria-hidden="true"><use href="#i-etoile"/></svg>Vous êtes déjà venu ? Donnez votre avis sur Google</a>
       </div>
       <div class="duo-col" id="infos">
         <h2 class="duo-titre">Adresse et horaires</h2>
@@ -273,6 +267,14 @@
               <a class="btn btn-contour" href="tel:+33674779639"><svg aria-hidden="true"><use href="#i-tel"/></svg>Appeler</a>
             </div>
           </div>
+        </div>
+        <div class="avis" id="avis">
+          <div class="note-globale">
+            <strong>4,6</strong>
+            <div><span class="etoiles" aria-hidden="true"><svg><use href="#i-etoile"/></svg><svg><use href="#i-etoile"/></svg><svg><use href="#i-etoile"/></svg><svg><use href="#i-etoile"/></svg><span class="etoile-part"><svg class="pale"><use href="#i-etoile"/></svg><svg><use href="#i-etoile"/></svg></span></span>
+            <small>Note moyenne sur Google, 33 avis</small></div>
+          </div>
+          <a class="lien-avis" href="https://www.google.com/maps/search/?api=1&amp;query=Grill+House+24+rue+Fleur+B%C3%A9gn%C3%A9+77130+Montereau-Fault-Yonne" target="_blank" rel="noopener" data-suivi="avis-google"><svg aria-hidden="true"><use href="#i-etoile"/></svg>Vous êtes déjà venu ? Donnez votre avis sur Google</a>
         </div>
         <a class="insta" href="https://www.instagram.com/jumeaux_factory/" target="_blank" rel="noopener"><img src="assets/img/logo-rond-120.webp" width="120" height="120" alt="" loading="lazy" decoding="async"><span>Suivez-nous sur Instagram<b>@jumeaux_factory</b></span><svg aria-hidden="true"><use href="#i-instagram"/></svg></a>
         <div class="titres" hidden><svg aria-hidden="true"><use href="#i-ticket"/></svg><span>Titres-restaurant acceptés : <b data-titres></b></span></div>
@@ -304,18 +306,10 @@
 
 <!-- PIED DE PAGE -->
 <footer class="pied">
-  <div class="pied-rouge">
-    <div class="wrap pied-rouge-wrap">
-      <div class="pied-accroche">
-        <span class="logo"><img src="assets/img/logo-rond-240.webp" srcset="assets/img/logo-rond-240.webp 240w, assets/img/logo-rond-480.webp 480w" sizes="130px" width="240" height="240" loading="lazy" decoding="async" alt="Jumeaux Factory"></span>
-        <p>Une petite faim ? Commandez maintenant, c’est prêt à emporter rue Fleur Bégné.</p>
-      </div>
-      <a class="btn btn-blanc" href="#carte"><svg aria-hidden="true"><use href="#i-sac"/></svg>Commander</a>
-    </div>
-  </div>
   <div class="pied-noir">
     <div class="wrap">
       <div class="pied-cols">
+        <img class="pied-logo" src="assets/img/logo-rond-240.webp" width="240" height="240" loading="lazy" decoding="async" alt="Jumeaux Factory">
         <div>
           <h2 class="pied-titre">Nous trouver</h2>
           <ul class="pied-contact">
@@ -373,8 +367,8 @@
 
 <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-<script src="js/donnees.js?v=20261231b"></script>
-<script src="js/site.js?v=20261231b"></script>
-<script src="js/consentement.js?v=20261231b" defer></script>
+<script src="js/donnees.js?v=20261231c"></script>
+<script src="js/site.js?v=20261231c"></script>
+<script src="js/consentement.js?v=20261231c" defer></script>
 </body>
 </html>
