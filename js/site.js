@@ -87,8 +87,21 @@
     const [etat, suite] = texteStatut(s).split(' · ');
     $$('[data-statut]').forEach(el => { el.innerHTML = `<span>${etat}</span>${suite ? ` <i>·</i> <span>${suite}</span>` : ''}`; el.classList.toggle('ouvert', s.ouvert); el.classList.toggle('ferme', !s.ouvert); });
     const delai = R.delaiPreparation || 20;
-    $$('[data-delai]').forEach(el => { el.textContent = s.ouvert && statutPermetImmediat(s, delai) ? `Prêt en ${delai} min environ` : 'Commande à l’avance'; });
+    /* Fermé : l'accueil dit pour quand on commande et à quelle heure c'est prêt, le bas de page dit au revoir comme au comptoir */
+    const premier = creneauxRetrait()[0] || '', demain = /^Demain/.test(premier);
+    $$('[data-delai]').forEach(el => { el.textContent = s.ouvert && statutPermetImmediat(s, delai) ? `Prêt en ${delai} min environ` : premier ? `Prêt dès ${premier.replace(/^\D+/, '')}` : 'Commande à l’avance'; });
+    $$('[data-commander]').forEach(el => { el.textContent = demain ? 'Commander pour demain' : 'Commander'; });
+    $$('[data-au-revoir]').forEach(el => { el.textContent = s.ouvert ? 'On vous attend !' : s.ouvreA == null ? 'À bientôt !' : `${s.jourOffset === 1 ? 'À demain' : s.jourOffset ? `À ${JOURS[s.jour].toLowerCase()}` : 'À tout à l’heure'}, dès ${heureCourte(s.ouvreA)} !`; });
+    allumerEnseigne();
     return s;
+  }
+
+  /* L'enseigne éclaire le bois à la tombée de la nuit : lever et coucher du soleil à Montereau, mois par mois */
+  const SOLEIL = ['8h38 17h20', '7h58 18h08', '7h02 18h53', '7h00 20h38', '6h09 21h20', '5h46 21h55', '6h02 21h50', '6h41 21h08', '7h24 20h06', '8h07 19h04', '7h54 17h10', '8h36 16h54']
+    .map(j => j.split(' ').map(h => enMinutes(h.replace('h', ':'))));
+  function allumerEnseigne() {
+    const { date, minutes } = maintenantParis(), [lever, coucher] = SOLEIL[date.getMonth()];
+    document.documentElement.classList.toggle('soir', minutes < lever || minutes >= coucher);
   }
 
   const statutPermetImmediat = (s, delai) => s.ouvert && maintenantParis().minutes + delai <= s.fermeA;
@@ -830,7 +843,11 @@
   let commandeEnvoyee = false;
   let dernierRecap = { retrait: '', texte: '' };
   let dernierRetrait = '';
+  /* La commande qui vient de partir : prénom, total et heure, pour le mot de remerciement */
+  let partie = null;
   const pageOuverteA = Date.now();
+  /* Combien il y a maintenant du plat qu'on vient de reprendre : au deuxième, « Et son jumeau ! » */
+  let dernierAjout = 0;
 
   const cleLigne = (id, o) => [id, o.formule, o.boisson, o.base, o.viandes, JSON.stringify(o.choix || {}), o.note].join('|');
   const ligneVide = { formule: 'seul', boisson: '', base: '', viandes: '', choix: {}, note: '', qte: 1 };
@@ -838,8 +855,10 @@
     const k = cleLigne(id, o);
     const existante = panier.find(l => l.k === k);
     if (existante) existante.qte = Math.min(20, existante.qte + o.qte);
-    else panier.push({ k, id, formule: o.formule, boisson: o.boisson, base: o.base, viandes: o.viandes, choix: o.choix || {}, note: o.note, qte: o.qte });
+    dernierAjout = existante && o.qte === 1 ? existante.qte : 0;
+    if (!existante) panier.push({ k, id, formule: o.formule, boisson: o.boisson, base: o.base, viandes: o.viandes, choix: o.choix || {}, note: o.note, qte: o.qte });
     commandeEnvoyee = false;
+    partie = null;
     suivre('ajout-panier');
     sauver();
   }
@@ -905,10 +924,30 @@
     (suite.disabled ? $('[data-delta="-1"]', suite.parentElement) : suite).focus({ preventScroll: true });
   }
 
+  const JUMEAUX = `<span class="jumeaux" aria-hidden="true"><img src="assets/img/jumeau-petit.webp" width="215" height="320" alt=""><img src="assets/img/jumeau-grand.webp" width="248" height="407" alt=""></span>`;
+  /* « Dès que possible (vers 12h45) » devient « vers 12h45 », « Demain 11h15 » devient « demain à 11h15 » */
+  const heureDite = v => (auPlusTot(v) ? v.replace(/^.*\((.*)\)$/, '$1') : /^\d/.test(v) ? `à ${v}` : minuscule(v).replace(/ (?=\d)/, ' à '));
   function ecrirePanier() {
     const corps = $('[data-panier-corps]'), pied = $('[data-panier-pied]');
+    $('#panier-titre').textContent = partie ? 'C’est noté' : 'Mon panier';
+    if (partie) {
+      corps.innerHTML = `<div class="bon merci">
+        ${JUMEAUX}
+        <strong>Merci ${echap(partie.nom)} !</strong>
+        <p class="script">On vous attend ${echap(partie.heure)}.</p>
+        <dl class="talon">
+          <div><dt>Au comptoir, dites</dt><dd>${echap(partie.nom)}</dd></div>
+          <div><dt>À payer sur place</dt><dd class="prix">${euros(partie.total)}</dd></div>
+          <div><dt>C’est ici</dt><dd>${R.adresse}<br>${R.ville}</dd></div>
+        </dl>
+      </div>`;
+      corps.scrollTop = 0;
+      pied.innerHTML = `<a class="btn btn-plein" href="${$('.pied-contact a').href}" target="_blank" rel="noopener">${icone('lieu')}Voir l’itinéraire</a>
+        <button class="lien-discret" type="button" data-fermer-panier style="justify-self:center">Fermer</button>`;
+      return;
+    }
     if (commandeEnvoyee && !parWhatsApp) {
-      corps.innerHTML = `<div class="envoye">
+      corps.innerHTML = `<div class="bon envoye">
         <div class="envoye-icone envoye-tel">${icone('tel')}</div>
         <strong>Appelez-nous pour la passer</strong>
         <p>Votre commande est prête. Appelez le <b>${R.telephone}</b> et lisez-la : on la prépare pour <b>${echap(dernierRecap.retrait)}</b>.</p>
@@ -921,18 +960,19 @@
       return;
     }
     if (commandeEnvoyee) {
-      corps.innerHTML = `<div class="envoye">
-        <div class="envoye-icone">${icone('whatsapp')}</div>
-        <strong>Plus qu’une étape</strong>
+      corps.innerHTML = `<div class="bon envoye">
+        <div class="geste" aria-hidden="true"><span class="script">ce bouton-là</span><i>${icone('envoi')}</i></div>
+        <strong>Plus qu’un geste</strong>
         <p>Dans WhatsApp, appuyez sur <b>Envoyer</b> pour que votre commande nous arrive.</p>
         <p>${R.telephone ? `WhatsApp ne s’est pas ouvert ? Appelez-nous au <a href="tel:${R.telephoneIntl}"><b>${R.telephone}</b></a>.` : 'WhatsApp ne s’est pas ouvert ? Revenez à votre commande et appuyez à nouveau sur « Envoyer ».'}</p>
       </div>`;
+      corps.scrollTop = 0;
       pied.innerHTML = `<button class="btn btn-plein" type="button" data-vider>${icone('check')}C’est envoyé</button>
         <button class="lien-discret" type="button" data-retour style="justify-self:center">Revenir à ma commande</button>`;
       return;
     }
     if (!panier.length) {
-      corps.innerHTML = `${blocReprise('panier')}<div class="panier-vide"><img src="assets/img/plats/burger-double-cheese-420.webp" width="420" height="305" alt="" loading="lazy"><strong>Votre panier est vide</strong><p>Ajoutez un plat depuis la carte pour commencer votre commande.</p><a class="btn" href="#carte" data-fermer-panier>Voir la carte</a></div>`;
+      corps.innerHTML = `${blocReprise('panier')}<div class="panier-vide"><strong>Rien pour l’instant</strong><p class="script">Vous avez faim ?</p><a class="btn btn-faim" href="#carte" data-fermer-panier>Voir la carte</a>${detour('p:burger-double-cheese', { sizes: '(min-width: 640px) 520px, 118vw' })}</div>`;
       pied.innerHTML = R.uberEats ? `<p class="petit-texte">Envie d’être livré ? <a href="${R.uberEats}" target="_blank" rel="noopener">Commandez sur Uber Eats</a></p>`
         : `<p class="petit-texte">${R.telephone ? `${R.livraison ? `Livraison : ${euroRond(R.livraison.prixVille)} à ${R.livraison.ville}, ${euroRond(R.livraison.prixLoin)} ${R.livraison.loin}. Pour être livré, appelez` : 'Une question ? Appelez'} le <a href="tel:${R.telephoneIntl}">${R.telephone}</a>` : `À emporter au ${R.adresse}, ${R.ville}`}</p>`;
       return;
@@ -940,13 +980,14 @@
     const s = statut();
     const options = creneauxRetrait();
     const retraitChoisi = brouillon.jour === cleJour() && options.includes(brouillon.retrait) ? brouillon.retrait : options[0];
-    corps.innerHTML = `
+    corps.innerHTML = `<div class="bon">
+      <div class="bon-tete"><span class="script">${dateDuBon()}</span><b class="tampon">À emporter</b></div>
       <h3 class="etape-panier"><span aria-hidden="true">1</span>Votre commande</h3>
       <ul class="lignes">${panier.map((l, i) => {
         const p = parId[l.id];
         return `<li class="ligne">
           <span class="ligne-img">${vignette(p, '62px')}</span>
-          <div><div class="ligne-nom">${echap(p.nom)}</div>${detailLigne(l).map(t => `<div class="ligne-detail">${echap(t)}</div>`).join('')}</div>
+          <div><div class="ligne-nom">${echap(p.nom)}${l.qte === 2 ? ' <span class="script">et son jumeau</span>' : ''}</div>${detailLigne(l).map(t => `<div class="ligne-detail">${echap(t)}</div>`).join('')}</div>
           <div class="ligne-prix prix">${euros(prixLigne(l))}</div>
           <div class="ligne-actions">
             <div class="quantite petite" role="group" aria-label="Quantité de ${echap(p.nom)}">
@@ -973,7 +1014,7 @@
         </div>
         <div class="champ"><label for="c-remarque">Un mot pour la cuisine ? <small>(si vous voulez)</small></label><input class="saisie" id="c-remarque" name="remarque" maxlength="140" value="${echap(brouillon.remarque)}" placeholder="Ex. sans oignons"></div>
         <p class="erreur" id="err-envoi" role="alert" hidden></p>
-      </form>
+      </form></div>
       ${suggestions()}
       ${parWhatsApp && R.telephone && !apercu ? `<p class="petit-texte sans-whatsapp">Vous n’avez pas WhatsApp ? Appelez le <a href="tel:${R.telephoneIntl}">${R.telephone}</a></p>` : ''}`;
     const total = `<div class="total"><span>Total</span><strong class="prix">${euros(totalPanier())}</strong></div>`;
@@ -988,6 +1029,9 @@
       <p class="apercu-panier">Ce site est un aperçu : la commande en ligne n’est pas encore ouverte. Pour commander, appelez le <b>${R.telephone}</b>.</p>
       <a class="btn btn-plein" href="tel:${R.telephoneIntl}">${icone('tel')}Commander par téléphone</a>`;
   }
+
+  /* La date en haut du bon, comme sur un carnet de commandes */
+  const dateDuBon = () => { const { date } = maintenantParis(); return `${JOURS[date.getDay()]} ${date.getDate() === 1 ? '1er' : date.getDate()} ${['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][date.getMonth()]}`; };
 
   /* Panier → menu en un geste : le client choisit juste sa boisson */
   function propositionMenu(l, i) {
@@ -1126,7 +1170,11 @@
       if (fermer.matches('a')) { e.preventDefault(); ensuite = () => $('#carte').scrollIntoView({ behavior: mouvementReduit ? 'auto' : 'smooth' }); }
       return fermerDialog(panierDlg);
     }
-    if (e.target.closest('[data-vider]')) { panier = []; commandeEnvoyee = false; sauver(); fermerDialog(panierDlg); return toast(`Merci, à ${auPlusTot(dernierRetrait) ? 'tout de suite' : /^\d/.test(dernierRetrait) ? 'tout à l’heure' : dernierRetrait.split(' ')[0].toLowerCase()} !`); }
+    if (e.target.closest('[data-vider]')) {
+      partie = { nom: brouillon.nom.trim().replace(/\s+/g, ' '), total: totalPanier(), heure: heureDite(dernierRetrait) };
+      panier = []; commandeEnvoyee = false; sauver();
+      return $('#panier-titre').focus({ preventScroll: true });
+    }
     if (e.target.closest('[data-retour]')) { commandeEnvoyee = false; return rendrePanier(); }
     if (e.target.closest('[data-envoyer]')) {
       const form = $('[data-commande]', panierDlg);
@@ -1187,7 +1235,7 @@
     const boutons = $$('.nav-basse, .bouton-panier');
     toast(txt, !panierDlg.open);
     clearTimeout(minuteurAjout);
-    boutons.forEach(b => { b.classList.add('ajoute'); $('[data-mot-panier]', b).textContent = 'Ajouté au panier'; });
+    boutons.forEach(b => { b.classList.add('ajoute'); $('[data-mot-panier]', b).textContent = dernierAjout === 2 ? 'Et son jumeau !' : 'Ajouté au panier'; });
     minuteurAjout = setTimeout(() => { boutons.forEach(b => b.classList.remove('ajoute')); majCompteurs(); }, 1800);
   }
   let minuteurToast;
@@ -1224,7 +1272,7 @@
     if (o) { e.preventDefault(); return ouvrirFiche(o.dataset.ouvrirPlat, o.dataset.formule); }
     const r = e.target.closest('[data-rayon], [data-aller-rayon]');
     if (r) { e.preventDefault(); return choisirFiltre(r.dataset.rayon || r.dataset.allerRayon); }
-    if (e.target.closest('[data-ouvrir-panier]')) { suivre('ouverture-panier'); rendrePanier(); return ouvrirDialog(panierDlg); }
+    if (e.target.closest('[data-ouvrir-panier]')) { suivre('ouverture-panier'); partie = null; rendrePanier(); return ouvrirDialog(panierDlg); }
   });
 
   /* En-tête : fond ardoise plein dès qu'on quitte le haut de page */
