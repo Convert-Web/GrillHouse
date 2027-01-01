@@ -63,6 +63,7 @@
        dabord : les choix montrés tout de suite ; « autres » est le bouton qui montre le reste
        etape : ce que dit le bouton du bas tant que rien n'est choisi
        facultatif + prix : suppléments à cocher, chacun ajoute son prix
+       groupes : [[titre, [choix]], …] = une longue liste rangée sous de petits titres · numero : le même que dans « contenu » · aide : remplace « choisissez-en 1 »
        texte : champ libre (obligatoire sauf « facultatif ») ; autre : ajoute un bouton « Autre » avec un champ pour écrire
        sauf : { autre choix: [valeurs] } = choix impossible avec ces valeurs (ex. pas de glace avec le milkshake)
        suite : { valeur: [choix] } = questions en plus quand cette valeur est prise (ex. Menu Jumeaux avec Le Mix) */
@@ -82,7 +83,7 @@
                   erreur: 'Choisissez au moins une sauce.',
                   maxAtteint: 'C’est le maximum : 2 sauces. Pour changer, retirez une sauce.' },
       country:  { titre: 'Votre garniture', etiquette: 'Garniture', liste: ['2 tenders', '1 steak 45 g'] },
-      jumeaux:  { titre: 'Votre sandwich ou burger', etiquette: 'Sandwich ou burger', etape: 'Choisissez votre plat', liste: [] },   // rempli plus bas
+      jumeaux:  { titre: 'Sandwich ou burger', etiquette: 'Au choix', etape: 'Choisissez votre plat', aide: '1 au choix', erreur: 'Choisissez votre sandwich ou votre burger.', numero: 1, liste: [] },   // rempli plus bas
       base:     { titre: 'Votre dessert', etiquette: 'Base', liste: ['Cornet gaufre (waffle cone)', 'Coupe gaufre (waffle cup)', '15 mini pancakes', 'Crêpe', 'Milkshake', 'Croissant gaufré (croffle)'] },
       nappage:  { titre: 'Nappage', etiquette: 'Nappage', liste: ['Nutella', 'Nella', 'Caramel', 'Spéculoos', 'Pistache', 'Chocolat blanc'], prix: 1, facultatif: true },
       glace:    { titre: 'Glace, sauf avec le milkshake', etiquette: 'Glace', liste: ['Vanille', 'Fraise', 'Pistache', 'Cookies', 'Macadamia', 'Caramel'], prix: 1.5, facultatif: true, sauf: { base: ['Milkshake'] } },
@@ -126,7 +127,10 @@
        ('p:<nom>' = assets/img/plats, sinon assets/img/cut)
        vedette : le plat mis en avant, sur toute la largeur · ligne : le plat reste dans la liste, sans grande photo
        court : nom affiché sous le titre du rayon, comme sur la carte papier
-       lot : [nom, quantité] = plusieurs tailles du même plat, réunies sur une seule fiche */
+       lot : [nom, quantité] = plusieurs tailles du même plat, réunies sur une seule fiche
+       contenu : ce qu'on reçoit dans un menu. « titre » s'écrit devant le prix, une ligne par chose reçue ;
+         « compris » est le plat donné d'office : [son nom, sa photo], rappelé dans la fiche, le panier et WhatsApp ;
+         « aDemander » renvoie le client vers le restaurant */
     produits: [
       // Burgers
       { id: 'cheese',        cat: 'burgers', nom: 'Cheese',        desc: '1 steak 45 g, cornichons, cheddar.', prix: 5.50, choix: ['boissonIncluse', 'suppViande'], photo: 'p:burger-cheese' },
@@ -171,7 +175,8 @@
       { id: 'tenders-6',   cat: 'tex-mex', nom: 'Tenders x6', lot: ['Tenders', 'x6'],   desc: '6 tenders de poulet.', prix: 5.50, photo: 'p:tenders' },
 
       // Menus
-      { id: 'jumeaux',     cat: 'formules', nom: 'Menu Jumeaux',     desc: '1 sandwich ou 1 burger au choix + 1 cheese burger.', prix: 11.00, choix: ['jumeaux'], photo: 'p:menu-jumeaux', vedette: true },
+      { id: 'jumeaux',     cat: 'formules', nom: 'Menu Jumeaux',     desc: 'Un sandwich ou un burger au choix, et un cheese burger.', prix: 11.00, choix: ['jumeaux'], photo: 'p:menu-jumeaux', vedette: true,
+        contenu: { titre: '2 plats pour', lignes: ['Un sandwich ou un burger au choix', 'Un cheese burger, compris'], compris: ['cheese burger', 'p:burger-cheese'], aDemander: 'Boisson et frites' } },
       { id: 'riz-crousty', cat: 'formules', nom: 'Menu Riz Crousty', desc: 'Riz, tenders, oignons crispy, sauce maison et aigre-douce.', prix: 9.00, photo: 'p:riz-crousty', vedette: true },
 
       // Lahmacuns
@@ -212,6 +217,7 @@
   const G = window.GRILLHOUSE;
   const auMenu = G.produits.filter(p => p.cat === 'sandwichs' || p.cat === 'burgers');
   G.choix.jumeaux.liste = auMenu.map(p => p.nom);
+  G.choix.jumeaux.groupes = [['Burgers', 'burgers'], ['Sandwichs', 'sandwichs']].map(([titre, cat]) => [titre, auMenu.filter(p => p.cat === cat).map(p => p.nom)]);
   /* Le Mix demande ses 2 viandes et le Country sa garniture, aussi quand ils sont pris dans le Menu Jumeaux */
   G.choix.jumeaux.suite = Object.fromEntries(auMenu
     .map(p => [p.nom, p.choix.filter(c => c !== 'boissonIncluse' && c !== 'suppViande')])

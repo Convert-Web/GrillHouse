@@ -495,6 +495,19 @@ html:not(.decors) :is(.fond-table, .fond-claire, .fond-rose > .wrap)::before { b
 .grand .plat-nom { font-size: 2.2rem; line-height: .98; }
 .fond-table .grand .plat-nom { color: var(--creme); }
 .plat.grand p { margin: 0; font-size: .95rem; line-height: 1.4; text-wrap: pretty; }
+/* Un menu : ce qu'on reçoit, une ligne par plat */
+.num { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--rouge); color: var(--blanc); font-family: var(--f); font-size: .86rem; font-weight: 800; line-height: 1; }
+.contenu { display: grid; gap: 8px; }
+.contenu-titre { font-size: 1.2rem; font-weight: 800; line-height: 1.25; }
+.contenu ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.contenu li { display: flex; align-items: center; gap: 10px; font-size: 1rem; line-height: 1.3; }
+.fiche-corps .contenu { margin-top: -12px; }
+.fiche-corps .contenu .desc { margin: 0; }
+.contenu-note { margin: 0; font-size: .88rem; color: var(--gris); }
+.contenu-note a { color: inherit; font-weight: 700; white-space: nowrap; }
+.grand .contenu { color: var(--lait); }
+#rayon-formules .contenu .contenu-note { grid-area: auto; margin: 0; font-size: .92rem; color: inherit; opacity: .86; }
+.grand .contenu .num { background: var(--lait); color: var(--rouge); }
 /* Le prix, puis son bouton : dans cet ordre et de la même taille partout */
 .achat { display: grid; gap: 10px; justify-items: start; align-content: start; }
 .achat .pinceau { font-size: 1.5rem; margin-left: -6px; }
@@ -527,6 +540,8 @@ html:not(.decors) :is(.fond-table, .fond-claire, .fond-rose > .wrap)::before { b
   .grand .plat-nom { font-size: 2.8rem; }
   .plat.grand p { font-size: 1.05rem; }
   .plat.grand-vedette p { font-size: 1.3rem; }
+  .grand .contenu-titre { font-size: 1.5rem; }
+  .grand .contenu li { font-size: 1.15rem; }
   /* Le dernier plat, seul sur sa ligne : la même mise en page que la vedette, en miroir */
   .plat.grand-dernier { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 44px; }
   .plat.grand-dernier .grand-photo { order: 1; justify-self: center; width: min(100%, 480px); }
@@ -552,7 +567,9 @@ html:not(.decors) :is(.fond-table, .fond-claire, .fond-rose > .wrap)::before { b
   .fond .grand-vedette .plat-nom { grid-column: 1; font-size: clamp(1.9rem, 10.2vw, 2.9rem); }
   .grand-vedette .achat { display: contents; }
   .grand-vedette .achat .btn-ajouter { grid-row: 1; grid-column: 2; }
-  .plat.grand-vedette p { grid-row: 2; grid-column: 1 / -1; }
+  .plat.grand-vedette p, .grand-vedette .contenu { grid-row: 2; grid-column: 1 / -1; }
+  .grand-vedette .contenu { margin-top: 8px; }
+  .grand-vedette:has(.contenu) .grand-photo img:not(.broche) { max-height: max(170px, calc(var(--place) - 248px)); }
   .grand-vedette .achat .pinceau { position: absolute; right: -4px; bottom: calc(100% + 4px); margin: 0; font-size: 1.8rem; rotate: -2deg; }
 }
 
@@ -633,7 +650,7 @@ html:not(.decors) :is(.fond-table, .fond-claire, .fond-rose > .wrap)::before { b
   #rayon-formules .grands { gap: 40px; }
   #rayon-formules .plat.grand-vedette { grid-column: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: end; gap: 0; }
   #rayon-formules .grand-photo { margin: 0; padding: 0; }
-  #rayon-formules .grand-photo img { height: clamp(260px, min(32vw, 100svh - 540px), 430px); object-fit: contain; object-position: 50% 100%; }
+  #rayon-formules .grand-photo img { height: clamp(238px, min(32vw, 100svh - 540px), 430px); object-fit: contain; object-position: 50% 100%; }
   #rayon-formules .grand-texte { grid-template-columns: minmax(0, 1fr) auto; align-self: start; }
   #rayon-formules .achat { grid-row: 2; grid-column: 2; }
   #rayon-formules .plat-nom { font-size: clamp(2.2rem, 3.9vw, 3.2rem); }
@@ -1034,6 +1051,14 @@ dialog::backdrop { background: rgba(29, 10, 10, .6); backdrop-filter: blur(3px);
 .option input:focus-visible + span { outline: 3px solid var(--jaune); outline-offset: 2px; }
 .pastilles-choix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .pastilles-choix .option > span { padding: 6px 12px; border-radius: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; min-height: 48px; font-weight: 700; font-size: .9rem; line-height: 1.2; }
+.champ legend .num, .compris-titre .num { margin-right: 10px; vertical-align: middle; }
+.choix-groupe { grid-column: 1 / -1; margin: 6px 0 -2px; font-size: .9rem; font-weight: 700; color: var(--gris); }
+.choix-groupe:first-child { margin-top: 0; }
+/* Le plat donné d'office dans un menu */
+.compris-titre { margin: 0; font-size: 1rem; font-weight: 800; }
+.compris-titre small { color: var(--gris); font-weight: 500; }
+.compris-plat { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 14px; background: var(--creme); font-size: .95rem; line-height: 1.35; }
+.compris-plat img { width: 72px; height: auto; flex: none; }
 .saisie, .zone { width: 100%; border: 2px solid var(--gris-clair); background: var(--blanc); border-radius: 14px; padding: 12px 14px; font-size: 16px; min-height: 48px; }
 .zone { min-height: 72px; resize: vertical; }
 .saisie:focus, .zone:focus { outline: none; border-color: var(--rouge); }
